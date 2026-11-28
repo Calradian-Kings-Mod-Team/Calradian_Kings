@@ -31,6 +31,15 @@ pam_schism_seat_head_of_faith_effect = {
 					change_doctrine = doctrine_spiritual_head
 				}
 				set_religious_head_title = scope:new_head_of_faith_title
+				scope:new_head_of_faith_title.holder ?= {
+					if = {
+						limit = {
+							should_use_theocratic_elective_succession_law_trigger = yes
+							NOT = { has_realm_law = theocratic_elective_succession_law }
+						}
+						add_realm_law_skip_effects = theocratic_elective_succession_law
+					}
+				}
 				# Carolingian Christianity has doctrine_no_head; leave it behind once the faith has a head
 				hidden_effect = {
 					every_faith_rite = {
@@ -85,6 +94,8 @@ pam_cardinal_vacancy_on_death_effect = {
 							this != scope:head_of_faith
 							pam_can_hold_cardinalate_trigger = yes
 							pam_pope_is_head_of_faith_or_rite_trigger = yes
+							pam_ai_cardinal_candidate_is_immersive_trigger = yes
+							pam_is_antipope_trigger = no
 						}
 					}
 					order_by = holder.piety_level
@@ -114,6 +125,8 @@ pam_cardinal_vacancy_on_death_effect = {
 							this != scope:head_of_faith
 							pam_can_hold_cardinalate_trigger = yes
 							pam_pope_is_head_of_faith_or_rite_trigger = yes
+							pam_ai_cardinal_candidate_is_immersive_trigger = yes
+							pam_is_antipope_trigger = no
 						}
 					}
 					order_by = holder.piety_level
@@ -164,6 +177,59 @@ pam_update_schism_rite_variables_effect = {
 		}
 	}
 }
+
+
+# Chalcedonian saints carry over to Catholic and Orthodox when the Great Schism splits the church.
+pam_copy_chalcedonian_saints_to_schism_faiths_effect = {
+	scope:old_rite ?= {
+		every_saint = {
+			save_temporary_scope_as = chalcedonian_saint
+			scope:darusan = {
+				if = {
+					limit = { NOT = { has_saint_character = scope:chalcedonian_saint } }
+					add_saint = { character = scope:chalcedonian_saint }
+				}
+			}
+			scope:calradic = {
+				if = {
+					limit = { NOT = { has_saint_character = scope:chalcedonian_saint } }
+					add_saint = { character = scope:chalcedonian_saint }
+				}
+			}
+		}
+	}
+}
+
+# Holy sites added before the Great Schism go to whichever church holds their clerical region
+pam_copy_chalcedonian_added_holy_sites_to_schism_faiths_effect = {
+	scope:calradic ?= {
+		every_holy_site = {
+			limit = {
+				holy_site_county.religion = prev.religion
+			}
+			save_temporary_scope_as = chalcedonian_added_holy_site
+			holy_site_county.clerical_region_title.holder ?= {
+				if = {
+					limit = {
+						OR = {
+							faith = scope:schism_competitor_faith
+							faith = scope:schism_mainline_faith
+						}
+						faith = {
+							list_size:holy_site < religion.holy_sites_max
+							NOT = { is_faith_holy_site = scope:chalcedonian_added_holy_site }
+						}
+					}
+					faith = {
+						add_holy_site = { target = scope:chalcedonian_added_holy_site }
+						# on_faith_holy_site_added only records the kingdom when the site has a single faith
+						record_dynamic_holy_site_kingdom_effect = { BARONY = scope:chalcedonian_added_holy_site.holy_site_barony }
+					}
+				}
+			}
+		}
+	}
+}
 pam_apply_great_schism_creation_effect = {
 	if = {
 		limit = { NOT = { has_global_variable = pam_great_schism_happened } }
@@ -193,14 +259,15 @@ pam_apply_great_schism_creation_effect = {
 		}
 		faith:darusan = { 
 			set_religious_head_title = title:k_darusan
+			save_scope_as = darusan
 		}
 		faith:calradic = { 
 			set_religious_head_title = title:k_calradic
+			save_scope_as = calradic
 		}
 		rite:darusan ?= {
 			save_scope_as = roman_rite
 			set_can_convert_to_rite = yes
-			save_scope_as = darusan
 			# set_parent_faith = {
 			# 	target = faith:darusan
 			# 	main = yes
@@ -210,20 +277,19 @@ pam_apply_great_schism_creation_effect = {
 		rite:calradic ?= {
 			save_scope_as = byzantine_rite
 			set_can_convert_to_rite = yes
-			save_scope_as = calradic
 			# set_parent_faith = {
 			# 	target = faith:calradic
 			# 	main = yes
 			# }
 		}
 		ck_apply_great_schism_merge_effect = yes
-		# struggle:iberian_struggle ?= {
-		# 	set_faith_as_involved = rite:mozarabic_church.faith
-		# 	set_faith_as_uninvolved = faith:christian_faith
+		# struggle:heavens_mandate ?= {
+		# 	set_faith_as_involved = scope:darusan
+		# 	set_faith_as_uninvolved = scope:old_rite
 		# }
 	}
 	show_as_tooltip = {
-		faith:darusan = { set_religious_head_title = title:k_darusan }
+		scope:darusan = { set_religious_head_title = title:k_darusan }
 	}
 	hidden_effect = {
 		situation:the_christian_church ?= {
@@ -304,8 +370,11 @@ pam_apply_great_schism_creation_effect = {
 		scope:darusan = { pam_seed_cardinals_effect = yes }
 		if = {
 			limit = { exists = situation:the_christian_church }
-			the_christian_church_set_main_power_faith_effect = yes
-			the_christian_church_recalculate_participant_groups_effect = yes
+			pam_copy_chalcedonian_saints_to_schism_faiths_effect = yes
+			pam_copy_chalcedonian_added_holy_sites_to_schism_faiths_effect = yes
+			the_christian_church_mass_recalculate_participant_groups_effect = yes
+			# the_christian_church_set_main_power_faith_effect = yes
+			# the_christian_church_recalculate_participant_groups_effect = yes
 		}
 	}
 }
@@ -403,7 +472,7 @@ pam_the_christian_church_county_conversion_catalysts_effect = {
 			trigger_situation_catalyst = catalyst_lose_jerusalem
 		}
 	}
-	if = { # PAM - Lycaron county is no longer Christian
+	else_if = { # PAM - Lycaron county is no longer Christian
 		limit = {
 			this = title:c_lycaron
 			scope:old_faith = {
@@ -411,19 +480,19 @@ pam_the_christian_church_county_conversion_catalysts_effect = {
 			}
 			faith.religion != religion:calradian_religion
 			situation:the_christian_church ?= {
-				situation_top_has_catalyst = catalyst_lose_jerusalem
+				situation_top_has_catalyst = catalyst_lose_lycaron
 			}
 		}
 		situation:the_christian_church = {
 			trigger_situation_catalyst = catalyst_lose_lycaron
 		}
 	}
-	if = { # PAM - Other Christian holy site county is no longer Christian
+	else_if = { # PAM - Other Christian holy site county is no longer Christian
 		limit = {
-			NOR = {
-				this = title:c_charas
-				this = title:c_lycaron
-			}
+			# NOR = {
+			# 	this = title:c_charas
+			# 	this = title:c_lycaron
+			# }
 			scope:old_faith = {
 				religion = religion:calradian_religion
 			}
@@ -598,6 +667,39 @@ pam_create_great_schism_effect = {
 				faith.religion = religion:calradian_religion
 			}
 			trigger_event = pam_the_christian_church.0061
+		}
+	}
+}
+divorce_holy_order_lease_effect = {
+	if = { #Unop: Guard, the lease scopes are not always set
+		limit = { exists = scope:lease_order }
+		scope:barony_to_lease ?= { lease_out_to_holy_order = scope:lease_order }
+	}
+}
+
+# on_rite_created. scope:new_rite must exist; root is founder.
+pam_tenet_popularity_on_rite_created_effect = {
+	if = { #Unop: on_rite_created does not provide scope:new_rite
+		limit = { NOT = { exists = scope:new_rite } }
+		rite ?= { save_scope_as = new_rite }
+	}
+	if = {
+		limit = {
+			scope:new_rite.faith ?= { has_tenet_popularity_trigger = yes }
+		}
+		root = { save_scope_as = rite_founder }
+		scope:new_rite = {
+			save_scope_as = created_rite
+			every_rite_tenet = {
+				status = core
+				save_scope_as = tenet
+				scope:created_rite.faith = {
+					change_tenet_popularity = {
+						target = scope:tenet
+						change = scope:created_rite.tenet_popularity_rite_created_gain
+					}
+				}
+			}
 		}
 	}
 }
@@ -986,17 +1088,29 @@ create_appropriate_relic_artifact_effect = {
 			limit = { religion = religion:aserai_religion }
 			create_artifact_pedestal_reliquary_islam_effect = { OWNER = $OWNER$ }
 		}
+		else_if = {
+			limit = { religion = religion:shantaya_religion }
+			create_artifact_pedestal_reliquary_buddhism_effect = { OWNER = $OWNER$ }
+		}
+		# else_if = {
+		# 	limit = { religion = religion:surrani_religion }
+		# 	create_artifact_pedestal_reliquary_judaism_effect = { OWNER = $OWNER$ }
+		# }
 		else = {
 			create_artifact_sculpture_religious_effect = { OWNER = $OWNER$ CREATOR = $CREATOR$ }
 		}
 		scope:newly_created_artifact = {
 			set_variable = relic # Adds the Relic flag
-		}
-		if = { # Makes a regular character artifact if you don't have a Royal Court
-			limit = {
-				has_royal_court = no
+			if = { # Makes a regular domicile curio if lux contract
+				limit = {
+					scope:task_contract.task_contract_taker ?= { government_has_flag = government_is_merchant }
+				}
+				reforge_artifact = { type = curio }
 			}
-			scope:newly_created_artifact = {
+			else_if = { # Makes a regular character artifact if you don't have a Royal Court
+				limit = {
+					has_royal_court = no
+				}
 				reforge_artifact = { type = miscellaneous }
 			}
 		}
@@ -1155,14 +1269,14 @@ request_legitimacy_interaction_effect = {
 		}
 		every_in_list = {
 			list = tithed_counties
-			custom = custom.every_domain_county_1_plus_development
+			custom = custom.every_domain_county_1_plus_prosperity
 			if = {
 				limit = {
 					scope:recipient.culture = {
 						has_cultural_era_or_later = culture_era_late_medieval
 					}
 				}
-				change_development_progress = massive_development_progress_loss
+				change_prosperity_progress = massive_prosperity_progress_loss
 			}
 			else_if = {
 				limit = {
@@ -1170,10 +1284,10 @@ request_legitimacy_interaction_effect = {
 						has_cultural_era_or_later = culture_era_high_medieval
 					}
 				}
-				change_development_progress = major_development_progress_loss
+				change_prosperity_progress = major_prosperity_progress_loss
 			}
 			else = {
-				change_development_progress = medium_development_progress_loss
+				change_prosperity_progress = medium_prosperity_progress_loss
 			}
 		}
 		#Secretly take gold from wealthy-ass barons
@@ -1298,7 +1412,7 @@ request_legitimacy_interaction_effect = {
 				}
 				custom_tooltip = sp_ful_loss_due_to_tyranny
 			}
-			else_if = {
+			else = { #Unop Was else_if without a limit
 				custom_tooltip = sp_ful_loss_due_to_wicked
 			}
 		}
@@ -2424,6 +2538,16 @@ ecclesiastic_grant_claim_interaction_effect = {
 	}
 }
 
+pam_boost_clerical_appointment_score_effect = {
+	$CHARACTER$ ?= { save_scope_as = unop_appointment_candidate } #Unop: Resolve the character before switching to the title
+	$CHARACTER$.superior.primary_title ?= {
+		change_appointment_investment = {
+			target = scope:unop_appointment_candidate #Unop: $CHARACTER$ can be relative (this, puppet:...), which would resolve from the title
+			value = $VALUE$
+		}
+	}
+}
+
 @pam_papal_dynasty_capture_reigns = 3
 pam_the_christian_church_papal_dynasty_capture_catalyst_effect = {
 	if = {
@@ -2977,361 +3101,16 @@ pam_save_selected_interaction_tenet_effect = {
 				save_scope_as = pam_selected_interaction_tenet
 			}
 		}
-	}
-}
-
-request_legitimacy_interaction_effect = {
-	add_legitimacy = {
-		value = medium_legitimacy_gain
-		multiply = 1.5
-		if = {
-			limit = {
-				scope:monastic_support = yes
-			}
-			scope:puppet_or_actor = {
-				every_patroned_holy_order = {
-					limit = {
-						leader = {
-							government_has_flag = government_is_monastic_holy_order
-						}
-					}
-					add = minor_legitimacy_gain
-				}
+		scope:tenet_musicals = {
+			tenet:tenet_musicals = {
+				save_scope_as = pam_selected_interaction_tenet
 			}
 		}
-		if = {
-			limit = {
-				scope:puppet_or_actor ?= {
-					has_personal_tenet_flag = tenet_apostolic_succession_papal_legitimacy
-					faith.religious_head ?= scope:recipient
-				}
-			}
-			add = medium_legitimacy_gain
-		}
-		max = massive_legitimacy_gain
-	}
-	if = {
-		limit = {
-			rite = {
-				has_tenet_status = {
-					tenet = tenet_simony
-					status = prohibited
-				}
+		scope:tenet_vlandian_honor = {
+			tenet:tenet_vlandian_honor = {
+				save_scope_as = pam_selected_interaction_tenet
 			}
 		}
-		change_spiritual_fulfillment = medium_spiritual_fulfillment_loss
-	}
-	if = {
-		limit = {
-			any_vassal = {
-				NOT = {
-					faith = scope:puppet_or_actor.faith
-				}
-			}
-		}
-		every_vassal = {
-			custom = custom.every_astray_faith_vassal
-			limit = {
-				NOT = {
-					faith = scope:puppet_or_actor.faith
-				}
-				faith = {
-					faith_hostility_level = {
-						target = scope:puppet_or_actor.faith
-						value >= faith_astray_level
-					}
-				}
-			}
-			add_opinion = {
-				target = scope:puppet_or_actor
-				modifier = heathen_mandate_opinion
-				opinion = -20
-			}
-		}
-	}
-	if = {
-		limit = {
-			any_held_title = {
-				tier = tier_county
-				NOT = {
-					faith = scope:puppet_or_actor.faith
-				}
-				faith = {
-					faith_hostility_level = {
-						target = scope:puppet_or_actor.faith
-						value >= faith_astray_level
-					}
-				}
-			}
-		}
-		every_held_title = {
-			custom = custom.every_astray_faith_domain_county
-			limit = {
-				tier = tier_county
-				NOT = {
-					faith = scope:puppet_or_actor.faith
-				}
-				faith = {
-					faith_hostility_level = {
-						target = scope:puppet_or_actor.faith
-						value >= faith_astray_level
-					}
-				}
-			}
-			add_county_modifier = {
-				modifier = heathen_mandate_modifier
-				years = 5
-			}
-		}
-	}
-	if = {
-		limit = {
-			scope:monastic_support = yes
-		}
-		every_patroned_holy_order = {
-			limit = {
-				leader = {
-					government_has_flag = government_is_monastic_holy_order
-				}
-			}
-			scope:puppet_or_actor = {
-				pay_short_term_gold = {
-					target = prev.leader
-					gold = minor_gold_value
-				}
-			}
-		}
-	}
-	if = {
-		limit = {
-			scope:tithe = yes
-		}
-		every_held_title = {
-			limit = {
-				tier = tier_county
-				NOT = {
-					any_county_province = {
-						is_occupied = yes
-					}
-				}
-				prosperity_level >= 1
-			}
-			add_to_list = tithed_counties
-		}
-		scope:recipient = {
-			add_gold = {
-				value = 0
-				every_in_list = {
-					list = tithed_counties
-					add = scope:recipient.miniscule_gold_value
-					add = {
-						value = prosperity_level
-					}
-				}
-				max = monumental_gold_value
-			}
-		}
-		every_in_list = {
-			list = tithed_counties
-			custom = custom.every_domain_county_1_plus_development
-			if = {
-				limit = {
-					scope:recipient.culture = {
-						has_cultural_era_or_later = culture_era_late_medieval
-					}
-				}
-				change_development_progress = massive_development_progress_loss
-			}
-			else_if = {
-				limit = {
-					scope:recipient.culture = {
-						has_cultural_era_or_later = culture_era_high_medieval
-					}
-				}
-				change_development_progress = major_development_progress_loss
-			}
-			else = {
-				change_development_progress = medium_development_progress_loss
-			}
-		}
-		#Secretly take gold from wealthy-ass barons
-		hidden_effect = {
-			every_in_list = {
-				list = tithed_counties
-				every_county_province = {
-					limit = {
-						barony.holder ?= {
-							highest_held_title_tier = tier_barony
-							is_ai = yes
-							gold > medium_gold_value
-						}
-					}
-					barony.holder ?= {
-						remove_short_term_gold = medium_gold_value
-					}
-				}
-			}
-		}
-		if = {
-			limit = {
-				any_vassal = {
-					has_vassal_stance = barons_and_minor_landholders
-				}
-			}
-			every_vassal = {
-				custom = custom.every_barons_and_minor_landholders_vassal
-				limit = {
-					has_vassal_stance = barons_and_minor_landholders
-				}
-				add_opinion = {
-					modifier = tithed_opinion
-					target = scope:puppet_or_actor
-					opinion = -25
-				}
-			}
-			custom_tooltip = tithe_takes_baron_gold_tt
-		}
-	}
-	if = {
-		limit = {
-			scope:donate_faith = yes
-		}
-		pay_short_term_gold = {
-			target = scope:recipient
-			gold = scope:puppet_or_actor.major_gold_value
-		}
-	}
-	if = {
-		limit = {
-			scope:use_hook = yes
-			has_usable_hook = scope:recipient
-		}
-		use_hook = scope:recipient
-	}
-	if = {
-		limit = {
-			scope:offer_hook = yes
-		}
-		scope:recipient = {
-			add_hook = {
-				type = favor_hook
-				target = scope:puppet_or_actor
-			}
-		}
-	}
-	if = {
-		limit = {
-			is_ai = yes
-		}
-		add_opinion = {
-			target = scope:recipient
-			modifier = grateful_opinion
-			opinion = 30
-		}
-	}
-	pam_offer_pilgrimage_effect = {
-		ACTOR = scope:puppet_or_actor
-		CLERIC = scope:recipient
-	}
-	#The cleric should lose spiritual fulfillment if they agree to supporting a wicked king or a tyrant
-	if = {
-		limit = {
-			OR = {
-				character_considered_wicked_trigger = { RITE = scope:recipient.rite }
-				scope:recipient = {
-					has_relation_rival = scope:puppet_or_actor
-				}
-				tyranny > medium_tyranny
-				has_trait = excommunicated
-			}
-		}
-		scope:recipient = {
-			# We never take more piety than the cleric has, or the Church goes into debt
-			add_piety = {
-				value = major_piety_value
-				multiply = {
-					value = scope:puppet_or_actor.highest_held_title_tier
-					subtract = 1
-				}
-				max = piety
-				min = 0
-				multiply = -1
-			}
-			change_spiritual_fulfillment = massive_spiritual_fulfillment_loss
-			if = {
-				limit = {
-					scope:puppet_or_actor = { has_trait = excommunicated }
-				}
-				custom_tooltip = sp_ful_loss_due_to_excommunicated
-			}
-			else_if = {
-				limit = {
-					has_relation_rival = scope:puppet_or_actor
-				}
-				custom_tooltip = sp_ful_loss_due_to_rival
-			}
-			else_if = {
-				limit = {
-					scope:puppet_or_actor = { tyranny > medium_tyranny }
-				}
-				custom_tooltip = sp_ful_loss_due_to_tyranny
-			}
-			else = { #Unop Was else_if without a limit
-				custom_tooltip = sp_ful_loss_due_to_wicked
-			}
-		}
-	}
-	else_if = {
-		limit = {
-			OR = {
-				character_considered_morally_dubious_trigger = { RITE = scope:recipient.rite }
-				tyranny >= low_tyranny
-			}
-		}
-		scope:recipient = {
-			add_piety = {
-				value = minor_piety_value
-				multiply = {
-					value = scope:puppet_or_actor.highest_held_title_tier
-					subtract = 1
-				}
-				max = piety
-				min = 0
-				multiply = -1
-			}
-			change_spiritual_fulfillment = medium_spiritual_fulfillment_loss
-			if = {
-				limit = {
-					scope:puppet_or_actor = { tyranny >= low_tyranny }
-				}
-				custom_tooltip = sp_ful_loss_due_to_tyranny
-			}
-			else = {
-				custom_tooltip = sp_ful_loss_due_to_immoral
-			}
-		}
-	}
-	else = {
-		scope:recipient = {
-			add_piety = {
-				value = miniscule_piety_value
-				multiply = {
-					value = scope:puppet_or_actor.highest_held_title_tier
-					subtract = 1
-				}
-				max = piety
-				min = 0
-				multiply = -1
-			}
-		}
-	}
-	# Catalysts
-	if = {
-		limit = {
-			scope:puppet_or_actor.religion = religion:calradian_religion
-			situation:the_christian_church ?= { situation_top_has_catalyst = catalyst_the_christian_church_requested_legitimacy }
-		}
-		situation:the_christian_church = { trigger_situation_catalyst = catalyst_the_christian_church_requested_legitimacy }
 	}
 }
 

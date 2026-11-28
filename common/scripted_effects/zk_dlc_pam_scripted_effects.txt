@@ -1,118 +1,4 @@
-﻿# Court language inherits on succession, so a new Pope can have Latin without knowing it
-enforce_papal_latin_court_language_effect = {
-	if = {
-		limit = {
-			has_royal_court = yes
-			has_dlc_feature = royal_court
-		}
-		if = {
-			limit = { NOT = { has_court_language = language_calradic } }
-			set_court_language = language_calradic
-		}
-		if = {
-			limit = { NOT = { knows_court_language_of = this } }
-			learn_court_language_of = this
-		}
-	}
-}
-
-# Callers re-run this over a life, so we flag the chance or a forgotten attempt would creep to certainty
-# Two language flags, so a convert still gets one chance at the other
-christian_clergy_learn_liturgical_language_effect = {
-	if = {
-		limit = {
-			NOT = { has_character_flag = pam_latin_schooling_rolled }
-			is_clergy = yes
-			portrait_religious_western_christian_trigger = yes
-		}
-		add_character_flag = pam_latin_schooling_rolled
-		if = {
-			limit = { NOT = { knows_language = language_calradic } }
-			random = {
-				chance = pam_clergy_liturgical_language_chance
-				learn_language = language_calradic
-			}
-		}
-	}
-	if = {
-		limit = {
-			NOT = { has_character_flag = pam_greek_schooling_rolled }
-			is_clergy = yes
-			portrait_religious_orthodox_trigger = yes
-		}
-		add_character_flag = pam_greek_schooling_rolled
-		if = {
-			limit = { NOT = { knows_language = language_calradic } }
-			random = {
-				chance = pam_clergy_liturgical_language_chance
-				learn_language = language_calradic
-			}
-		}
-	}
-}
-
-the_christian_church_add_clerical_title_holders_as_manual_participants_effect = {
-	if = {
-		limit = { exists = situation:the_christian_church }
-		religion:calradian_religion = {
-			every_faith = {
-				every_clerical_elector_title = {
-					holder ?= {
-						situation:the_christian_church = {
-							add_manual_participant = prev
-						}
-					}
-				}
-				every_clerical_region_title = {
-					holder ?= {
-						situation:the_christian_church = {
-							add_manual_participant = prev
-						}
-					}
-				}
-			}
-		}
-	}
-}
-the_christian_church_set_main_power_faith_effect = {
-	religion:calradian_religion = {
-		ordered_faith = {
-			limit = {
-				num_county_followers > 0
-			}
-			order_by = num_county_followers
-			save_temporary_scope_as = tcc_iter_faith
-			situation:the_christian_church = {
-				set_variable = {
-					name = tcc_main_power_faith
-					value = scope:tcc_iter_faith
-				}
-			}
-		}
-	}
-}
-setup_cardinalate_list_effect = { ## CK_120 CK_WB CK_DARUSAN CK_SAM - Need to add Cardinals to the effects
-	# Putting one example from each start date here
-	# >= 1169
-	add_to_global_variable_list = { name = roma_cardinalates target = title:d_cd_istiros }
-	add_to_global_variable_list = { name = roma_cardinalates target = title:d_cd_litha }
-	add_to_global_variable_list = { name = roma_cardinalates target = title:d_cd_turia }
-	add_to_global_variable_list = { name = roma_cardinalates target = title:d_cd_arios }
-	add_to_global_variable_list = { name = roma_cardinalates target = title:d_cd_hypasa }
-	add_to_global_variable_list = { name = roma_cardinalates target = title:d_cd_joculo }
-	add_to_global_variable_list = { name = roma_cardinalates target = title:d_cd_spina }
-	add_to_global_variable_list = { name = roma_cardinalates target = title:d_cd_agaea }
-	add_to_global_variable_list = { name = roma_cardinalates target = title:d_cd_kytha }
-	add_to_global_variable_list = { name = roma_cardinalates target = title:d_cd_koula }
-	add_to_global_variable_list = { name = roma_cardinalates target = title:d_cd_vasys }
-	add_to_global_variable_list = { name = roma_cardinalates target = title:d_cd_adrios }
-	add_to_global_variable_list = { name = roma_cardinalates target = title:d_cd_provra }
-	add_to_global_variable_list = { name = roma_cardinalates target = title:d_cd_aitor }
-	add_to_global_variable_list = { name = roma_cardinalates target = title:d_cd_rhovanis }
-
-}
-
-# Creates and immediately grants a landless cardinalate to ROOT.
+﻿# Creates and immediately grants a landless cardinalate to ROOT.
 grant_cardinal_title_effect = {
 	save_scope_as = cardinal_recipient
 	# Government is picked during the title transfer, before change_government below
@@ -336,6 +222,29 @@ grant_cardinal_title_effect = {
 			change_government = ecclesiastical_government
 			add_character_flag = cardinal_flag
 			if = {
+				limit = { rite = { rite_has_doctrine = doctrine_clerical_marriage_disallowed } }
+				hidden_effect = {
+					if = {
+						limit = {
+							is_married = yes
+							is_ai = yes
+						}
+						every_spouse = {
+							limit = { is_ai = yes }
+							save_temporary_scope_as = cardinal_divorcee
+							less_verbose_divorce_effect = {
+								DIVORCER = prev
+								DIVORCEE = scope:cardinal_divorcee
+							}
+						}
+					}
+					if = {
+						limit = { exists = betrothed }
+						break_betrothal = betrothed
+					}
+				}
+			}
+			if = {
 				limit = {
 					any_held_title = {
 						tier = tier_duchy
@@ -395,6 +304,7 @@ pam_seed_cardinals_effect = {
 					this != scope:pam_seed_hof
 					pam_can_hold_cardinalate_trigger = yes
 					pam_pope_is_head_of_faith_or_rite_trigger = yes
+					pam_ai_cardinal_candidate_is_immersive_trigger = yes
 				}
 			}
 			order_by = holder.piety_level
@@ -428,6 +338,14 @@ pam_seed_cardinals_effect = {
 					grant_cardinal_title_effect = {
 						CARDINAL_COUNTY = scope:pam_seed_cardinal_county
 					}
+					if = {
+						limit = {
+							is_ai = no
+							NOT = { current_date_is_start_date_trigger = yes }
+						}
+						scope:pam_seed_hof = { save_scope_as = head_of_faith }
+						pam_notify_player_became_cardinal_effect = yes
+					}
 					add_to_list = pam_seeded_cardinals
 				}
 			}
@@ -455,6 +373,7 @@ pam_seed_cardinals_effect = {
 		}
 	}
 }
+
 pam_seed_867_college_effect = {
 	if = {
 		limit = {
@@ -529,6 +448,122 @@ pam_seed_867_suburbicarian_see_effect = {
 			add_character_flag = cardinal_flag
 			situation:the_christian_church ?= {
 				add_manual_participant = prev
+			}
+		}
+	}
+}
+
+the_christian_church_add_clerical_title_holders_as_manual_participants_effect = {
+	if = {
+		limit = { exists = situation:the_christian_church }
+		religion:calradian_religion = {
+			every_faith = {
+				every_clerical_elector_title = {
+					holder ?= {
+						situation:the_christian_church = {
+							add_manual_participant = prev
+						}
+					}
+				}
+				every_clerical_region_title = {
+					holder ?= {
+						situation:the_christian_church = {
+							add_manual_participant = prev
+						}
+					}
+				}
+			}
+		}
+	}
+}
+
+the_christian_church_set_main_power_faith_effect = {
+	religion:calradian_religion = {
+		ordered_faith = {
+			limit = {
+				num_county_followers > 0
+			}
+			order_by = num_county_followers
+			save_temporary_scope_as = tcc_iter_faith
+			situation:the_christian_church = {
+				set_variable = {
+					name = tcc_main_power_faith
+					value = scope:tcc_iter_faith
+				}
+			}
+		}
+	}
+}
+
+setup_cardinalate_list_effect = { ## CK_120 CK_WB CK_DARUSAN CK_SAM - Need to add Cardinals to the effects
+	# Putting one example from each start date here
+	# >= 1169
+	add_to_global_variable_list = { name = roma_cardinalates target = title:d_cd_istiros }
+	add_to_global_variable_list = { name = roma_cardinalates target = title:d_cd_litha }
+	add_to_global_variable_list = { name = roma_cardinalates target = title:d_cd_turia }
+	add_to_global_variable_list = { name = roma_cardinalates target = title:d_cd_arios }
+	add_to_global_variable_list = { name = roma_cardinalates target = title:d_cd_hypasa }
+	add_to_global_variable_list = { name = roma_cardinalates target = title:d_cd_joculo }
+	add_to_global_variable_list = { name = roma_cardinalates target = title:d_cd_spina }
+	add_to_global_variable_list = { name = roma_cardinalates target = title:d_cd_agaea }
+	add_to_global_variable_list = { name = roma_cardinalates target = title:d_cd_kytha }
+	add_to_global_variable_list = { name = roma_cardinalates target = title:d_cd_koula }
+	add_to_global_variable_list = { name = roma_cardinalates target = title:d_cd_vasys }
+	add_to_global_variable_list = { name = roma_cardinalates target = title:d_cd_adrios }
+	add_to_global_variable_list = { name = roma_cardinalates target = title:d_cd_provra }
+	add_to_global_variable_list = { name = roma_cardinalates target = title:d_cd_aitor }
+	add_to_global_variable_list = { name = roma_cardinalates target = title:d_cd_rhovanis }
+
+}
+
+# Court language inherits on succession, so a new Pope can have Latin without knowing it
+enforce_papal_latin_court_language_effect = {
+	if = {
+		limit = {
+			has_royal_court = yes
+			has_dlc_feature = royal_court
+		}
+		if = {
+			limit = { NOT = { has_court_language = language_calradic } }
+			set_court_language = language_calradic
+		}
+		if = {
+			limit = { NOT = { knows_court_language_of = this } }
+			learn_court_language_of = this
+		}
+	}
+}
+
+# Callers re-run this over a life, so we flag the chance or a forgotten attempt would creep to certainty
+# Two language flags, so a convert still gets one chance at the other
+christian_clergy_learn_liturgical_language_effect = {
+	if = {
+		limit = {
+			NOT = { has_character_flag = pam_latin_schooling_rolled }
+			is_clergy = yes
+			portrait_religious_western_christian_trigger = yes
+		}
+		add_character_flag = pam_latin_schooling_rolled
+		if = {
+			limit = { NOT = { knows_language = language_calradic } }
+			random = {
+				chance = pam_clergy_liturgical_language_chance
+				learn_language = language_calradic
+			}
+		}
+	}
+	if = {
+		limit = {
+			NOT = { has_character_flag = pam_greek_schooling_rolled }
+			is_clergy = yes
+			portrait_religious_orthodox_trigger = yes
+		}
+		add_character_flag = pam_greek_schooling_rolled
+		if = {
+			limit = { NOT = { knows_language = language_calradic } }
+			random = {
+				chance = pam_clergy_liturgical_language_chance
+				learn_language = language_calradic
 			}
 		}
 	}
