@@ -1,4 +1,66 @@
-﻿
+﻿pam_antipope_declared_catalyst_effect = {
+	if = {
+		limit = {
+			any_character_situation = { situation_type = the_christian_church }
+			situation:the_christian_church ?= {
+				situation_top_has_catalyst = catalyst_the_christian_church_antipope_declared
+			}
+		}
+		situation:the_christian_church = {
+			trigger_situation_catalyst = catalyst_the_christian_church_antipope_declared
+		}
+	}
+	if = {
+		limit = {
+			scope:antipope.faith = { religious_head_title ?= title:k_darusan }
+			scope:sponsor ?= { is_guelph_trigger = no }
+		}
+		gg_untargeted_catalyst_effect = { CATALYST = catalyst_gg_antipope_declared }
+	}
+}
+
+pam_antipope_sponsored_catalyst_effect = {
+	if = {
+		limit = {
+			exists = situation:the_christian_church
+			situation:the_christian_church = {
+				situation_top_has_catalyst = catalyst_the_christian_church_antipope_sponsored
+			}
+		}
+		situation:the_christian_church = {
+			trigger_situation_catalyst = catalyst_the_christian_church_antipope_sponsored
+		}
+	}
+	if = {
+		limit = {
+			scope:antipope.faith = { religious_head_title ?= title:k_darusan }
+			scope:sponsor ?= { is_guelph_trigger = no }
+		}
+		gg_untargeted_catalyst_effect = { CATALYST = catalyst_gg_antipope_declared }
+	}
+}
+
+pam_antipope_removed_catalyst_effect = {
+	if = {
+		limit = {
+			$FAITH$.religion = religion:calradian_religion
+			exists = situation:the_christian_church
+			situation:the_christian_church = {
+				situation_top_has_catalyst = catalyst_the_christian_church_antipope_removed
+			}
+		}
+		situation:the_christian_church = {
+			trigger_situation_catalyst = catalyst_the_christian_church_antipope_removed
+		}
+	}
+	if = {
+		limit = {
+			$FAITH$ = { religious_head_title ?= title:k_darusan }
+		}
+		gg_untargeted_reconciliation_catalyst_effect = { CATALYST = catalyst_gg_antipope_removed }
+	}
+}
+
 # Raises $ANTIPOPE$ as an independent rival Head of Faith, sponsored by $SPONSOR$
 pam_establish_antipope_effect = {
 	$ANTIPOPE$ = { save_scope_as = antipope }
@@ -239,8 +301,10 @@ pam_antipope_become_hof_effect = {
 	}
 	if = {
 		limit = { exists = scope:hof_title }
-		scope:antipope_faith = {
-			set_religious_head_title = scope:hof_title
+		hidden_effect = {
+			scope:antipope_faith = {
+				set_religious_head_title = scope:hof_title
+			}
 		}
 	}
 	if = {
@@ -254,10 +318,131 @@ pam_antipope_become_hof_effect = {
 		}
 		scope:new_hof = {
 			set_realm_capital = scope:old_hof_capital
+			set_location_to_default = yes
 		}
 	}
 	scope:new_hof = {
 		pam_set_pope_rite_mainline_effect = yes
 	}
 	pam_remove_antipope_effect = yes	
+}
+pam_antipope_challenge_hof_victory_effect = {
+	pam_challenge_hof_war_save_participants_effect = yes
+	scope:defender = {
+		pam_challenge_hof_war_persist_scopes_effect = {
+			OUTCOME = flag:attacker_victory
+		}
+	}
+	# Set before he takes office: that title change is what fires the succession reaction
+	if = {
+		limit = {
+			exists = scope:pam_ch_hof_challenger
+			exists = scope:pam_ch_hof_sponsor
+		}
+		scope:pam_ch_hof_challenger = {
+			set_variable = {
+				name = challenger_sponsor
+				value = scope:pam_ch_hof_sponsor
+				days = 7
+			}
+		}
+	}
+	if = {
+		limit = {
+			scope:attacker = { pam_is_antipope_trigger = yes }
+		}
+		scope:attacker.faith = {
+			every_religious_head_challenger = {
+				limit = { holder ?= scope:attacker }
+				challenger_sponsor ?= {
+					holder ?= { save_scope_as = challenger_sponsor }
+				}
+			}
+		}
+		scope:attacker = {
+			pam_antipope_become_hof_effect = { WINNER = scope:attacker }
+		}
+	}
+	else_if = {
+		limit = {
+			scope:attacker = { pam_is_antipope_sponsor_trigger = yes }
+		}
+		scope:attacker = { save_scope_as = challenger_sponsor }
+		scope:attacker.faith = {
+			every_religious_head_challenger = {
+				limit = {
+					challenger_sponsor ?= { holder ?= scope:attacker }
+				}
+				holder ?= { save_scope_as = antipope_winner }
+			}
+		}
+		if = {
+			limit = { exists = scope:antipope_winner }
+			scope:antipope_winner = { #Unop Run it at the winner, not the casus belli, as for the attacker above
+				pam_antipope_become_hof_effect = { WINNER = scope:antipope_winner }
+			}
+			pam_antipope_sponsor_vassalize_hof_effect = { SPONSOR = scope:challenger_sponsor }
+		}
+	}
+	# Only hold a judgment if the old Head of Faith actually lost the seat.
+	if = {
+		limit = {
+			NOT = { scope:attacker.faith.religious_head ?= scope:defender }
+		}
+		pam_challenge_hof_war_on_attacker_victory_events_effect = yes
+	}
+	scope:attacker.faith = {
+		every_faith_character = {
+			limit = {
+				is_ruler = yes
+				NOR = {
+					is_close_family_of = scope:attacker
+					is_spouse_of = scope:attacker
+					scope:antipope_winner ?= this
+					this = scope:attacker
+				}
+			}
+			custom = custom_faith_rulers_challenge_hof
+			add_opinion = {
+				target = scope:attacker
+				modifier = pam_challenged_hof_opinion
+			}
+		}
+		if = {
+			limit = {
+				religion = religion:calradian_religion
+				exists = situation:the_christian_church
+				situation:the_christian_church = {
+					situation_top_has_catalyst = catalyst_challenge_hof_replaced
+				}
+			}
+			situation:the_christian_church = {
+				trigger_situation_catalyst = catalyst_challenge_hof_replaced
+			}
+		}
+	}
+}
+
+# Christian Situation participation management
+pam_conversion_christian_church_participation_effect = {
+	if = {
+		limit = {
+			is_ruler = yes
+			religion = religion:calradian_religion
+			NOT = {
+				any_character_situation = { this = situation:the_christian_church }
+			}
+		}
+		situation:the_christian_church ?= { add_manual_participant = prev }
+	}
+	else_if = {
+		limit = {
+			religion != religion:calradian_religion
+			any_character_situation = {
+				this = situation:the_christian_church
+				is_manual_participant = prev
+			}
+		}
+		situation:the_christian_church ?= { remove_manual_participant = prev }
+	}
 }

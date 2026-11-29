@@ -388,7 +388,7 @@ found_university_decision_effect = {
 				custom = decision_found_university_custom
 				title_tier = barony
 				title_capital_county.title_province = {
-					add_special_building_slot = generic_university
+					add_special_district_slot = generic_university_district
 				}
 			}
 		}
@@ -402,9 +402,9 @@ lunatic_building_decision_effect = {
 			value = yes
 		}
 		hidden_effect = {
-			add_special_building_slot = special_greenhouse_01
+			add_special_district_slot = special_greenhouse_01_district
+			add_special_district = special_greenhouse_01_district
 		}
-		add_special_district = special_greenhouse_01
 		#add_province_modifier = extra_building_slot
 		#add_building = special_greenhouse_01
 	}
@@ -437,229 +437,6 @@ convert_whole_realm_to_feudalism_effect = {
 	#TOOLTIP INFO
 	#PLAYER EFFECTS
 
-	hidden_effect = {
-		## Spawn holdings in tribal counties
-
-		every_sub_realm_county = { # Spawn temples in your holy sites
-			limit = {
-				any_county_province = {
-					has_holding_type = tribal_holding
-				}
-				NOT = {
-					any_county_province = {
-						has_holding_type = church_holding
-					}
-				}
-				any_county_province = {
-					has_holding = no
-					barony = {
-						is_holy_site_of = root.faith
-					}
-				}
-			}
-			random_county_province = {
-				limit = {
-					has_holding = no
-					barony_cannot_construct_holding = no
-					barony = {
-						is_holy_site_of = root.faith
-					}
-				}
-				set_holding_type = church_holding
-			}
-		}
-
-		every_sub_realm_county = { # Spawn a City
-			limit = {
-				any_county_province = {
-					has_holding_type = tribal_holding
-				}
-				any_county_province = {
-					has_holding = no
-				}
-				NOT = {
-					any_county_province = {
-						has_holding_type = city_holding
-					}
-				}
-			}
-			random_county_province = {
-				limit = {
-					has_holding = no
-					OR = {
-						terrain = floodplains
-						terrain = oasis
-						terrain = farmlands
-						terrain = terraced_hills
-					}
-					is_coastal = yes
-					has_special_district_slot = no
-					barony_cannot_construct_holding = no
-				}
-				alternative_limit = {
-					has_holding = no
-					OR = {
-						terrain = floodplains
-						terrain = oasis
-						terrain = farmlands
-						terrain = terraced_hills
-					}
-					has_special_district_slot = no
-					barony_cannot_construct_holding = no
-				}
-				alternative_limit = {
-					has_holding = no
-					OR = {
-						terrain = floodplains
-						terrain = oasis
-						terrain = farmlands
-						terrain = terraced_hills
-					}
-					barony_cannot_construct_holding = no
-				}
-				alternative_limit = {
-					has_holding = no
-					barony_cannot_construct_holding = no
-				}
-				random = {
-					chance = 60
-					modifier = {
-						add = county.prosperity_level
-					}
-					modifier = {
-						add = 50
-						this.county = root.capital_county
-					}
-					modifier = {
-						add = 20
-						OR = {
-							terrain = floodplains
-							terrain = oasis
-							terrain = farmlands
-							terrain = terraced_hills
-						}
-					}
-					set_holding_type = city_holding
-				}
-			}
-		}
-
-		every_sub_realm_county = { # Spawn a Temple
-			limit = {
-				any_county_province = {
-					has_holding_type = tribal_holding
-				}
-				any_county_province = {
-					has_holding = no
-				}
-				NOT = {
-					any_county_province = {
-						has_holding_type = church_holding
-					}
-				}
-			}
-			random_county_province = {
-				limit = {
-					has_holding = no
-					OR = {
-						terrain = floodplains
-						terrain = oasis
-						terrain = farmlands
-						terrain = terraced_hills
-					}
-					is_coastal = yes
-					has_special_district_slot = no
-					barony_cannot_construct_holding = no
-				}
-				alternative_limit = {
-					has_holding = no
-					OR = {
-						terrain = floodplains
-						terrain = oasis
-						terrain = farmlands
-						terrain = terraced_hills
-					}
-					has_special_district_slot = no
-					barony_cannot_construct_holding = no
-				}
-				alternative_limit = {
-					has_holding = no
-					OR = {
-						terrain = floodplains
-						terrain = oasis
-						terrain = farmlands
-						terrain = terraced_hills
-					}
-					barony_cannot_construct_holding = no
-				}
-				alternative_limit = {
-					has_holding = no
-					barony_cannot_construct_holding = no
-				}
-				random = {
-					chance = 50
-					modifier = {
-						add = county.prosperity_level
-					}
-					modifier = {
-						add = 50
-						this.county = root.capital_county
-					}
-					modifier = {
-						add = 20
-						OR = {
-							terrain = floodplains
-							terrain = oasis
-							terrain = farmlands
-							terrain = terraced_hills
-						}
-					}
-					set_holding_type = church_holding
-				}
-			}
-		}
-
-		##Sort out new buildings for liege and all vassals
-		every_realm_province = {
-			limit = {
-				has_holding_type = tribal_holding
-				NOT = { is_in_list = feudal_conversion }
-			}
-			add_to_list = feudal_conversion
-		}
-		every_vassal_or_below = {
-			every_realm_province = {
-				limit = {
-					has_holding_type = tribal_holding
-					NOT = { is_in_list = feudal_conversion }
-				}
-				add_to_list = feudal_conversion
-			}
-		}
-		every_in_list = {
-			list = feudal_conversion
-			set_variable = {
-				name = tribal_to_feudal_building_level
-				value = combined_building_level
-				days = 1
-			}
-			holding_pre_feudalize_effect = yes
-			set_holding_type = castle_holding
-			while = {
-				limit = {
-					var:tribal_to_feudal_building_level > 1
-				}
-				generate_building = yes
-				change_variable = {
-					name = tribal_to_feudal_building_level
-					subtract = 1
-				}
-			}
-			remove_variable = tribal_to_feudal_building_level
-			remove_from_list = feudal_conversion
-		}
-	}
-
 	##Liege has Soryo? Convert to Soryo!
 	if = {
 		limit = {
@@ -674,11 +451,11 @@ convert_whole_realm_to_feudalism_effect = {
 			}
 			save_scope_as = new_head
 			house = {
-				set_house_name = japanese_dynasty_name
+				set_house_name_from_dynasty = house_dynasty
 				save_scope_as = new_house
 			}
 			create_noble_family_effect = { GOVERNMENT_GIVER = this }
-			scope:new_title = {
+			scope:new_title ?= { #Unop scope:new_title is only set if a noble family title was created
 				#set_title_name_dynamic = japanese_noble_family_name
 				set_coa = scope:new_house
 			}
@@ -727,7 +504,7 @@ convert_whole_realm_to_feudalism_effect = {
 			}
 			save_scope_as = new_head
 			house = {
-				set_house_name = japanese_dynasty_name
+				set_house_name_from_dynasty = house_dynasty
 				save_scope_as = new_house
 			}
 			create_noble_family_effect = { GOVERNMENT_GIVER = this }
@@ -836,7 +613,7 @@ convert_whole_realm_to_feudalism_effect = {
 					}
 					save_scope_as = new_head
 					house = {
-						set_house_name = japanese_dynasty_name
+						set_house_name_from_dynasty = house_dynasty
 						save_scope_as = new_house
 					}
 					if = {
@@ -937,6 +714,216 @@ convert_whole_realm_to_feudalism_effect = {
 					add_realm_law_skip_effects = crown_authority_0
 				}
 			}
+		}
+	}
+
+	#Unop: Put the buildings last as governments can have building restrictions
+	hidden_effect = {
+		## Spawn holdings in tribal counties
+
+		every_sub_realm_county = { # Spawn temples in your holy sites
+			limit = {
+				NOT = { scope:feudalize_bonus_holdings ?= no }
+				any_county_province = {
+					has_holding_type = tribal_holding
+				}
+				NOT = {
+					any_county_province = {
+						has_holding_type = church_holding
+					}
+				}
+				any_county_province = {
+					has_holding = no
+					barony = {
+						is_holy_site_of = root.faith
+					}
+				}
+			}
+			random_county_province = {
+				limit = {
+					has_holding = no
+					barony_cannot_construct_holding = no
+					barony = {
+						is_holy_site_of = root.faith
+					}
+				}
+				set_holding_type = church_holding
+			}
+		}
+
+		every_sub_realm_county = { # Spawn a City
+			limit = {
+				NOT = { scope:feudalize_bonus_holdings ?= no }
+				any_county_province = {
+					has_holding_type = tribal_holding
+				}
+				any_county_province = {
+					has_holding = no
+				}
+				NOT = {
+					any_county_province = {
+						has_holding_type = city_holding
+					}
+				}
+			}
+			random_county_province = {
+				limit = {
+					has_holding = no
+					OR = {
+						terrain = floodplains
+						terrain = oasis
+						terrain = farmlands
+						terrain = terraced_hills
+					}
+					is_coastal = yes
+					has_special_district_slot = no
+					barony_cannot_construct_holding = no
+				}
+				alternative_limit = {
+					has_holding = no
+					OR = {
+						terrain = floodplains
+						terrain = oasis
+						terrain = farmlands
+						terrain = terraced_hills
+					}
+					has_special_district_slot = no
+					barony_cannot_construct_holding = no
+				}
+				alternative_limit = {
+					has_holding = no
+					OR = {
+						terrain = floodplains
+						terrain = oasis
+						terrain = farmlands
+						terrain = terraced_hills
+					}
+					barony_cannot_construct_holding = no
+				}
+				alternative_limit = {
+					has_holding = no
+					barony_cannot_construct_holding = no
+				}
+				random = {
+					chance = 60
+					modifier = {
+						add = county.prosperity_level
+					}
+					modifier = {
+						add = 50
+						this.county = root.capital_county
+					}
+					modifier = {
+						add = 20
+						OR = {
+							terrain = floodplains
+							terrain = oasis
+							terrain = farmlands
+							terrain = terraced_hills
+						}
+					}
+					set_holding_type = city_holding
+				}
+			}
+		}
+
+		every_sub_realm_county = { # Spawn a Temple
+			limit = {
+				NOT = { scope:feudalize_bonus_holdings ?= no }
+				any_county_province = {
+					has_holding_type = tribal_holding
+				}
+				any_county_province = {
+					has_holding = no
+				}
+				NOT = {
+					any_county_province = {
+						has_holding_type = church_holding
+					}
+				}
+			}
+			random_county_province = {
+				limit = {
+					has_holding = no
+					OR = {
+						terrain = floodplains
+						terrain = oasis
+						terrain = farmlands
+						terrain = terraced_hills
+					}
+					is_coastal = yes
+					has_special_district_slot = no
+					barony_cannot_construct_holding = no
+				}
+				alternative_limit = {
+					has_holding = no
+					OR = {
+						terrain = floodplains
+						terrain = oasis
+						terrain = farmlands
+						terrain = terraced_hills
+					}
+					has_special_district_slot = no
+					barony_cannot_construct_holding = no
+				}
+				alternative_limit = {
+					has_holding = no
+					OR = {
+						terrain = floodplains
+						terrain = oasis
+						terrain = farmlands
+						terrain = terraced_hills
+					}
+					barony_cannot_construct_holding = no
+				}
+				alternative_limit = {
+					has_holding = no
+					barony_cannot_construct_holding = no
+				}
+				random = {
+					chance = 50
+					modifier = {
+						add = county.prosperity_level
+					}
+					modifier = {
+						add = 50
+						this.county = root.capital_county
+					}
+					modifier = {
+						add = 20
+						OR = {
+							terrain = floodplains
+							terrain = oasis
+							terrain = farmlands
+							terrain = terraced_hills
+						}
+					}
+					set_holding_type = church_holding
+				}
+			}
+		}
+
+		##Sort out new buildings for liege and all vassals
+		every_realm_province = {
+			limit = {
+				has_holding_type = tribal_holding
+				NOT = { is_in_list = feudal_conversion }
+			}
+			add_to_list = feudal_conversion
+		}
+		every_vassal_or_below = {
+			every_realm_province = {
+				limit = {
+					has_holding_type = tribal_holding
+					NOT = { is_in_list = feudal_conversion }
+				}
+				add_to_list = feudal_conversion
+			}
+		}
+		every_in_list = {
+			list = feudal_conversion
+			holding_convert_tribal_keeping_buildings_effect = { HOLDING = castle_holding }
+			remove_from_list = feudal_conversion
 		}
 	}
 }
@@ -1367,25 +1354,25 @@ found_cadet_house_decision_effect = {
 		}
 
 		# Struggle Catalysts
-		# if = {
-		# 	limit = {
-		# 		$CHARACTER$ =  {
-		# 			exists = house.house_head
-		# 			any_character_struggle	 = {
-		# 				involvement = involved
-		# 				phase_has_catalyst = catalyst_cadet_branch_created
-		# 			}
-		# 		}
-		# 	}
-		# 	every_character_struggle = {
-		# 		involvement = involved
-		# 		activate_struggle_catalyst = {
-		# 			catalyst = catalyst_cadet_branch_created
-		# 			character = $CHARACTER$
-		# 		}
-		# 		log_debug_variable_for_persian_struggle_effect = { VAR = unrest_catalyst_cadet_branch_created }
-		# 	}
-		# }
+		if = {
+			limit = {
+				$CHARACTER$ =  {
+					exists = house.house_head
+					any_character_struggle	 = {
+						involvement = involved
+						phase_has_catalyst = catalyst_cadet_branch_created
+					}
+				}
+			}
+			every_character_struggle = {
+				involvement = involved
+				activate_struggle_catalyst = {
+					catalyst = catalyst_cadet_branch_created
+					character = $CHARACTER$
+				}
+				# log_debug_variable_for_persian_struggle_effect = { VAR = unrest_catalyst_cadet_branch_created }
+			}
+		}
 
 		if = {
 			limit = { exists = scope:new_house }
@@ -1404,16 +1391,16 @@ found_cadet_house_decision_effect = {
 		if = {
 			limit = {
 				government_allows = noble_families
-				OR = {
-					highest_held_title_tier >= main_administrative_tier
-					AND = {
-						government_has_flag = government_has_county_tier_noble_families
-						highest_held_title_tier >= tier_county
-					}
+				trigger_if = {
+					limit = { government_has_mechanic = administrative }
+					highest_held_title_tier >= min_appointment_tier
 				}
 			}
 			create_noble_family_effect = { GOVERNMENT_GIVER = this }
-			change_influence = major_influence_gain
+			if = {
+				limit = { government_has_flag = government_has_influence }
+				change_influence = major_influence_gain
+			}
 		}
 	}
 }
@@ -1455,7 +1442,7 @@ linguist_bonus_culture_effect = {
 						has_same_culture_language = scope:$CULTURE$
 						has_same_culture_language = root.culture
 						AND = {
-							exists = scope:target_court_language
+							exists = scope:target_court_language.culture
 							has_same_culture_language = scope:target_court_language.culture
 						}
 						AND = {
@@ -1481,7 +1468,7 @@ linguist_bonus_culture_effect = {
 						has_same_culture_language = scope:$CULTURE$
 						has_same_culture_language = root.culture
 						AND = {
-							exists = scope:target_court_language
+							exists = scope:target_court_language.culture
 							has_same_culture_language = scope:target_court_language.culture
 						}
 						AND = {
