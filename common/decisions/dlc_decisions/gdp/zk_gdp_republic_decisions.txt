@@ -1,0 +1,400 @@
+﻿######################
+# REPUBLIC DECISIONS #
+######################
+
+# Adopt Republican Ideals/Adopt Republic Government
+gdp_adopt_republic_government_decision = {
+	title = gdp_adopt_republic_government_decision
+	desc = gdp_adopt_republic_government_decision_desc
+	selection_tooltip = gdp_adopt_republic_government_decision_tooltip
+	picture = {
+		reference = "gfx/interface/illustrations/event_story/gdp_republican.dds"
+	}
+
+	sort_order = 40
+	decision_group_type = realm
+
+	cost = {
+		prestige = {
+			value = monumental_prestige_value
+			if = {
+				limit = { primary_title.tier >= tier_kingdom }
+				multiply = 4
+			}
+			else_if = {
+				limit = { primary_title.tier = tier_duchy }
+				multiply = 2
+			}
+		}
+		gold = {
+			value = 200
+			if = {
+				limit = { primary_title.tier >= tier_kingdom }
+				multiply = 8
+			}
+			else_if = {
+				limit = { primary_title.tier = tier_duchy }
+				multiply = 4
+			}
+		}
+	}
+
+	ai_check_interval_by_tier = {
+		barony = 0
+		county = 240
+		duchy = 0
+		kingdom = 0
+		empire = 0
+		hegemony = 0
+	}
+
+	is_shown = {
+		gdp_basic_can_adopt_republic_government_trigger = yes
+	}
+
+	is_valid = {
+		save_temporary_scope_as = founding_ruler
+		prestige_level >= 3
+		capital_county = {
+			popular_opinion >= 20
+		}
+		sub_realm_size < 25 # Large realm should just become admin instead
+		capital_province = {
+			province_size_level >= 3
+		}
+		OR = {
+			is_independent_ruler = yes
+			trigger_if = {
+				limit = {
+					has_variable = has_liege_permission_to_found_republic
+					var:has_liege_permission_to_found_republic = liege
+				}
+				custom_tooltip = {
+					text = liege_has_granted_city_charter_duration
+					has_variable = has_liege_permission_to_found_republic
+					var:has_liege_permission_to_found_republic = liege
+				}
+			}
+			trigger_else = {
+				custom_tooltip = {
+					text = liege_has_granted_city_charter
+					has_variable = has_liege_permission_to_found_republic
+					var:has_liege_permission_to_found_republic = liege
+				}
+			}
+		}
+	}
+
+	is_valid_showing_failures_only = {
+		is_available_quick = {
+			adult = yes
+			at_war = no
+			imprisoned = no
+			incapable = no
+		}
+	}
+
+	effect = {
+		show_as_tooltip = { # Actual effect is applied in follow-up event
+			gdp_found_a_republic_effect = yes
+		}
+		trigger_event = republic_event.0001
+	}
+
+	ai_potential = {
+		# AI rulers will only attempt to become republics if their capital is in an acceptable location
+		capital_province ?= {
+			OR = {
+				geographical_region = world_calradia
+				geographical_region = region_perassic_isles
+			}
+		}
+		# And is of a culture we would expect to form republics
+		culture ?= {
+			OR = {
+				# Vlandian cities
+				has_cultural_pillar = heritage_esbalian
+				# Swadian/Rhodok cities
+				has_cultural_pillar = heritage_balian
+				# Nordic cities
+				has_cultural_pillar = heritage_byalic
+				# City states
+				has_cultural_tradition = tradition_republican_legacy
+				# Geroian cities
+				has_cultural_pillar = heritage_geroian
+			}
+		}
+	}
+
+	ai_will_do = {
+		base = 100
+	}
+}
+
+# Adopt Republican Ways - tribal equivalent of Adopt Feudal Ways
+gdp_adopt_republican_ways_decision = {
+	title = gdp_adopt_republican_ways_decision
+	desc = gdp_adopt_republican_ways_decision_desc
+	selection_tooltip = gdp_adopt_republican_ways_decision_tooltip
+	picture = {
+		reference = "gfx/interface/illustrations/event_story/gdp_republican.dds"
+	}
+
+	sort_order = 100
+	decision_group_type = major
+
+	cost = {
+		prestige = 500
+	}
+
+	ai_check_interval_by_tier = {
+		barony = 0
+		county = 120
+		duchy = 60
+		kingdom = 0
+		empire = 0
+		hegemony = 0
+	}
+
+	is_shown = {
+		has_gdp_dlc_trigger = yes
+		government_has_flag = government_is_tribal
+		is_landed = yes
+		highest_held_title_tier < tier_kingdom
+	}
+
+	is_valid = {
+		save_temporary_scope_as = founding_ruler
+		custom_description = {
+			text = faith_is_reformed
+			subject = root
+			faith = { NOT = { has_doctrine_parameter = unreformed } }
+		}
+		prestige_level >= 2
+		capital_county = {
+			popular_opinion >= 20
+		}
+		highest_held_title_tier < tier_kingdom
+		capital_province.province_size_level >= 3
+		custom_description = { #You need to have 70% of all (non-regional/unique) tribal innovations!
+			text = has_all_tribal_innovations
+			subject = root.culture
+			culture = {
+				calc_true_if = {
+					amount >= 10
+					has_innovation = innovation_motte
+					has_innovation = innovation_catapult
+					has_innovation = innovation_barracks
+					has_innovation = innovation_mustering_grounds
+					has_innovation = innovation_bannus
+					has_innovation = innovation_quilted_armor
+					has_innovation = innovation_pattern_welding
+					has_innovation = innovation_gavelkind
+					has_innovation = innovation_crop_rotation
+					has_innovation = innovation_city_planning
+					has_innovation = innovation_casus_belli
+					has_innovation = innovation_plenary_assemblies
+					has_innovation = innovation_ledger
+					has_innovation = innovation_prosperity_01
+					has_innovation = innovation_currency_01
+				}
+			}
+		}
+		OR = {
+			is_independent_ruler = yes
+			trigger_if = {
+				limit = {
+					has_variable = has_liege_permission_to_found_republic
+					var:has_liege_permission_to_found_republic = liege
+				}
+				custom_tooltip = {
+					text = liege_has_granted_city_charter_duration
+					has_variable = has_liege_permission_to_found_republic
+					var:has_liege_permission_to_found_republic = liege
+				}
+			}
+			trigger_else = {
+				custom_tooltip = {
+					text = liege_has_granted_city_charter
+					has_variable = has_liege_permission_to_found_republic
+					var:has_liege_permission_to_found_republic = liege
+				}
+			}
+		}
+	}
+
+	is_valid_showing_failures_only = {
+		custom_tooltip = {
+			text = permafrost_feudal_ban
+			NOT = { culture = { has_cultural_parameter = permafrost_cannot_become_feudal } }
+		}
+		is_available_quick = {
+			adult = yes
+			at_war = no
+			imprisoned = no
+			incapable = no
+		}
+	}
+
+	effect = {
+		show_as_tooltip = { # Actual effect is applied in follow-up event
+			custom_tooltip = {
+				text = gdp_tribal_capital_becomes_city_tt
+			}
+			custom_tooltip = {
+				text = gdp_other_tribal_holdings_become_castles_tt
+			}
+			if = {
+				limit = {
+					any_vassal_or_below = {
+						government_has_flag = government_is_tribal
+					}
+				}
+				custom_tooltip = {
+					text = gdp_tribal_vassals_will_feudalize_tt
+				}
+			}
+			if = {
+				limit = {
+					any_sub_realm_county = {
+						OR = {
+							has_county_modifier = mpo_siberian_permafrost_modifier
+							has_county_modifier = mpo_siberian_permafrost_modifier_bad
+						}
+					}
+				}
+				custom_tooltip = {
+					text = all_permafrost_will_clear
+				}
+			}
+			gdp_found_a_republic_effect = yes
+		}
+		trigger_event = republic_event.0002
+	}
+
+	ai_potential = {
+		is_independent_ruler = yes
+		NOT = { mpo_has_gok_mongol_empire_trigger = yes }
+		capital_province ?= {
+			is_coastal = yes
+			OR = {
+				geographical_region = world_calradia
+				geographical_region = region_perassic_isles
+			}
+		}
+		culture ?= {
+			OR = {
+				has_cultural_pillar = heritage_esbalian
+				has_cultural_pillar = heritage_balian
+				has_cultural_pillar = heritage_byalic
+				has_cultural_pillar = heritage_sturgic
+				has_cultural_pillar = heritage_geroian
+				has_cultural_tradition = tradition_republican_legacy
+			}
+		}
+	}
+
+	ai_will_do = {
+		base = 100
+	}
+}
+
+# Restore the Roman Republic
+gdp_restore_roman_republic_decision = {
+	title = gdp_restore_roman_republic_decision
+	desc = gdp_restore_roman_republic_decision_desc
+	picture = {
+		reference = "gfx/interface/illustrations/decisions/ep3_decision_roman_restoration.dds"
+	}
+
+	sort_order = 105
+	decision_group_type = major
+
+	cost = {
+	}
+
+	is_shown = {
+		always = no # CK_UPDATE CK_120 CK_CALRADIA CK_SENATE - Could make this a part of an intended feature of the Senate in the future. Of course, it would be an aristocratic or oligarchic republic
+		# has_gdp_dlc_trigger = yes
+		# government_has_flag = government_is_republic
+		# # Must have a culture that somehow descends from Rome
+		# culture = {
+		# 	OR = {
+		# 		has_cultural_tradition = tradition_republican_legacy
+		# 		has_cultural_pillar = heritage_latin
+		# 		any_parent_culture_or_above = {
+		# 			this = culture:roman
+		# 		}
+		# 	}
+		# }
+		# # You may only restore it once
+		# NOT = {
+		# 	is_target_in_global_variable_list = {
+		# 		name = unavailable_unique_decisions
+		# 		target = flag:flag_restored_roman_republic
+		# 	}
+		# }
+	}
+
+	is_valid = {
+		# is_independent_ruler = yes
+		# has_realm_law = republic_tier_empire
+		# prestige_level >= max_prestige_level
+		# completely_controls = title:d_latium
+		# completely_controls = title:d_pisa
+		# completely_controls = title:d_toscana
+		# completely_controls = title:d_ancona
+		# completely_controls = title:d_spoleto
+		# completely_controls = title:d_benevento
+		# completely_controls = title:d_capua
+	}
+
+	is_valid_showing_failures_only = {
+		# is_landed = yes
+		# is_capable_adult = yes
+		# is_imprisoned = no
+		# NOT = { exists = title:h_roman_empire.holder }
+	}
+
+	effect = {
+		# show_as_tooltip = { # Actual effect is applied in follow-up event
+		# 	gdp_restore_the_roman_republic_effect = yes
+		# }
+		# if = {
+		# 	limit = {
+		# 		capital_county != title:c_roma_urbs
+		# 	}
+		# 	custom_tooltip = restore_roman_republic_make_rome_capital_desc
+		# }
+		# trigger_event = republic_event.0100
+
+		# hidden_effect = {
+		# 	add_to_global_variable_list = {
+		# 		name = unavailable_unique_decisions
+		# 		target = flag:flag_restored_roman_republic
+		# 	}
+		# 	add_achievement_global_variable_effect = {
+		# 		VARIABLE = ep5_06_senatus_populusque_romanus_achievement_unlocked
+		# 		VALUE = yes
+		# 	}
+		# }
+	}
+
+	ai_check_interval_by_tier = {
+		barony = 0
+		county = 0
+		duchy = 0
+		kingdom = 0
+		empire = 36
+		hegemony = 0
+	}
+
+	ai_potential = {
+		# always = yes
+	}
+
+	ai_will_do = {
+		base = 0
+		# base = 100
+	}
+}
