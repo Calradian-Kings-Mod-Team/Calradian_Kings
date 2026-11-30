@@ -1,0 +1,171 @@
+﻿# If both owner and contributor are part of the Dynastic Cycle, trigger the contribution catalyst
+great_project_contribution_catalyst_effect = {
+	if = {
+		limit = {
+			this != scope:owner
+			this != scope:founder
+			tgp_is_any_minister = no
+			scope:owner ?= {
+				any_character_situation = {
+					situation_type = dynastic_cycle
+				}
+			}
+			OR = {
+				scope:great_project.great_project_type = great_project_type:great_wall
+				scope:great_project.great_project_type = great_project_type:great_wall_extend_to_shanhai_pass
+				scope:great_project.great_project_type = great_project_type:great_wall_extend_to_liaodong
+				scope:great_project.great_project_type = great_project_type:minister_project_establish_control
+			}
+		}
+		random_character_situation = {
+			limit = { situation_type = dynastic_cycle }
+			switch = {
+				trigger = scope:great_project.great_project_type
+				great_project_type:great_wall = { trigger_situation_catalyst = catalyst_great_project_great_wall_contribution }
+				great_project_type:great_wall_extend_to_shanhai_pass = { trigger_situation_catalyst = catalyst_great_project_great_wall_contribution }
+				great_project_type:great_wall_extend_to_liaodong = { trigger_situation_catalyst = catalyst_great_project_great_wall_contribution }
+				great_project_type:minister_project_establish_control = { trigger_situation_catalyst = catalyst_great_project_establish_control_contribution }
+			}
+		}
+	}
+}
+
+
+grand_campaign_contribution_effect = {
+	save_scope_as = contributor
+	scope:great_project.var:$TITLE$ ?= {
+		save_scope_as = target_title
+	}
+	# the grand marshal should always be the war leader
+	title:e_minister_grand_marshal.holder = {
+		save_scope_as = war_leader
+	}
+
+	scope:great_project ?= {
+		add_to_variable_list = {
+			name = grand_campaign_titles
+			target = scope:target_title
+		}
+	}
+	scope:great_project ?= {
+        every_in_list = {
+            variable = grand_campaign_titles
+            every_in_de_jure_hierarchy = {
+				continue = {
+					tier <= tier_duchy
+					tier >= tier_county
+				}
+                limit = {
+               		tier = tier_county
+                    holder ?= {
+                        top_overlord != scope:war_leader.top_liege
+                        NAND = {
+                            is_independent_ruler = yes
+                            government_allows = redirects_wars_to_overlord
+                        }
+                    }
+                }
+                holder.top_overlord = {
+                    add_to_list = potential_primary_defender
+                }
+            }
+        }
+        ordered_in_list = {
+            list = potential_primary_defender
+            order_by = highest_held_title_tier
+            save_scope_as = defender
+    	}
+        if = {
+            limit = {
+                NOT = { exists = scope:defender }
+            }
+            create_title_and_vassal_change = {
+                type = conquest
+                save_scope_as = change_herders
+                add_claim_on_loss = no
+            }
+            every_in_list = {
+                variable = grand_campaign_titles
+                every_in_de_jure_hierarchy = {
+					continue = {
+						tier <= tier_duchy
+						tier >= tier_county
+					}
+                    limit = {
+                   		tier = tier_county
+                        holder ?= {
+                            top_overlord != scope:war_leader.top_liege
+                            is_independent_ruler = yes
+                            government_allows = redirects_wars_to_overlord
+                        }
+                    }
+                    change_title_holder = {
+                        holder = scope:owner
+                        change = scope:change_herders
+                        take_baronies = no
+                    }
+                }
+            }
+            resolve_title_and_vassal_change = scope:change_herders
+        }
+        # if war does not exist yet, declare it
+        else_if = {
+            limit = {
+            	NOT = { exists = scope:great_project.var:grand_campaign_war }
+            }
+            scope:war_leader = {
+            	trigger_event = tgp_china_ministry.0001
+            }
+            custom_tooltip = grand_campaign_start_tt
+        }
+        # if war exists, pull everyone in
+        else = {
+			grand_campaign_update_war_participants_effect = yes
+            scope:contributor = {
+                trigger_event = tgp_china_ministry.0004
+        	}
+        }
+        custom_tooltip = great_project_type_grand_campaign_project_contribution_tt
+	}
+}
+
+fill_external_east_asian_estate_building_effect = {
+	switch = {
+		trigger = has_domicile_building_or_higher
+		east_asian_estate_main_05 = {
+			while = {
+				count = 10 #Unop Bound the loop in case no external building can be added
+				limit = { free_external_domicile_building_slots >= 2 has_ongoing_domicile_construction = no } #Unop Stop during an ongoing construction, as adds fail then
+				add_random_external_east_asian_estate_building = yes
+			}
+		}
+		east_asian_estate_main_04 = {
+			while = {
+				count = 10 #Unop Bound the loop in case no external building can be added
+				limit = { free_external_domicile_building_slots >= 3 has_ongoing_domicile_construction = no } #Unop Stop during an ongoing construction, as adds fail then
+				add_random_external_east_asian_estate_building = yes
+			}
+		}
+		east_asian_estate_main_03 = {
+			while = {
+				count = 10 #Unop Bound the loop in case no external building can be added
+				limit = { free_external_domicile_building_slots >= 4 has_ongoing_domicile_construction = no } #Unop Stop during an ongoing construction, as adds fail then
+				add_random_external_east_asian_estate_building = yes
+			}
+		}
+		east_asian_estate_main_02 = {
+			while = {
+				count = 10 #Unop Bound the loop in case no external building can be added
+				limit = { free_external_domicile_building_slots >= 5 has_ongoing_domicile_construction = no } #Unop Stop during an ongoing construction, as adds fail then
+				add_random_external_east_asian_estate_building = yes
+			}
+		}
+		east_asian_estate_main_01 = {
+			while = {
+				count = 10 #Unop Bound the loop in case no external building can be added
+				limit = { free_external_domicile_building_slots >= 6 has_ongoing_domicile_construction = no } #Unop Stop during an ongoing construction, as adds fail then
+				add_random_external_east_asian_estate_building = yes
+			}
+		}
+	}
+}

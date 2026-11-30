@@ -1,0 +1,156 @@
+﻿# LEGITIMACY GAIN FOR WINNING A WAR
+add_legitimacy_attacker_victory_effect = {
+	war_end_legitimacy_effect = {
+		WINNER = scope:attacker
+		LOSER = scope:defender
+	}
+
+	# Handling for Republics losing their last county to an Attacker - needs to go before transfer of land
+	scope:defender ?= {
+		if = {
+			limit = {
+				gdp_holds_republic_title_trigger = yes
+				NOT = {
+					any_held_county = {
+						is_landless_type_title = no
+						is_noble_family_title = no
+						NOT = { is_in_list = target_titles } # all landed counties lost
+					}
+				}
+			}
+			gdp_republic_patricians_become_merchants_warning_effect = { DESTROYER = scope:attacker }
+		}
+	}
+}
+
+add_legitimacy_attacker_defeat_effect = {
+	war_end_legitimacy_effect = {
+		WINNER = scope:defender
+		LOSER = scope:attacker
+	}
+}
+
+war_end_legitimacy_effect = {
+	# Special rewards for Temüjin vs Jamukha
+	if = {
+		limit = {
+			scope:attacker = {
+				OR = {
+					this = character:125501
+					this = character:mpo_mongol_1
+				}
+				has_variable = temujin_jamukha_war_var
+			}
+			scope:defender = {
+				OR = {
+					this = character:125501
+					this = character:mpo_mongol_1
+				}
+			}
+		}
+		scope:attacker = {
+			add_legitimacy = 500
+		}
+	}
+	else = {
+		if = {
+			limit = {
+				any_in_list = { list = target_titles }
+			}
+			ordered_in_list = {
+				list = target_titles
+				order_by = tier
+				save_scope_as = target_title
+				save_scope_value_as = {
+					name = title_tier_minus_1
+					value = {
+						value = scope:target_title.tier
+						subtract = 1
+					}
+				}
+			}
+		}
+		$WINNER$ = {
+			if = {
+				limit = {
+					is_valid_for_legitimacy_change = yes
+					primary_title.tier <= $LOSER$.primary_title.tier
+				}
+				send_interface_toast = {
+					type = msg_legitimacy_gain
+					title = legitimacy_gain_toast
+					left_icon = $WINNER$
+					right_icon = $LOSER$
+					
+					add_legitimacy = {
+						value = {
+							value = 1
+
+							# You get a lot of Legitimacy for punching above your weight
+							add = $LOSER$.primary_title.tier
+							subtract = primary_title.tier
+
+							multiply = 50
+						}
+						
+						if = { # We give you extra Legitimacy for Religious Wars
+							limit = {
+								root.war ?= {
+									OR = {
+										using_cb = minor_religious_war
+										using_cb = religious_war
+									}
+								}
+							}
+							multiply = 2
+						}
+						else_if = { # And even more for Holy Wars
+							limit = {
+								root.war ?= {
+									OR = {
+										using_cb = major_religious_war
+										using_cb = undirected_great_holy_war
+										using_cb = directed_great_holy_war
+									}
+								}
+							}
+							multiply = 3
+						}
+						
+						# if = { # We give you extra Legitimacy for special On Start Wars
+						# 	limit = {
+						# 		root.war ?= {
+						# 			OR = {
+						# 				using_cb = norman_conquest_cb
+						# 				using_cb = norwegian_invasion_cb
+						# 				using_cb = sons_of_lothbrok_invasion_cb
+						# 			}
+						# 		}
+						# 	}
+						# 	multiply = 4
+						# }
+						
+						if = { # And we 50% increase whatever you have if you are a nomad
+							limit = {
+								government_has_flag = government_is_nomadic
+							}
+							multiply = 1.5
+						}
+					}
+				}
+			}
+			# Special extra Legitimacy gain for Byzantine rulers since their procedence didn't matter as much, to prevent them from always having 0 Legitimacy basically
+			hidden_effect = {
+				if = {
+					limit = {
+						scope:target_title ?= {
+							title_is_calradian_empire = { TIER = empire }
+						}
+						$WINNER$ = { is_valid_for_legitimacy_change = yes }
+					}
+					add_legitimacy = 1000
+				}
+			}
+		}
+	}
+}

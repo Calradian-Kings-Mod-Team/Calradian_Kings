@@ -1,0 +1,900 @@
+﻿#Coronation End Effect
+# root is the current attending character
+# current scope is the host of the activity, also available as scope:activity.host
+
+# Activity Base Effects
+coronation_busy_effect = {
+	if = {
+		limit = {
+			is_ai = no
+			has_multiple_players = yes
+		}
+		involved_activity ?= {
+			add_to_variable_list = {
+				name = coronation_list_busy
+				target = root
+			}
+		}
+	}
+}
+
+coronation_ready_effect = {
+	if = {
+		limit = {
+			is_ai = no
+			has_multiple_players = yes
+		}
+		involved_activity ?= {
+			remove_list_variable = {
+				name = coronation_list_busy
+				target = root
+			}
+		}
+	}
+}
+
+# Realm Laws
+coronation_reset_realm_law_effect = {
+	trigger_event = ach_maintenance_events.0001
+}
+
+coronation_reset_realm_law_variable_effect = {
+	if = {
+		limit = {
+			NOR = {
+				has_realm_law = crowned_emperor
+				has_variable = nomad_migration_preserve_coronation
+			}
+			has_variable = crowned_emperor_var
+		}
+		remove_variable = crowned_emperor_var
+	}
+	else_if = {
+		limit = {
+			NOR = {
+				has_realm_law = crowned_king
+				has_variable = nomad_migration_preserve_coronation
+			}
+			has_variable = crowned_king_var
+		}
+		remove_variable = crowned_king_var
+	}
+}
+
+coronation_change_law_effect = {
+	if = {
+		limit = {
+			involved_activity = {
+				has_activity_option = {
+					category = special_type
+					option = coronation_type_anointment
+				}
+			}
+		}
+		if = {
+			limit = {
+				NOT = {
+					has_game_rule = coronation_laws_off
+				}
+			}
+			add_realm_law = crowned_emperor
+		}
+		set_variable = crowned_emperor_var
+	}
+	else = {
+		if = {
+			limit = {
+				NOT = {
+					has_game_rule = coronation_laws_off
+				}
+			}
+			add_realm_law = crowned_king
+		}
+		set_variable = crowned_king_var
+	}
+}
+
+# Oaths
+coronation_set_oath_effect = {
+	save_scope_value_as = { 
+		name = $OATH$ 
+		value = flag:$OATH$ 
+	}
+	scope:$OATH$ ?= {
+		add_to_list = chosen_oaths
+	}
+}
+
+coronation_set_oath_alternatives_effect = {
+	# Find up to 11 fitting oaths the ruler might choose from
+	random_list = {
+		pick = 11
+		unique = yes
+		## Diplomacy
+		# Alliances
+		1 = {
+			trigger = {
+				is_ai = no
+				NOR = { 
+					has_variable = diplomacy_oath_1 
+					has_character_modifier = oath_of_alliances
+				}
+				any_ally = {
+					count <= 1
+				}
+			}
+			coronation_set_oath_effect = { OATH = diplomacy_oath_1 }
+		}
+		# Children 
+		1 = {
+			trigger = {
+				NOR = { 
+					has_variable = diplomacy_oath_2 
+					has_character_modifier = oath_of_children
+				}
+				fertility >= 0.5
+				trigger_if = {
+					limit = {
+						is_ai = yes
+					}
+					OR = {
+						is_married = no
+						any_spouse = {
+							fertility >= 0.5
+						}
+					}
+				}
+				age <= 30
+				any_child = {
+					count <= 2
+				}
+			}
+			coronation_set_oath_effect = { OATH = diplomacy_oath_2 }
+		}
+		## Martial
+		# Reconquering Lands in your De Jure
+		1 = {
+			trigger = {
+				OR = {
+					is_ai = no
+					ai_has_conqueror_personality = yes
+				}
+				NOR = { 
+					has_variable = martial_oath_1 
+					has_character_modifier = oath_of_reconquest
+					government_has_flag = government_is_mandala
+				}
+				primary_title ?= {
+					any_de_jure_county = {
+						percent >= 0.35
+						holder = {
+							NOR = { 
+								target_is_liege_or_above = root 
+								this = root
+							}
+						}
+					}
+				}
+			}
+			coronation_set_oath_effect = { OATH = martial_oath_1 }
+		}
+		# General Conquer lands Oath
+		1 = {
+			trigger = {
+				OR = {
+					is_ai = no
+					ai_has_conqueror_personality = yes
+					ai_has_warlike_personality = yes
+				}
+				NOR = { 
+					has_variable = martial_oath_2 
+					has_character_modifier = oath_of_conquest
+					government_has_flag = government_is_mandala
+				}
+			}
+			coronation_set_oath_effect = { OATH = martial_oath_2 }
+		}
+		## Stewardship
+		# Peace Oath
+		1 = {
+			trigger = {
+				NOR = { 
+					has_variable = stewardship_oath_1 
+					has_character_modifier = oath_of_peace
+				}
+				days_of_continuous_peace <= 365
+			}
+			coronation_set_oath_effect = { OATH = stewardship_oath_1 }
+		}
+		# Building Oath
+		1 = {
+			trigger = {
+				OR = {
+					is_ai = no
+					ai_has_economical_boom_personality = yes
+				}
+				NOR = { 
+					has_variable = stewardship_oath_2 
+					has_character_modifier = oath_of_buildings
+					government_has_flag = government_is_nomadic
+					government_has_flag = government_is_tribal
+				}
+			}
+			coronation_set_oath_effect = { OATH = stewardship_oath_2 }
+		}
+		## Intrigue
+		## Learning
+		# University Oath
+		50 = {
+			trigger = {
+				is_ai = no
+				NOT = { has_variable = learning_oath_1 }
+				any_realm_county = {
+					title_province = { has_special_district = no }
+					prosperity_level >= 25
+				}
+			}
+			coronation_set_oath_effect = { OATH = learning_oath_1 }
+		}
+		# Purge Pretenders
+		1 = {
+			trigger = {
+				is_ai = no
+				NOR = {
+					has_variable = purge_pretenders_oath
+					has_character_modifier = oath_of_purge_pretenders
+					has_realm_law = single_heir_succession_law
+					has_realm_law = clan_harmonious_partition_succession_law
+					has_realm_law = single_heir_succession_law_youngest
+					has_realm_law = single_heir_dynasty_house
+					government_has_flag = government_is_mandala
+				}
+				trigger_if = {
+					limit = {
+						culture = {
+							has_cultural_era_or_later = culture_era_late_medieval
+						}
+					}
+					primary_title ?= {
+						any_claimant = {
+							count >= 12
+							NOT = {
+								is_child_of = root
+							}
+						}
+					}
+				}
+				trigger_else_if = {
+					limit = {
+						culture = {
+							has_cultural_era_or_later = culture_era_high_medieval
+						}
+					}
+					primary_title ?= {
+						any_claimant = {
+							count >= 10
+							NOT = {
+								is_child_of = root
+							}
+						}
+					}
+				}
+				trigger_else_if = {
+					limit = {
+						culture = {
+							has_cultural_era_or_later = culture_era_early_medieval
+						}
+					}
+					primary_title ?= {
+						any_claimant = {
+							count >= 8
+							NOT = {
+								is_child_of = root
+							}
+						}
+					}
+				}
+				trigger_else = {
+					primary_title ?= {
+						any_claimant = {
+							count >= 6
+							NOT = {
+								is_child_of = root
+							}
+						}
+					}
+				}
+			}
+			coronation_set_oath_effect = { OATH = purge_pretenders_oath }
+		}
+
+		# End the struggle
+		# 1 = {
+		# 	trigger = {
+		# 		NOR = { 
+		# 			has_variable = end_the_struggle_oath 
+		# 			has_character_modifier = oath_of_end_the_struggle
+		# 		}
+		# 		OR = {
+		# 			exists = struggle:iberian_struggle
+		# 			exists = struggle:persian_struggle
+		# 		}
+		# 		OR = {
+		# 			any_character_struggle = { is_struggle_type = iberian_struggle }
+		# 			any_character_struggle = { is_struggle_type = persian_struggle }
+		# 		}
+		# 	}
+		# 	coronation_set_oath_effect = { OATH = end_the_struggle_oath }
+		# }
+
+		## Greatest Hunter
+		1 = {
+			trigger = {
+				is_ai = no
+				NOR = {
+					has_variable = greatest_hunter_oath
+					has_character_modifier = oath_greatest_hunter
+					culture ?= { has_cultural_tradition = tradition_vegetarianism }
+				}
+			}
+			coronation_set_oath_effect = { OATH = greatest_hunter_oath }
+		}
+
+		## Heir Preparation
+		1 = {
+			trigger = {
+				is_ai = no
+				age >= 50
+				NOR = {
+					has_variable = heir_preparation_oath
+					has_character_modifier = oath_heir_preparation
+					primary_heir ?= {
+						is_child_of = prev
+					}
+				}
+			}
+			coronation_set_oath_effect = { OATH = heir_preparation_oath }
+		}
+
+		## Install Claimants
+		1 = {
+			trigger = {
+				is_ai = no
+				NOR = { 
+					has_variable = install_claimants_oath 
+					has_character_modifier = oath_install_claimants
+					government_has_flag = government_is_mandala
+				}
+			}
+			coronation_set_oath_effect = { OATH = install_claimants_oath }
+		}
+
+		## Mend the Fracture
+		1 = {
+			trigger = {
+				always = no
+				NOR = { 
+					has_variable = mend_the_fracture_oath 
+					has_character_modifier = oath_mend_the_fracture
+				}
+				any_sub_realm_county = {
+					percent >= 0.4
+					culture != root.culture
+					culture = {
+						cultural_acceptance = {
+							target = root.culture
+							value <= 20
+						}
+						any_culture_county = {
+							count >= 6
+							holder = {
+								target_is_liege_or_above = root
+							}
+						}
+						any_culture_county = {
+							percent >= 0.6
+							holder = {
+								target_is_liege_or_above = root
+							}
+						}
+					}
+				}
+			}
+			coronation_set_oath_effect = { OATH = mend_the_fracture_oath }
+		}
+
+		## Provide for Warriors
+		1 = {
+			trigger = {
+				OR = {
+					is_ai = no
+					ai_has_economical_boom_personality = yes
+				}
+				NOR = { 
+					has_variable = provide_for_the_warriors_oath 
+					has_character_modifier = oath_provide_for_the_warriors
+					government_has_flag = government_is_nomadic
+					government_has_flag = government_is_tribal
+				}
+				any_directly_owned_province = {
+					count >= 3
+					holding_district ?= {
+						free_building_slots >= 1
+					}
+					NOT = {
+						has_building_or_higher = oath_warriors_building_01
+					}
+				}
+			}
+			coronation_set_oath_effect = { OATH = provide_for_the_warriors_oath }
+		}
+
+		## Provide for the Faithful
+		1 = {
+			trigger = {
+				OR = {
+					is_ai = no
+					ai_has_economical_boom_personality = yes
+				}
+				NOR = { 
+					has_variable = provide_for_the_faithful_oath 
+					has_character_modifier = oath_provide_for_the_faithful
+					government_has_flag = government_is_nomadic
+					government_has_flag = government_is_tribal
+				}
+				any_directly_owned_province = {
+					count >= 3
+					holding_district ?= {
+						free_building_slots >= 1
+					}
+					NOT = {
+						has_building_or_higher = oath_faithful_building_01
+					}
+				}
+			}
+			coronation_set_oath_effect = { OATH = provide_for_the_faithful_oath }
+		}
+
+		## Provide for the Poor
+		1 = {
+			trigger = {
+				OR = {
+					is_ai = no
+					ai_has_economical_boom_personality = yes
+				}
+				NOR = { 
+					has_variable = provide_for_the_poor_oath 
+					has_character_modifier = oath_provide_for_the_poor
+					government_has_flag = government_is_nomadic
+					government_has_flag = government_is_tribal
+				}
+				any_directly_owned_province = {
+					count >= 3
+					free_building_slots >= 1
+					NOT = {
+						has_building_or_higher = oath_poor_building_01
+					}
+				}
+			}
+			coronation_set_oath_effect = { OATH = provide_for_the_poor_oath }
+		}
+
+		## Repent
+		1 = {
+			trigger = {
+				is_ai = no
+				NOR = { 
+					has_variable = repent_oath 
+					has_character_modifier = oath_repent
+				}
+				num_sinful_traits >= 1
+			}
+			coronation_set_oath_effect = { OATH = repent_oath }
+		}
+	}
+}
+
+#For flavor and adjusting piety in coronation ceremony the clergy's approval event
+coronation_ceremony_piety_effect = {
+	if = {
+		limit = {
+			coronation_clergy_approval_value >= 3
+		}
+		add_piety = {
+			value = massive_piety_gain
+			if = {
+				limit = {
+					scope:activity = {
+						has_activity_option = {
+							category = special_type
+							option = coronation_type_anointment
+						}
+					}
+				}
+				multiply = coronation_anointment_piety_mult_value
+			}
+		}
+	}
+	else_if = {
+		limit = {
+			coronation_clergy_approval_value >= 2
+		}
+		add_piety = {
+			value = major_piety_gain
+			if = {
+				limit = {
+					scope:activity = {
+						has_activity_option = {
+							category = special_type
+							option = coronation_type_anointment
+						}
+					}
+				}
+				multiply = coronation_anointment_piety_mult_value
+			}
+		}
+	}
+	else_if = {
+		limit = {
+			coronation_clergy_approval_value >= 1
+		}
+		add_piety = {
+			value = medium_piety_gain
+			if = {
+				limit = {
+					scope:activity = {
+						has_activity_option = {
+							category = special_type
+							option = coronation_type_anointment
+						}
+					}
+				}
+				multiply = coronation_anointment_piety_mult_value
+			}
+		}
+	}
+	else_if = {
+		limit = {
+			coronation_clergy_approval_value >= 0
+		}
+		add_piety = {
+			value = minor_piety_gain
+			if = {
+				limit = {
+					scope:activity = {
+						has_activity_option = {
+							category = special_type
+							option = coronation_type_anointment
+						}
+					}
+				}
+				multiply = coronation_anointment_piety_mult_value
+			}
+		}
+	}
+	else_if = {
+		limit = {
+			coronation_clergy_approval_value >= -1
+		}
+		add_piety = {
+			value = miniscule_piety_gain
+			if = {
+				limit = {
+					scope:activity = {
+						has_activity_option = {
+							category = special_type
+							option = coronation_type_anointment
+						}
+					}
+				}
+				multiply = coronation_anointment_piety_mult_value
+			}
+		}
+	}
+	else_if = {
+		limit = {
+			coronation_clergy_approval_value >= -2
+		}
+		add_piety = minor_piety_loss
+	}
+	else_if = {
+		limit = {
+			coronation_clergy_approval_value >= -3
+		}
+		add_piety = major_piety_loss
+	}
+	else_if = {
+		limit = {
+			coronation_clergy_approval_value >= -4
+		}
+		add_piety = major_piety_loss
+	}
+	else = {
+		add_piety = massive_piety_loss
+	}
+	#Custom tooltip triggers need to match coronation_clergy_approval_value
+	if = {
+		limit = {
+			OR = {
+				scope:activity.special_guest:coronation_hof_guest ?= {
+					opinion = {
+						target = scope:host
+						value >= 90
+					}
+				}
+				religious_head_or_challenger ?= {
+					opinion = {
+						target = scope:host
+						value >= 40
+					}
+				}
+				scope:activity.var:anointment_authority ?= {
+					opinion = {
+						target = scope:host
+						value >= 40
+					}
+				}
+			}
+		}
+		custom_tooltip = coronation_piety_improved_by_clerics
+	}
+	if = {
+		limit = {
+			OR = {
+				scope:activity.special_guest:coronation_hof_guest ?= {
+					opinion = {
+						target = scope:host
+						value <= -90
+					}
+				}
+				religious_head_or_challenger ?= {
+					opinion = {
+						target = scope:host
+						value <= -40
+					}
+				}
+				scope:activity.var:anointment_authority ?= {
+					opinion = {
+						target = scope:host
+						value <= -40
+					}
+				}
+			}
+		}
+		custom_tooltip = coronation_piety_harmed_by_clerics
+	}
+	if = {
+		limit = {
+			OR = {
+				num_virtuous_traits >= 1
+				has_trait = zealous
+				has_trait = saint
+				has_trait = herald
+				has_trait = saoshyant_descendant
+				# has_trait = sayyid
+				has_trait = divine_blood
+				has_trait = consecrated_blood
+				has_trait = order_member
+				has_trait = faith_warrior
+				has_trait = saoshyant
+				has_trait = paragon
+				has_trait = savior
+				has_trait = crusader_king
+				has_trait = theologian
+			}
+		}
+		custom_tooltip = coronation_piety_improved_by_virtuous_traits
+	}
+	if = {
+		limit = {
+			OR = {
+				num_sinful_traits >= 1
+				has_trait = cynical
+				has_trait = excommunicated
+				has_any_shunned_or_criminal_trait_in_rite_trigger = {
+					CHARACTER = scope:host
+					RITE = scope:host.rite
+				}
+				# has_trait = despoiler_of_byzantium
+				has_trait = bastard
+				has_trait = gallowsbait
+				has_trait = decadent
+				num_sinful_traits >= 2
+			}
+		}
+		custom_tooltip = coronation_piety_harmed_by_sinful_traits
+	}
+	if = {
+		limit = {
+			piety_level >= 3
+		}
+		custom_tooltip = coronation_piety_improved_by_piety_level
+	}
+	if = {
+		limit = {
+			piety_level < 1
+		}
+		custom_tooltip = coronation_piety_harmed_by_piety_level
+	}
+	if = {
+		limit = {
+			coronation_clergy_approval_value >= -1
+			scope:activity = {
+				has_activity_option = {
+					category = special_type
+					option = coronation_type_anointment
+				}
+			}
+		}
+		custom_tooltip = coronation_piety_improved_by_anointment
+	}
+}
+
+#For flavor and adjusting prestige in coronation ceremony the vassals' approval event
+coronation_ceremony_prestige_effect = {
+	if = {
+		limit = {
+			coronation_vassals_approval_value >= 3
+		}
+		add_prestige = massive_prestige_gain
+	}
+	else_if = {
+		limit = {
+			coronation_vassals_approval_value >= 2
+		}
+		add_prestige = major_prestige_gain
+	}
+	else_if = {
+		limit = {
+			coronation_vassals_approval_value >= 1
+		}
+		add_prestige = medium_prestige_gain
+	}
+	else_if = {
+		limit = {
+			coronation_vassals_approval_value >= 0
+		}
+		add_prestige = minor_prestige_gain
+	}
+	else_if = {
+		limit = {
+			coronation_vassals_approval_value >= -1
+		}
+		add_prestige = miniscule_prestige_gain
+	}
+	else_if = {
+		limit = {
+			coronation_vassals_approval_value >= -2
+		}
+		add_prestige = minor_prestige_loss
+	}
+	else_if = {
+		limit = {
+			coronation_vassals_approval_value >= -3
+		}
+		add_prestige = medium_prestige_loss
+	}
+	else_if = {
+		limit = {
+			coronation_vassals_approval_value >= -4
+		}
+		add_prestige = major_prestige_loss
+	}
+	else = {
+		add_prestige = massive_prestige_loss
+	}
+	#Custom tooltip triggers need to match coronation_vassals_approval_value
+	#Tooltip major reasons why or why not
+	if = {
+		limit = {
+			has_activity_intent = coronation_embrace_supporters
+		}
+		custom_tooltip = coronation_prestige_embrace_supporters
+	}
+	if = {
+		limit = {
+			combined_supporter_vassal_strength > combined_detractor_vassal_strength
+		}
+		custom_tooltip = coronation_prestige_improved_by_supporters
+	}
+	if = {
+		limit = {
+			combined_detractor_vassal_strength > combined_supporter_vassal_strength
+		}
+		custom_tooltip = coronation_prestige_harmed_by_detractors
+	}
+	if = {
+		limit = {
+			OR = {
+				any_targeting_faction = {
+					faction_power >= scope:host.current_military_strength
+					NOT = {
+						faction_is_type = peasant_faction
+					}
+				}
+				any_targeting_faction = {
+					count >= 2
+					NOT = {
+						faction_is_type = peasant_faction
+					}
+				}
+			}
+		}
+		custom_tooltip = coronation_prestige_harmed_by_factions
+	}
+	if = {
+		limit = {
+			OR = {
+				has_trait = bastard
+				has_trait = denounced
+				has_trait = wild_oat
+				has_trait = legitimized_bastard
+				has_trait = gallivanter
+				has_trait = disinherited
+				has_trait = adopted_no_inheritance
+				has_trait = bastard_founder
+				has_trait = disloyal
+			}
+		}
+		custom_tooltip = coronation_prestige_harmed_by_ignoble_traits
+	}
+	if = {
+		limit = {
+			OR = {
+				AND = {
+					tyranny >= high_tyranny
+					dread < high_dread
+				}
+				AND = {
+					tyranny >= medium_tyranny
+					dread < medium_dread
+				}
+			}
+		}
+		custom_tooltip = coronation_prestige_harmed_by_tyranny
+	}
+	if = {
+		limit = {
+			OR = {
+				has_trait = august
+				has_trait = family_first
+				has_trait = knight_errant
+				AND = {
+					has_trait = lifestyle_hunter
+					OR = {
+						has_trait_xp = {
+							trait = lifestyle_hunter
+							track = hunter
+							value >= 25
+						}
+						has_trait_xp = {
+							trait = lifestyle_hunter
+							track = falconer
+							value >= 25
+						}
+					}
+				}
+				AND = {
+					has_trait = governor
+					has_trait_xp = {
+						trait = governor
+						value >= 50
+					}
+				}
+				has_trait = violet_poet
+				has_trait = diplomat
+				has_trait = extolled
+				has_trait = augustus
+				has_trait = greatest_of_khans
+				has_trait = gallant
+			}
+		}
+		custom_tooltip = coronation_prestige_improved_by_noble_traits
+	}
+	if = {
+		limit = {
+			legitimacy_level >= 5
+		}
+		custom_tooltip = coronation_prestige_improved_by_legitimacy
+	}
+}
