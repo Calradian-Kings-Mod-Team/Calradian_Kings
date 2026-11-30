@@ -290,6 +290,54 @@
 			add = 15
 			desc = is_disbelieved_mandala
 		}
+
+		# GDP - High tier republic vassals with a republic liege wants to form their own republic
+		modifier = {
+			government_has_flag = government_is_republic
+			highest_held_title_tier > tier_county
+			highest_liege_matching_rule:uses_assembly ?= scope:target
+			NOT = { has_trait = loyal }
+			tier_difference = {
+				target = scope:target
+				value < 0
+			}
+			add = {
+				value = 25
+				if = {
+					limit = {
+						tier_difference = {
+							target = scope:target
+							value = -1
+						}
+					}
+					add = 75
+				}
+				if = {
+					limit = {
+						opinion = {
+							target = scope:target
+							value < 0
+						}
+					}
+					add = 25
+				}
+				if = {
+					limit = { has_trait = ambitious }
+					add = 25
+				}
+				if = {
+					limit = {
+						house ?= { has_house_aspiration_parameter = republic_agitation }
+					}
+					add = 50
+				}
+				if = {
+					limit = { has_trait = disloyal }
+					multiply = 2
+				}
+			}
+			desc = republic_vassal_wants_to_form_own_republic_value_desc
+		}
 	}
 
 	ai_join_score = {
@@ -530,6 +578,54 @@
 					has_participant_group_parameter = dynastic_cycle_external_tributaries_vassals_increased_independence_desire
 				}
 			}
+		}
+
+		# GDP - High tier republic vassals with a republic liege wants to form their own republic
+		modifier = {
+			government_has_flag = government_is_republic
+			highest_held_title_tier > tier_county
+			highest_liege_matching_rule:uses_assembly ?= scope:faction.faction_target
+			NOT = { has_trait = loyal }
+			tier_difference = {
+				target = scope:faction.faction_target
+				value < 0
+			}
+			add = {
+				value = 25
+				if = {
+					limit = {
+						tier_difference = {
+							target = scope:faction.faction_target
+							value = -1
+						}
+					}
+					add = 75
+				}
+				if = {
+					limit = {
+						opinion = {
+							target = scope:faction.faction_target
+							value < 0
+						}
+					}
+					add = 25
+				}
+				if = {
+					limit = { has_trait = ambitious }
+					add = 25
+				}
+				if = {
+					limit = {
+						house ?= { has_house_aspiration_parameter = republic_agitation }
+					}
+					add = 50
+				}
+				if = {
+					limit = { has_trait = disloyal }
+					multiply = 2
+				}
+			}
+			desc = republic_vassal_wants_to_form_own_republic_value_desc
 		}
 	}
 
@@ -1791,7 +1887,7 @@ claimant_faction = {
 
 		modifier = { # CE1 Divine Mandate perk
 			desc = "FACTION_REASON_LEGITIMACY_LEGACY_4"
-			liege.dynasty = { has_dynasty_perk = ce1_legitimacy_legacy_4 }
+			liege.dynasty ?= { has_dynasty_perk = ce1_legitimacy_legacy_4 }
 			add = -10
 		}
 		
