@@ -1,0 +1,453 @@
+﻿# Storyteller tradition no longer overrides value to 10
+education_point_acquisition_support_effect = {
+	#Save educator
+	if = {
+		limit = {
+			any_relation = {
+				type = guardian
+				always = yes
+			}
+		}
+		random_relation = {
+			type = guardian
+			save_scope_as = educator
+		}
+	}
+	else_if = {
+		limit = {
+			court_owner ?= { employs_court_position = court_tutor_court_position }		
+		}
+		court_owner = { 
+			random_court_position_holder = {
+				type = court_tutor_court_position
+				save_scope_as = educator
+			}
+		}
+	}
+	else_if = {
+		limit = {
+			court_owner ?= { employs_court_position = court_guru_court_position }		
+		}
+		court_owner = { 
+			random_court_position_holder = {
+				type = court_guru_court_position
+				save_scope_as = educator
+			}
+		}
+	}
+
+	#Set variables if they don't exist
+	if = {
+		limit = {
+			NOT = { has_variable = education_$SKILL$_variable }
+		}
+		set_variable = {
+			name = education_$SKILL$_variable
+			value = 0
+		}
+	}
+
+	#Randomize success or failure
+	random_list = {
+		#Success
+		60 = {
+			#Child intelligence
+			modifier = {
+				has_trait = intellect_good_3
+				add = 20
+			}
+			modifier = {
+				has_trait = intellect_good_2
+				add = 15
+			}
+			modifier = {
+				OR = {
+					has_trait = intellect_good_1
+					has_trait = shrewd
+				}
+				add = 10
+			}
+			#Educator intelligence & skill
+			modifier = {
+				exists = scope:educator
+				add = {
+					scope:educator = {
+						#Intelligence
+						if = {
+							limit = { has_trait = intellect_good_3 }
+							value = 15
+						}
+						else_if = {
+							limit = { 
+								OR = {
+									has_trait = intellect_good_2
+									culture = { has_cultural_parameter = better_ward_education }
+								}
+							}
+							value = 10
+						}
+						else_if = {
+							limit = {
+								OR = {
+									has_trait = intellect_good_1
+									has_trait = shrewd
+								}
+							}
+							value = 5
+						}
+						#Specific skill
+						add = {
+							value = $SKILL$
+							multiply = educator_skill_modifier_factor
+						}
+						#Learning skill
+						add = {
+							value = learning
+							multiply = educator_learning_skill_modifier_factor
+						}
+					}
+				}
+			}
+
+			#Affinity
+			modifier = {
+				has_$SKILL$_education_affinity_childhood_trait_trigger = yes
+				add = matching_childhood_trait_modifier_value
+			}
+
+			#Disaffinity
+			modifier = {
+				has_$SKILL$_education_disaffinity_childhood_trait_trigger = yes
+				add = mismatching_childhood_trait_modifier_value
+			}
+
+			modifier = {
+				scope:educator.house ?= { has_house_aspiration_parameter = service_house_improved_educator_outcome_chance }
+				add = 5
+			}
+
+			modifier = {
+				has_focus = education_stewardship
+				OR = {
+					culture = { has_cultural_parameter = better_stewardship_education }
+					faith = { has_doctrine_parameter = better_stewardship_education }
+				}
+				add = 10
+			}
+
+			change_variable = {
+				name = education_$SKILL$_variable
+				add = 2
+			}
+		}
+		#Failure
+		40 = {
+			#Child intelligence
+			modifier = {
+				OR = {
+					has_trait = intellect_bad_3
+					has_trait = inbred
+				}
+				add = 20
+			}
+			modifier = {
+				has_trait = intellect_bad_2
+				add = 15
+			}
+			modifier = {
+				OR = {
+					has_trait = intellect_bad_1
+					has_trait = dull
+				}
+				add = 10
+			}
+
+			#Educator intelligence & skill
+			modifier = {
+				exists = scope:educator
+				add = {
+					value = 0
+					scope:educator = {
+						#Intelligence
+						if = {
+							limit = { has_trait = intellect_bad_3 }
+							value = 15
+						}
+						else_if = {
+							limit = { has_trait = intellect_bad_2 }
+							value = 10
+						}
+						else_if = {
+							limit = {
+								OR = {
+									has_trait = intellect_bad_1
+									has_trait = dull
+								}
+							}
+							value = 5
+						}
+					}
+				}
+			}
+			modifier = {
+				add = 20
+				NOT = {
+					exists = scope:educator
+				}
+			}
+		}
+	}
+}
+
+
+#To assign a commander trait (based on culture, faith, etc.) to a child with a martial education
+assign_commander_trait_effect = {
+	random_list = {
+		100 = {
+			trigger = { NOT = { has_trait = logistician } }
+			add_trait = logistician
+		}
+		100 = {
+			trigger = { NOT = { has_trait = military_engineer } }
+			add_trait = military_engineer
+		}
+		100 = {
+			trigger = { NOT = { has_trait = aggressive_attacker } }
+			add_trait = aggressive_attacker
+		}
+		100 = {
+			trigger = { NOT = { has_trait = unyielding_defender } }
+			add_trait = unyielding_defender
+		}
+		100 = {
+			trigger = { NOT = { has_trait = forder } }
+			add_trait = forder
+		}
+		100 = {
+			trigger = { NOT = { has_trait = flexible_leader } }
+			add_trait = flexible_leader
+		}
+		100 = {
+			trigger = {
+				NOT = { has_trait = desert_warrior }
+				OR = {
+					any_directly_owned_province = {
+						terrain = desert
+					}
+					AND = {
+						exists = scope:educator
+						scope:educator = {
+							any_directly_owned_province = {
+								terrain = desert
+							}
+						}
+					}
+					AND = {
+						NOT = { exists = scope:educator }
+						liege ?= {
+							any_directly_owned_province = {
+								terrain = desert
+							}
+						}
+					}
+				}
+			}
+			modifier = {
+				culture = {
+					has_cultural_parameter = desert_warrior_trait_more_common
+				}
+				factor = 2
+			}
+			add_trait = desert_warrior
+		}
+		100 = {
+			trigger = {
+				NOT = { has_trait = jungle_stalker }
+				OR = {
+					any_directly_owned_province = {
+						terrain = jungle
+					}
+					AND = {
+						exists = scope:educator
+						scope:educator = {
+							any_directly_owned_province = {
+								terrain = jungle
+							}
+						}
+					}
+					AND = {
+						NOT = { exists = scope:educator }
+						liege ?= {
+							any_directly_owned_province = {
+								terrain = jungle
+							}
+						}
+					}
+				}
+			}
+			modifier = {
+				culture = {
+					has_cultural_parameter = jungle_stalker_trait_more_common
+				}
+				factor = 2
+			}
+			add_trait = jungle_stalker
+		}
+		100 = {
+			trigger = {
+				NOT = { has_trait = winter_soldier }
+				OR = {
+					any_directly_owned_province = {
+						OR = {
+							terrain = taiga
+							geographical_region = world_tibet
+							geographical_region = region_longships
+							geographical_region = region_vlandia
+							geographical_region = world_steppe
+						}
+					}
+					AND = {
+						exists = scope:educator
+						scope:educator = {
+							any_directly_owned_province = {
+								OR = {
+									terrain = taiga
+									geographical_region = world_tibet
+									geographical_region = region_longships
+									geographical_region = region_vlandia
+									geographical_region = world_steppe
+								}
+							}
+						}
+					}
+					AND = {
+						NOT = { exists = scope:educator }
+						liege ?= {
+							any_directly_owned_province = {
+								OR = {
+									terrain = taiga
+									geographical_region = world_tibet
+									geographical_region = region_longships
+									geographical_region = region_vlandia
+									geographical_region = world_steppe
+								}
+							}
+						}
+					}
+				}
+			}
+			modifier = {
+				culture = {
+					has_cultural_parameter = winter_soldier_trait_more_common
+				}
+				factor = 2
+			}
+			add_trait = winter_soldier
+		}
+		100 = {
+			trigger = { NOT = { has_trait = reaver } }
+			add_trait = reaver
+		}
+		100 = {
+			trigger = { NOT = { has_trait = reckless } }
+			add_trait = reckless
+		}
+		100 = {
+			trigger = { NOT = { has_trait = holy_warrior } }
+			add_trait = holy_warrior
+		}
+		100 = {
+			trigger = {
+				culture = {
+					has_cultural_parameter = forest_fighter_trait_more_common
+				}
+				NOT = { has_trait = forest_fighter }
+				OR = {
+					any_directly_owned_province = {
+						OR = {
+							terrain = forest
+							terrain = taiga
+						}
+					}
+					AND = {
+						exists = scope:educator
+						scope:educator = {
+							any_directly_owned_province = {
+								OR = {
+									terrain = forest
+									terrain = taiga
+								}
+							}
+						}
+					}
+					AND = {
+						NOT = { exists = scope:educator }
+						liege ?= {
+							any_directly_owned_province = {
+								OR = {
+									terrain = forest
+									terrain = taiga
+								}
+							}
+						}
+					}
+				}
+			}
+			modifier = {
+				culture = {
+					has_cultural_parameter = forest_fighter_trait_more_common
+				}
+				factor = 2
+			}
+			add_trait = forest_fighter
+		}
+		100 = {
+			trigger = {
+				culture = {
+					has_cultural_parameter = rough_terrain_expert_trait_more_common
+				}
+				NOT = { has_trait = rough_terrain_expert }
+				OR = {
+					any_directly_owned_province = {
+						OR = {
+							terrain = mountains
+							terrain = hills
+							terrain = wetlands
+						}
+					}
+					AND = {
+						exists = scope:educator
+						scope:educator = {
+							any_directly_owned_province = {
+								OR = {
+									terrain = mountains
+									terrain = hills
+									terrain = wetlands
+								}
+							}
+						}
+					}
+					AND = {
+						NOT = { exists = scope:educator }
+						liege ?= {
+							any_directly_owned_province = {
+								OR = {
+									terrain = mountains
+									terrain = hills
+									terrain = wetlands
+								}
+							}
+						}
+					}
+				}
+			}
+			modifier = {
+				culture = {
+					has_cultural_parameter = rough_terrain_expert_trait_more_common
+				}
+				factor = 2
+			}
+			add_trait = rough_terrain_expert
+		}
+	}
+}

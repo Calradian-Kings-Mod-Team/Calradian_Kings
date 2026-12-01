@@ -1,0 +1,63 @@
+﻿apply_historic_administrative_game_rule_effect = {
+	# We'll be doing some excessive triggers below in a bid to lightly future-proof + error-spam mods less, don't worry about it.
+	## We also do player-specific realms separately — we need to know what their realm is so we do it after the lobby exclusively.
+	# Darshi
+	# if = {
+	# 	limit = {
+	# 		NOT = { has_game_rule = historicity_extra_admin_darshi_gameplay_not_administrative }
+	# 		exists = title:e_darshi
+	# 	}
+	# 	if = {
+	# 		limit = { has_game_rule = historicity_extra_admin_darshi_historic_always }
+	# 		title:e_darshi.holder ?= { convert_to_administrative_from_feudalism_game_start_effect = yes }
+	# 	}
+	# }
+	# Northern Empire 
+	if = {
+		limit = {
+			has_game_rule = ck_admin_government_nimp
+			exists = title:e_northern_empire
+		}
+		if = {
+			limit = { has_game_rule = ck_admin_government_nimp }
+			culture:palaic_dryatic = { save_scope_as = ignore_culture }
+			title:e_northern_empire.holder ?= { convert_to_administrative_from_feudalism_game_start_effect = yes }
+		}
+	}
+	# Northern and Western Empire 
+	if = {
+		limit = {
+			has_game_rule = ck_admin_government_nimp_and_wimp
+			exists = title:e_northern_empire
+			exists = title:e_western_empire
+		}
+		if = {
+			limit = { has_game_rule = ck_admin_government_nimp_and_wimp }
+			culture:palaic_dryatic = { save_scope_as = ignore_culture }
+			title:e_northern_empire.holder ?= { convert_to_administrative_from_feudalism_game_start_effect = yes }
+			title:e_western_empire.holder ?= { convert_to_administrative_from_feudalism_game_start_effect = yes }
+		}
+	}
+	# Every Empire
+	if = {
+		limit = {
+			has_game_rule = ck_admin_government_every_empire
+			exists = title:e_northern_empire
+			exists = title:e_western_empire
+			exists = title:e_southern_empire
+		}
+		if = {
+			limit = { has_game_rule = ck_admin_government_every_empire }
+			culture:palaic_dryatic = { save_scope_as = ignore_culture }
+			title:e_northern_empire.holder ?= { convert_to_administrative_from_feudalism_game_start_effect = yes }
+			title:e_western_empire.holder ?= { convert_to_administrative_from_feudalism_game_start_effect = yes }
+			# In 1257, the Southern Empire is a shadow of their former self. Not an administrative by any measure any more.
+			if = {
+				limit = {
+					game_start_date <= 1084.5.1 # Start date is 1084 or earlier
+				}
+				title:e_southern_empire.holder ?= { convert_to_administrative_from_feudalism_game_start_effect = yes }
+			}
+		}
+	}
+}
