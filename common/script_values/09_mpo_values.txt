@@ -954,10 +954,7 @@ mpo_friendship_setup_positive_modifiers_value = {
 			scope:friendship_target = {
 				OR = {
 					has_relation_friend = root
-					has_relation_best_friend = root
-					has_relation_soulmate = root
 					has_relation_lover = root
-					has_relation_blood_brother = root
 				}
 			}
 		}
@@ -1741,6 +1738,8 @@ obedience_value = {
 			
 			# Relationships
 			if = {
+				limit = { has_any_scripted_relation = obedience_target }
+				if = {
 				limit = { has_relation_blood_brother = obedience_target }
 				add = { value = 1250 desc = obedience_value_blood_brother }
 			}
@@ -1779,6 +1778,10 @@ obedience_value = {
 				}
 				add = { value = -50 desc = obedience_value_not_good_relationship }
 			}
+			}
+			else = {
+				add = { value = -50 desc = obedience_value_not_good_relationship }
+			}
 
 			# Employment
 			if = { # Is this person in your kurultai?
@@ -1793,6 +1796,7 @@ obedience_value = {
 					NOT = {
 						is_councillor_of = obedience_target
 					}
+					obedience_target = { is_kurultai_trigger = yes }
 					can_be_any_kurultai_trigger = { COURT_OWNER = obedience_target }
 				}
 				add = { value = -25 desc = obedience_value_no_kurultai }
@@ -1809,19 +1813,15 @@ obedience_value = {
 				}
 				add = { value = 25 desc = obedience_value_court_astrologer }
 			}
-			else_if = { # Or are they employed by you in any other way?
-				limit = {
-					is_courtier_of = obedience_target
-					has_any_court_position = yes
-				}
+			else_if = {
+				limit = { is_courtier_of = obedience_target }
+				if = { # Or are they employed by you in any other way?
+					limit = { has_any_court_position = yes }
 				add = { value = 15 desc = obedience_value_court_position }
 			}
-			else_if = { # You don't employ them
-				limit = {
-					is_courtier_of = obedience_target
-					has_any_court_position = no
+				else = { # You don't employ them
+					add = { value = -15 desc = obedience_value_no_court_position }
 				}
-				add = { value = -15 desc = obedience_value_no_court_position }
 			}
 			
 			# Legitimacy
@@ -2037,8 +2037,8 @@ age_plus_ten = {
 	add = 10
 }
 
-settlement_issue_control_reward = 25
-settlement_issue_control_penalty = -25
+settlement_issue_control_reward = minor_county_control_gain
+settlement_issue_control_penalty = minor_county_control_loss
 settlement_issue_herd_reward = minor_herd_value_static
 settlement_issue_fertility_reward = tiny_county_fertility_level_gain
 
@@ -2212,7 +2212,7 @@ nomadic_cultural_maa_bonus_low_value = 0.1
 nomadic_cultural_maa_bonus_medium_value = 0.2
 nomadic_cultural_maa_bonus_high_value = 0.4
 
-dominate_title_current_ally_strength = { #Unop: Recompute correctly the strength
+dominate_title_current_ally_strength = {
 	value = current_military_strength
 	save_temporary_scope_as = defender
 	every_tributary = {
@@ -2240,7 +2240,7 @@ dominate_title_current_ally_strength = { #Unop: Recompute correctly the strength
 	}	
 }
 
-dominate_title_current_enemy_strength = { #Unop: Recompute correctly the strength
+dominate_title_current_enemy_strength = {
 	value = 0
 	primary_title.de_jure_liege ?= { save_temporary_scope_as = title_scope }
 	if = {
@@ -2513,7 +2513,7 @@ sent_herd_opinion_value = {
 		limit = {
 			scope:actor = { has_perk = thoughtful_perk }
 		}
-		multiply = 2
+		multiply = 1.25
 	}
 }
 
@@ -2537,6 +2537,12 @@ herd_gift_value = {
 					has_dynasty_perk = fp1_adventure_legacy_2
 				}
 			}
+		}
+		multiply = 0.5
+	}
+	if = {
+		limit = {
+			scope:actor = { has_perk = thoughtful_perk }
 		}
 		multiply = 0.5
 	}
@@ -2566,12 +2572,12 @@ mpo_current_disobedient_kurultai_value = {
 				limit = {
 					age >= define:NKurultai|KURULTAI_SUCCESSION_CHILD_MINIMUM_AGE
 					obedience_target = root
-					NOT = { root.primary_heir ?= this }
 				}
 				if = {
 					limit = {
 						NOR = {
 							is_obedient_to = root
+							root.primary_heir ?= this
 							root.cp:councillor_kurultai_1 ?= this
 							root.cp:councillor_kurultai_2 ?= this
 							root.cp:councillor_kurultai_3 ?= this
@@ -2590,12 +2596,12 @@ mpo_current_disobedient_kurultai_value = {
 				limit = {
 					age >= define:NKurultai|KURULTAI_SUCCESSION_CHILD_MINIMUM_AGE
 					obedience_target = root
-					NOT = { root.primary_heir ?= this }
 				}
 				if = {
 					limit = {
 						NOR = {
 							is_obedient_to = root
+							root.primary_heir ?= this
 							root.cp:councillor_kurultai_1 ?= this
 							root.cp:councillor_kurultai_2 ?= this
 							root.cp:councillor_kurultai_3 ?= this
@@ -2614,12 +2620,12 @@ mpo_current_disobedient_kurultai_value = {
 				limit = {
 					age >= define:NKurultai|KURULTAI_SUCCESSION_CHILD_MINIMUM_AGE
 					obedience_target = root
-					NOT = { root.primary_heir ?= this }
 				}
 				if = {
 					limit = {
 						NOR = {
 							is_obedient_to = root
+							root.primary_heir ?= this
 							root.cp:councillor_kurultai_1 ?= this
 							root.cp:councillor_kurultai_2 ?= this
 							root.cp:councillor_kurultai_3 ?= this
@@ -2638,12 +2644,12 @@ mpo_current_disobedient_kurultai_value = {
 				limit = {
 					age >= define:NKurultai|KURULTAI_SUCCESSION_CHILD_MINIMUM_AGE
 					obedience_target = root
-					NOT = { root.primary_heir ?= this }
 				}
 				if = {
 					limit = {
 						NOR = {
 							is_obedient_to = root
+							root.primary_heir ?= this
 							root.cp:councillor_kurultai_1 ?= this
 							root.cp:councillor_kurultai_2 ?= this
 							root.cp:councillor_kurultai_3 ?= this
@@ -2662,12 +2668,12 @@ mpo_current_disobedient_kurultai_value = {
 				limit = {
 					age >= define:NKurultai|KURULTAI_SUCCESSION_CHILD_MINIMUM_AGE
 					obedience_target = root
-					NOT = { root.primary_heir ?= this }
 				}
 				if = {
 					limit = {
 						NOR = {
 							is_obedient_to = root
+							root.primary_heir ?= this
 							root.cp:councillor_kurultai_1 ?= this
 							root.cp:councillor_kurultai_2 ?= this
 							root.cp:councillor_kurultai_3 ?= this

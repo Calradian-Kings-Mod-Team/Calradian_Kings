@@ -96,12 +96,30 @@ court_chaplain_religious_relations_celestial_hierarchy_bonus_modifier = {
 # Total gain calculation
 court_chaplain_religious_relations_total_piety_gain = {
 	add = court_chaplain_religious_relations_modifier
+	if = {
+		limit = { scope:councillor_liege = { has_perk = clerical_justifications_perk } }
 	add = court_chaplain_religious_relations_perk_bonus_modifier
+	}
+	if = {
+		limit = { councillor_liege_has_erudition_legacy_5_perk = yes }
 	add = court_chaplain_religious_relations_erudition_legacy_5_bonus_modifier
+	}
+	if = {
+		limit = { councillor_liege_has_family_business_bonus = yes }
 	add = court_chaplain_religious_relations_family_business_bonus_modifier
+	}
+	if = {
+		limit = { councillor_liege_has_consulted_house_bonus = yes }
 	add = court_chaplain_religious_relations_consulted_house_bonus_modifier
+	}
+	if = {
+		limit = { scope:councillor_liege.culture = { has_cultural_parameter = religious_relations_is_empowered } }
 	add = court_chaplain_religious_relations_cultural_tradition_bonus_modifier
+	}
+	if = {
+		limit = { scope:councillor_liege.rite ?= { rite_has_parameter = tenet_celestial_hierarchy_religious_relations_bonus } }
 	add = court_chaplain_religious_relations_celestial_hierarchy_bonus_modifier
+}
 }
 
 # Opinion:
@@ -245,13 +263,13 @@ court_chaplain_religious_relations_no_hof_opinion_modifier = {
 	add = 0
 	if = {
 		limit = { 
+			scope:councillor.rite = { rite_has_doctrine = doctrine_theocracy_lay_clergy }
 			scope:councillor.faith = {
 				OR = {
 					has_doctrine_parameter = no_head_of_faith
 					NOT = { exists = religious_head }
 				}
 			}
-			scope:councillor.rite = { rite_has_doctrine = doctrine_theocracy_lay_clergy }
 		}
 		add = court_chaplain_religious_relations_opinion_modifier
 		divide = court_chaplain_religious_relations_no_hof_balance
@@ -390,16 +408,12 @@ court_chaplain_fabricate_claim_monthly_increase_nemesis_bonus = {
 }
 
 court_chaplain_fabricate_claim_county_base = 3
-court_chaplain_fabricate_claim_county_min_cost = {
-	value = { 40 60 }
-}
+court_chaplain_fabricate_claim_county_min_cost = 30
 
 court_chaplain_fabricate_claim_duchy_base = 7
-court_chaplain_fabricate_claim_duchy_min_cost = {
-	value = { 80 100 }
-}
+court_chaplain_fabricate_claim_duchy_min_cost = 60
 
-court_chaplain_fabricate_claim_factor = 1
+court_chaplain_fabricate_claim_factor = 0.6
 
 court_chaplain_fabricate_claim_struggle_penalty_multiplier_value = {
 	# if = {
@@ -431,6 +445,9 @@ court_chaplain_fabricate_claim_county_cost = {
 	# Struggle Factors
 	# multiply = court_chaplain_fabricate_claim_struggle_penalty_multiplier_value
 
+	divide = 5
+	round = yes
+	multiply = 5
 	min = court_chaplain_fabricate_claim_county_min_cost
 }
 
@@ -444,6 +461,9 @@ court_chaplain_fabricate_claim_duchy_cost = {
 	# Struggle Factors
 	# multiply = court_chaplain_fabricate_claim_struggle_penalty_multiplier_value
 
+	divide = 5
+	round = yes
+	multiply = 5
 	min = court_chaplain_fabricate_claim_duchy_min_cost
 }
 
@@ -578,6 +598,16 @@ court_chaplain_conversion_contextual_bonuses = {
 		}
 	}
 	# Relation Bonuses/Penalties
+	if = {
+		limit = {
+			# Best friends and nemeses also count as friends and rivals
+			scope:councillor_liege = {
+				OR = {
+					has_relation_friend = scope:councillor
+					has_relation_rival = scope:councillor
+				}
+			}
+		}
 	if = { # Friend
 		limit = {
 			scope:councillor_liege = {
@@ -623,6 +653,7 @@ court_chaplain_conversion_contextual_bonuses = {
 			value = scope:councillor.court_chaplain_conversion_monthly_increase_nemesis_bonus
 			desc = COUNCILLOR_IS_YOUR_NEMESIS
 		}
+	}
 	}
 	#Conversion modifiers from where the Faith is on the Pluralism spectrum.
 	if = {

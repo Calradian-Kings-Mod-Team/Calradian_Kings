@@ -618,7 +618,7 @@ max_feast_event_spacing = 15
 
 feast_activity_cost = {
 	value = 0
-	add = standard_activity_base_cost
+	add = standard_activity_base_gold_cost
 	if = {
 		limit = {
 			culture = {
@@ -651,13 +651,13 @@ feast_activity_cost = {
 }
 
 feast_normal_option_cost = {
-	value = 10
+	value = 7
 	multiply = activity_cost_scale_by_tier
 	multiply = activity_cost_scale_by_era
 }
 
 feast_good_option_cost = {
-	value = 35
+	value = 23
 	multiply = activity_cost_scale_by_tier
 	multiply = activity_cost_scale_by_era
 }
@@ -771,27 +771,27 @@ feast_opinion_mediocre_food_value = {
 
 pilgrimage_base_cost = {
 	value = 0
-	add = standard_activity_base_cost
+	add = standard_activity_base_gold_cost
 }
 
+# Activities charge standard_activity_base_gold_cost; this prices decision, event and refund costs
 standard_activity_base_cost = {
 	value = 30
-	multiply = {
-		value = primary_title.tier
-		subtract = 1
-		min = 1
+	multiply = standard_activity_base_cost_scale_value
+}
+
+standard_activity_base_gold_cost = {
+	value = 20
+	multiply = standard_activity_base_cost_scale_value
 	}
+
+standard_activity_base_cost_scale_value = {
+	value = activity_cost_scale_by_tier
 	if = {
 		limit = {
 			government_has_flag = government_is_tribal
 		}
 		multiply = 0.5
-	}
-	if = {
-		limit = {
-			primary_title.tier > tier_duchy
-		}
-		add = 50
 	}
 	if = {
 		limit = {
@@ -813,6 +813,8 @@ law_legacy_cost_reduction_mult = 0.3
 
 feast_events_ewan_0001_murder_scheme_bonus_time_to_use_value = 20
 feast_events_ewan_0001_murder_scheme_bonus_added_base_success_value = 10
+
+gdp_feast_popular_opinion_feast_discount = 0
 
 ######################
 # PLAYDATE STUFF
@@ -1052,7 +1054,7 @@ petition_liege_fortify_border_count_value = {
 	}
 }
 
-### prosperity
+### Prosperity
 
 # Amount of prosperity difference of liege's capital
 petitioner_prosperity_difference_decision_value = {
@@ -1501,22 +1503,22 @@ activity_cost_scale_by_era = {
 				limit = {
 					has_cultural_era_or_later = culture_era_late_medieval
 				}
-				add = 3
+				add = 1.25
 			}
 			else_if = {
 				limit = {
 					has_cultural_era_or_later = culture_era_high_medieval
 				}
-				add = 1.5
+				add = 1
 			}
 			else_if = {
 				limit = {
 					has_cultural_era_or_later = culture_era_early_medieval
 				}
-				add = 1
+				add = 0.75
 			}
 			else = {
-				add = 0.75
+				add = 0.5
 			}
 		}
 	}
@@ -1530,6 +1532,10 @@ activity_cost_scale_by_tier = {
 			value = primary_title.tier
 			subtract = 1
 		}
+	}
+	if = {
+		limit = { is_landless_merchant = yes }
+		value = company_size_value
 	}
 	min = 1
 }
@@ -1548,49 +1554,49 @@ university_visit_activity_cost_scale_by_tier = {
 }
 
 gruesome_festival_option_small = {
-	value = 15
+	value = 10
 	add = {
-		value = 15
+		value = 10
 		multiply = activity_cost_scale_by_era
-		subtract = 15
+		subtract = 10
 		desc = activity_cost_scale_by_era_desc
 	}
 	add = {
-		value = 15
+		value = 10
 		multiply = activity_cost_scale_by_tier
-		subtract = 15
+		subtract = 10
 		desc = activity_cost_scale_by_tier_desc
 	}
 }
 
 gruesome_festival_option_medium = {
-	value = 40
+	value = 27
 	add = {
-		value = 40
+		value = 27
 		multiply = activity_cost_scale_by_era
-		subtract = 40
+		subtract = 27
 		desc = activity_cost_scale_by_era_desc
 	}
 	add = {
-		value = 40
+		value = 27
 		multiply = activity_cost_scale_by_tier
-		subtract = 40
+		subtract = 27
 		desc = activity_cost_scale_by_tier_desc
 	}
 }
 
 gruesome_festival_option_large = {
-	value = 120
+	value = 80
 	add = {
-		value = 120
+		value = 80
 		multiply = activity_cost_scale_by_era
-		subtract = 120
+		subtract = 80
 		desc = activity_cost_scale_by_era_desc
 	}
 	add = {
-		value = 120
+		value = 80
 		multiply = activity_cost_scale_by_tier
-		subtract = 120
+		subtract = 80
 		desc = activity_cost_scale_by_tier_desc
 	}
 }
@@ -1598,7 +1604,8 @@ gruesome_festival_option_large = {
 ### UNIVERSITY VISIT STUFF
 
 adult_education_activity_cost = {
-	value = root.major_gold_value_static_max
+	value = 20
+	multiply = primary_title.tier
 	if = {
 		limit = {
 			root = {
@@ -1623,6 +1630,23 @@ adult_education_activity_cost = {
 		}
 		multiply = ecclesiastical_domicile_cheaper_university_visit_mult
 	}
+	if = {
+		limit = {
+			root.culture ?= { has_cultural_parameter = roman_law_cheaper_university }
+		}
+		multiply = roman_law_university_cost_mult
+	}
+	if = {
+		limit = {
+			root = {
+				has_character_flag = gdp_merchant_confucian_university_discount
+			}
+			scope:province ?= {
+				is_province_valid_confucian_education_trigger = yes
+			}
+		}
+		multiply = gdp_merchant_confucian_university_visit_cost_mult
+	}
 }
 
 ######################
@@ -1637,11 +1661,11 @@ max_funeral_event_spacing = 15
 
 funeral_activity_cost = {
 	value = 0
-	add = standard_activity_base_cost
+	add = standard_activity_base_gold_cost
 }
 
 funeral_normal_option_cost = {
-	value = 10
+	value = 7
 	multiply = activity_cost_scale_by_tier
 	multiply = activity_cost_scale_by_era
 	if = {
@@ -1661,7 +1685,7 @@ funeral_normal_option_cost = {
 }
 
 funeral_good_option_cost = {
-	value = 35
+	value = 23
 	multiply = activity_cost_scale_by_tier
 	multiply = activity_cost_scale_by_era
 	if = {
@@ -1749,6 +1773,16 @@ funeral_end_piety_gain = {
 			scope:activity = {
 				activity_location = {
 					has_building_or_higher = tower_of_silence_01
+				}
+			}
+		}
+		add = 50
+	}
+	if = {
+		limit = {
+			scope:activity = {
+				activity_location = {
+					has_building_or_higher = royal_mausoleum_1
 				}
 			}
 		}
@@ -1947,6 +1981,16 @@ funeral_end_legitimacy_gain = {
 		limit = {
 			scope:activity = {
 				activity_location = {
+					has_building_or_higher = royal_mausoleum_1
+				}
+			}
+		}
+		add = 10
+	}
+	if = {
+		limit = {
+			scope:activity = {
+				activity_location = {
 					scope:host.rite = { rite_has_parameter = sky_burials_active }
 					is_mountainous_trigger = yes
 				}
@@ -1990,7 +2034,7 @@ standard_camp_party_cooldown_time = {
 	}
 }
 standard_camp_party_activity_cost = {
-	value = 15
+	value = 10
 }
 
 ###########
@@ -2337,7 +2381,10 @@ journey_province_reference_value = {
 		}
 		if = {
 			limit = {
-				has_travel_point_of_interest = poi_special_buildings_economic
+				OR = {
+					has_travel_point_of_interest = poi_special_buildings_economic
+					has_travel_point_of_interest = poi_silk_road_node
+				}
 			}
 			add = 25
 		}
@@ -2594,10 +2641,10 @@ inspection_success_chance_value = {
 	}
 	activity_location = {
 		add = {
-			value = 100
+			value = 40
 			subtract = {
 				value = county.county_control
-				max = 100 # In-case they have 'Absolute Control', which seems to be more than 100
+				max = 40
 			}
 			divide = 5
 			desc = county_control_modifier
@@ -2631,7 +2678,7 @@ inspection_success_chance_value = {
 
 survey_province_prosperity_info_value = { value = root.location.county.prosperity_level }
 survey_province_control_info_value = { value = root.location.county.county_control }
-survey_province_tax_info_value = { value = root.location.monthly_income }
+survey_province_tax_info_value = { value = root.location.total_monthly_tax_income }
 survey_province_levy_info_value = { value = root.location.building_levies }
 survey_province_popular_opinion_info_value = { value = root.location.county.popular_opinion }
 
@@ -2821,7 +2868,7 @@ standard_festival_cooldown_time = {
 
 festival_activity_base_cost = {
 	value = 0
-	add = standard_activity_base_cost
+	add = standard_activity_base_gold_cost
 }
 
 number_of_detractors_activity = {
@@ -2922,7 +2969,7 @@ coronation_amenity_ai_discount_value = {
 	if = {
 		limit = {
 			capital_county ?= {
-				county_control < 100
+				county_control < county_control_baseline
 			}
 		}
 		add = 0.05
@@ -2930,7 +2977,7 @@ coronation_amenity_ai_discount_value = {
 	if = {
 		limit = {
 			capital_county ?= {
-				county_control < 75
+				county_control < county_control_relative_40
 			}
 		}
 		add = 0.05
@@ -2938,7 +2985,7 @@ coronation_amenity_ai_discount_value = {
 	if = {
 		limit = {
 			capital_county ?= {
-				county_control < 50
+				county_control < county_control_relative_25
 			}
 		}
 		add = 0.05
@@ -2946,7 +2993,7 @@ coronation_amenity_ai_discount_value = {
 	if = {
 		limit = {
 			capital_county ?= {
-				county_control < 25
+				county_control < county_control_relative_20
 			}
 		}
 		add = 0.05
@@ -3162,42 +3209,6 @@ base_feast_cost_value = {
 			subtract = feast_activity_cost
 			desc = activity_cost_scale_by_era_desc
 		}
-		# if = {
-		# 	limit = {
-		# 		scope:province ?= { has_building_or_higher = citadel_of_aleppo_01 }
-		# 	}
-		# 	add = {
-		# 		value = 0
-		# 		add = {
-		# 			value = feast_activity_cost
-		# 			add = {
-		# 				value = feast_activity_cost
-		# 				multiply = activity_cost_scale_by_era
-		# 				subtract = feast_activity_cost
-		# 			}
-		# 		}
-		# 		multiply = feast_activity_cost_discount_max_value
-		# 		desc = feast_cost_discount_citadel_of_aleppo
-		# 	}
-		# }
-		# if = {
-		# 	limit = {
-		# 		scope:province ?= { has_building_or_higher = palace_of_aachen_01 }
-		# 	}
-		# 	add = {
-		# 		value = 0
-		# 		add = {
-		# 			value = feast_activity_cost
-		# 			add = {
-		# 				value = feast_activity_cost
-		# 				multiply = activity_cost_scale_by_era
-		# 				subtract = feast_activity_cost
-		# 			}
-		# 		}
-		# 		multiply = feast_activity_cost_discount_max_value
-		# 		desc = feast_cost_discount_palace_of_aachen
-		# 	}
-		# }
 		if = {
 			limit = {
 				scope:province ?= { has_building_or_higher = doges_palace_01 }
@@ -3214,71 +3225,6 @@ base_feast_cost_value = {
 				}
 				multiply = feast_activity_cost_discount_max_value
 				desc = feast_cost_discount_doges_palace
-			}
-		}
-		if = {
-			limit = {
-				domicile ?= {
-					has_domicile_parameter = nomad_yurt_feast_discount
-				}
-			}
-			add = {
-				value = feast_activity_cost_discount_medium_value
-				desc = feast_yurt_01_domicile_building
-			}
-		}
-		# if = {
-		# 	limit = {
-		# 		scope:province ?= { has_building_or_higher = ghana_palace_01 } ## CK_WEST_AFRICA CK_GHANA CK_WEST_NAHASA - Maybe find a place to put this in
-		# 	}
-		# 	add = {
-		# 		value = 0
-		# 		add = {
-		# 			value = feast_activity_cost
-		# 			add = {
-		# 				value = feast_activity_cost
-		# 				multiply = activity_cost_scale_by_era
-		# 				subtract = feast_activity_cost
-		# 			}
-		# 		}
-		# 		multiply = feast_activity_cost_discount_max_value
-		# 		desc = feast_cost_discount_ghana_palace
-		# 	}
-		# }
-		# if = {
-		# 	limit = {
-		# 		scope:province ?= { has_building_or_higher = kyz_kala_01 }
-		# 	}
-		# 	add = {
-		# 		value = 0
-		# 		add = {
-		# 			value = feast_activity_cost
-		# 			add = {
-		# 				value = feast_activity_cost
-		# 				multiply = activity_cost_scale_by_era
-		# 				subtract = feast_activity_cost
-		# 			}
-		# 		}
-		# 		multiply = feast_activity_cost_discount_max_value
-		# 		desc = feast_cost_discount_kyz_kala
-		# 	}
-		# }
-		if = {
-			limit = {
-				scope:province ?= { has_building_or_higher = leisure_palace_01 }
-			}
-			add = {
-				value = 0
-				add = {
-					value = feast_activity_cost
-					add = {
-						value = feast_activity_cost
-						multiply = activity_cost_scale_by_era
-						subtract = feast_activity_cost
-					}
-				}
-				multiply = feast_activity_cost_discount_max_value
-				desc = feast_cost_discount_leisure_palaces
 			}
 		}
 		# if = {
@@ -3298,12 +3244,48 @@ base_feast_cost_value = {
 		# 		multiply = feast_activity_cost_discount_max_value
 		# 		desc = feast_cost_discount_alhambra
 		# 	}
-		# }
+		# }		
 		if = {
 			limit = {
-				scope:province ?= {
-					has_building_or_higher = farm_estates_01
+				has_character_modifier = gdp_guild_sponsored_feast_modifier
+			}
+			multiply = {
+				value = gdp_feast_popular_opinion_feast_discount
+				desc = feast_cost_discount_public_opinion
+			}
+		}	
+		if = {
+			limit = {
+				domicile ?= {
+					has_domicile_parameter = nomad_yurt_feast_discount
 				}
+			}
+			add = {
+				value = feast_activity_cost_discount_medium_value
+				desc = feast_yurt_01_domicile_building
+			}
+		}
+		if = {
+			limit = {
+				scope:province ?= { has_building_or_higher = leisure_palace_01 }
+			}
+			add = {
+				value = 0
+				add = {
+					value = feast_activity_cost
+					add = {
+						value = feast_activity_cost
+						multiply = activity_cost_scale_by_era
+						subtract = feast_activity_cost
+					}
+				}
+				multiply = feast_activity_cost_discount_max_value
+				desc = feast_cost_discount_leisure_palaces
+			}
+		}
+		if = {
+			limit = {
+				scope:province ?= { has_building_or_higher = harvest_festivals_1 }
 			}
 			add = {
 				value = 0
@@ -3316,14 +3298,12 @@ base_feast_cost_value = {
 					}
 				}
 				multiply = feast_activity_cost_discount_medium_value
-				desc = feast_cost_discount_farm_estates
+				desc = feast_cost_discount_harvest_festivals
 			}
 		}
 		if = {
 			limit = {
-				scope:province ?= {
-					has_building_or_higher = paddy_fields_01
-				}
+				scope:province ?= { has_building_or_higher = royal_great_hall_1 }
 			}
 			add = {
 				value = 0
@@ -3336,79 +3316,7 @@ base_feast_cost_value = {
 					}
 				}
 				multiply = feast_activity_cost_discount_medium_value
-				desc = feast_cost_discount_paddy_fields
-			}
-		}
-		if = {
-			limit = {
-				scope:province ?= {	has_building_or_higher = longhouses_01 }
-			}
-			add = {
-				value = 0
-				add = {
-					value = feast_activity_cost
-					add = {
-						value = feast_activity_cost
-						multiply = activity_cost_scale_by_era
-						subtract = feast_activity_cost
-					}
-				}
-				multiply = feast_activity_cost_discount_medium_value
-				desc = feast_cost_discount_longhouses
-			}
-		}
-		if = {
-			limit = {
-				scope:province ?= {	has_building_or_higher = orchards_01 }
-			}
-			add = {
-				value = 0
-				add = {
-					value = feast_activity_cost
-					add = {
-						value = feast_activity_cost
-						multiply = activity_cost_scale_by_era
-						subtract = feast_activity_cost
-					}
-				}
-				multiply = feast_activity_cost_discount_min_value
-				desc = feast_cost_discount_orchards
-			}
-		}
-		if = {
-			limit = {
-				scope:province ?= {	has_building_or_higher = cereal_fields_01 }
-			}
-			add = {
-				value = 0
-				add = {
-					value = feast_activity_cost
-					add = {
-						value = feast_activity_cost
-						multiply = activity_cost_scale_by_era
-						subtract = feast_activity_cost
-					}
-				}
-				multiply = feast_activity_cost_discount_min_value
-				desc = feast_cost_discount_cereal_fields
-			}
-		}
-		if = {
-			limit = {
-				scope:province ?= {	has_building_or_higher = plantations_01	}
-			}
-			add = {
-				value = 0
-				add = {
-					value = feast_activity_cost
-					add = {
-						value = feast_activity_cost
-						multiply = activity_cost_scale_by_era
-						subtract = feast_activity_cost
-					}
-				}
-				multiply = feast_activity_cost_discount_min_value
-				desc = feast_cost_discount_desert_agriculture
+				desc = feast_cost_discount_royal_great_hall
 			}
 		}
 		if = {
@@ -3650,37 +3558,31 @@ base_feast_ui_cost_value = {
 	}
 
 	# Options
-	add = { # Food
-		value = 0 # Bad Option Cost
-		add = 10 # Normal Option Cost
-		add = 35 # Good Option Cost
-		# Scale the sum of the options by era and tier
+	add = { # Food - mid-range (normal) option
+		value = 7
 		add = {
-			value = 45
+			value = 7
 			multiply = activity_cost_scale_by_tier
+			subtract = 7
 		}
 		add = {
-			value = 45
+			value = 7
 			multiply = activity_cost_scale_by_era
+			subtract = 7
 		}
-		# Divide by 3 (num of levels for this option) so we get the average option cost
-		divide = 3
 	}
-	add = { # Courses
-		value = 0 # Bad Option Cost
-		add = 10 # Normal Option Cost
-		add = 35 # Good Option Cost
-		# Scale the sum of the options by era and tier
+	add = { # Courses - mid-range (normal) option
+		value = 7
 		add = {
-			value = 45
+			value = 7
 			multiply = activity_cost_scale_by_tier
+			subtract = 7
 		}
 		add = {
-			value = 45
+			value = 7
 			multiply = activity_cost_scale_by_era
+			subtract = 7
 		}
-		# Divide by 3 (num of levels for this option) so we get the average option cost
-		divide = 3
 	}
 	save_temporary_value_as = pre_discount_feast_cost_ui
 	if = {
@@ -3798,19 +3700,19 @@ feast_food_normal_value = {
 	add = {
 		desc = feast_food_normal
 		add = {
-			value = 10
+			value = 7
 			desc = feast_food_normal
 		}
 		add = {
-			value = 10
+			value = 7
 			multiply = activity_cost_scale_by_tier
-			subtract = 10
+			subtract = 7
 			desc = activity_cost_scale_by_tier_desc
 		}
 		add = {
-			value = 10
+			value = 7
 			multiply = activity_cost_scale_by_era
-			subtract = 10
+			subtract = 7
 			desc = activity_cost_scale_by_era_desc
 		}
 		if = {
@@ -3820,16 +3722,16 @@ feast_food_normal_value = {
 				}
 			}
 			subtract = {
-				value = 10
+				value = 7
 				add = {
-					value = 10
+					value = 7
 					multiply = activity_cost_scale_by_tier
-					subtract = 10
+					subtract = 7
 				}
 				add = {
-					value = 10
+					value = 7
 					multiply = activity_cost_scale_by_era
-					subtract = 10
+					subtract = 7
 				}
 				multiply = law_legacy_cost_reduction_mult
 				desc = law_legacy_1_name
@@ -3870,19 +3772,19 @@ feast_food_good_value = {
 	add = {
 		desc = feast_food_good
 		add = {
-			value = 35
+			value = 23
 			desc = feast_food_good
 		}
 		add = {
-			value = 35
+			value = 23
 			multiply = activity_cost_scale_by_tier
-			subtract = 35
+			subtract = 23
 			desc = activity_cost_scale_by_tier_desc
 		}
 		add = {
-			value = 35
+			value = 23
 			multiply = activity_cost_scale_by_era
-			subtract = 35
+			subtract = 23
 			desc = activity_cost_scale_by_era_desc
 		}
 		if = {
@@ -3892,16 +3794,16 @@ feast_food_good_value = {
 				}
 			}
 			subtract = {
-				value = 35
+				value = 23
 				add = {
-					value = 35
+					value = 23
 					multiply = activity_cost_scale_by_tier
-					subtract = 35
+					subtract = 23
 				}
 				add = {
-					value = 35
+					value = 23
 					multiply = activity_cost_scale_by_era
-					subtract = 35
+					subtract = 23
 				}
 				multiply = law_legacy_cost_reduction_mult
 				desc = law_legacy_1_name
@@ -3950,19 +3852,19 @@ feast_courses_normal_value = {
 	add = {
 		desc = feast_courses_normal
 		add = {
-			value = 10
+			value = 7
 			desc = feast_courses_normal
 		}
 		add = {
-			value = 10
+			value = 7
 			multiply = activity_cost_scale_by_tier
-			subtract = 10
+			subtract = 7
 			desc = activity_cost_scale_by_tier_desc
 		}
 		add = {
-			value = 10
+			value = 7
 			multiply = activity_cost_scale_by_era
-			subtract = 10
+			subtract = 7
 			desc = activity_cost_scale_by_era_desc
 		}
 		if = {
@@ -3972,16 +3874,16 @@ feast_courses_normal_value = {
 				}
 			}
 			subtract = {
-				value = 10
+				value = 7
 				add = {
-					value = 10
+					value = 7
 					multiply = activity_cost_scale_by_tier
-					subtract = 10
+					subtract = 7
 				}
 				add = {
-					value = 10
+					value = 7
 					multiply = activity_cost_scale_by_era
-					subtract = 10
+					subtract = 7
 				}
 				multiply = law_legacy_cost_reduction_mult
 				desc = law_legacy_1_name
@@ -4022,19 +3924,19 @@ feast_courses_good_value = {
 	add = {
 		desc = feast_courses_good
 		add = {
-			value = 35
+			value = 23
 			desc = feast_courses_good
 		}
 		add = {
-			value = 35
+			value = 23
 			multiply = activity_cost_scale_by_tier
-			subtract = 35
+			subtract = 23
 			desc = activity_cost_scale_by_tier_desc
 		}
 		add = {
-			value = 35
+			value = 23
 			multiply = activity_cost_scale_by_era
-			subtract = 35
+			subtract = 23
 			desc = activity_cost_scale_by_era_desc
 		}
 		if = {
@@ -4044,16 +3946,16 @@ feast_courses_good_value = {
 				}
 			}
 			subtract = {
-				value = 35
+				value = 23
 				add = {
-					value = 35
+					value = 23
 					multiply = activity_cost_scale_by_tier
-					subtract = 35
+					subtract = 23
 				}
 				add = {
-					value = 35
+					value = 23
 					multiply = activity_cost_scale_by_era
-					subtract = 35
+					subtract = 23
 				}
 				multiply = law_legacy_cost_reduction_mult
 				desc = law_legacy_1_name
@@ -4087,5 +3989,37 @@ feast_courses_good_value = {
 			}
 		}
 		min = 0
+	}
+}
+
+######################
+# CARNIVAL
+######################
+
+standard_carnival_cooldown_time = {
+	value = 5
+}
+
+carnival_activity_base_cost = {
+	value = 0
+	add = standard_activity_base_gold_cost
+}
+
+activity_guests_with_trait_in_common_value = {
+	value = 0
+	save_temporary_scope_as = root_temp
+	scope:activity ?= {
+		every_attending_character = {
+			if = {
+				limit = {
+					this != scope:root_temp
+					number_of_traits_in_common = {
+						target = scope:root_temp
+						value >= 1
+					}
+				}
+				add = 1
+			}
+		}
 	}
 }

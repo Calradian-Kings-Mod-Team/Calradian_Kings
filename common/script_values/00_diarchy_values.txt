@@ -18,7 +18,7 @@ adult_co_ruler_power_balance_scaling_value = {
 	# If our liege would have a regency, trend towards max.
 	if = {
 		limit = {
-			liege = { regency_for_personal_reasons_trigger = yes }
+			liege ?= { regency_for_personal_reasons_trigger = yes }
 		}
 		add = 50
 	}
@@ -1296,6 +1296,88 @@ diarchy_regent_succession_score_value = {
 	if = {
 		# For performance reasons, you'll sometimes check this when you don't have a liege, so we need to check beforehand for error purposes.
 		limit = { exists = liege }
+		## Disqualified candidates skip the rest of the scoring
+		if = {
+			limit = {
+				OR = {
+					NOR = {
+						is_ruler = yes
+						is_courtier_of = liege
+					}
+					is_adult = no
+					is_imprisoned = yes
+					is_incapable = yes
+					has_trait = infirm
+					var:diarch_succession_filtered_due_to_incumbents_politicking ?= liege
+				}
+			}
+			## Must be a vassal or in your court
+			if = {
+				limit = {
+					NOR = {
+						is_ruler = yes
+						is_courtier_of = liege
+					}
+				}
+				add = {
+					value = hard_disable_diarch_candidate_value
+					desc = diarch_succession_score.disqualifiers.neither_vassal_nor_courtier
+				}
+			}
+			## Must be an adult
+			if = {
+				limit = { is_adult = no }
+				add = {
+					value = hard_disable_diarch_candidate_value
+					desc = diarch_succession_score.disqualifiers.child
+				}
+			}
+			## Must not NOT imprisoned
+			if = {
+				limit = { is_imprisoned = yes }
+				add = {
+					value = hard_disable_diarch_candidate_value
+					desc = diarch_succession_score.disqualifiers.imprisoned
+				}
+			}
+			## Is NOT incapable or infirm
+			if = {
+				limit = {
+					OR = {
+						is_incapable = yes
+						has_trait = infirm
+					}
+				}
+				add = {
+					value = hard_disable_diarch_candidate_value
+					desc = diarch_succession_score.disqualifiers.incapable_or_infirm
+				}
+			}
+			## Event filter.
+			### Current regent's shenanigans.
+			if = {
+				limit = { var:diarch_succession_filtered_due_to_incumbents_politicking ?= liege }
+				add = {
+					value = hard_disable_diarch_candidate_value
+					desc = diarch_succession_score.disqualifiers.event_filters.incumbent_politicking
+				}
+			}
+		}
+		# Every vassal and courtier is scored each time the line is needed, so lines without a player use a cheaper AI score
+		# Lines with a player get the full score, so the player is compared fairly
+		else_if = {
+			limit = {
+				is_ai = yes
+				liege = {
+					is_ai = yes
+					NOT = {
+						any_player = { liege ?= prev }
+					}
+				}
+			}
+			add = diarchy_regent_succession_score_ai_value
+		}
+		else = {
 		# We increase the importance of family if the liege is underage or an imbecile.
 		if = {
 			limit = {
@@ -1328,6 +1410,9 @@ diarchy_regent_succession_score_value = {
 		add = {
 			desc = diarch_succession_score.category.familial_ties
 			# ADD SCORE
+				## Most candidates aren't family, so we filter once before testing each tier
+				if = {
+					limit = { is_close_or_extended_family_of = liege }
 			## Is parent of
 			if = {
 				limit = { is_parent_of = liege }
@@ -1353,14 +1438,14 @@ diarchy_regent_succession_score_value = {
 				}
 			}
 			## Is extended family of
-			else_if = {
-				limit = { is_extended_family_of = liege }
+					else = {
 				add = {
 					value = medium_diarch_candidate_gain
 					desc = diarch_succession_score.familial_ties.your_extended_family
 				}
 			}
 		}
+			}
 		# Personal ties.
 		add = {
 			desc = diarch_succession_score.category.personal_ties
@@ -1429,10 +1514,8 @@ diarchy_regent_succession_score_value = {
 				}
 			}
 			## Has a moderate bad relationship
-			if = {
-				limit = {
-					has_any_only_moderate_bad_relationship_with_character_trigger = { CHARACTER = liege }
-				}
+				else_if = {
+					limit = { has_relation_rival = liege }
 				add = {
 					value = medium_diarch_candidate_loss
 					desc = diarch_succession_score.personal_ties.your_negative_relation
@@ -1454,12 +1537,10 @@ diarchy_regent_succession_score_value = {
 				}
 			}
 			## Is in your dynasty
-			if = {
+				### else_if so house members are not scored again for dynasty
+				else_if = {
 				limit = {
 					exists = house
-					# Filter out same-house chars to avoid double-dipping.
-					house != liege.house
-					# So we _only_ want same dynasty chars.
 					dynasty = liege.dynasty
 				}
 				add = {
@@ -1731,59 +1812,240 @@ diarchy_regent_succession_score_value = {
 				}
 			}
 		}
-		# REMOVE CANDIDATES
-		## Must be a vassal or in your court
+		}
+	}
+}
+
+# Cheaper AI version, without the powerful vassal and good relationship terms
+# Keep the weights the same as in diarchy_regent_succession_score_value
+diarchy_regent_succession_score_ai_value = {
+	if = {
+		limit = { is_close_or_extended_family_of = liege }
 		if = {
 			limit = {
-				exists = liege
-				NOR = {
-					is_ruler = yes
-					is_courtier_of = liege
+				liege = {
+					OR = {
+						is_adult = no
+						is_incapable = yes
+					}
+				}
+			}
+			if = {
+				limit = { is_ruler = yes }
+				add = massive_diarch_candidate_gain
+			}
+			else = {
+				add = monumental_diarch_candidate_gain
+			}
+		}
+		if = {
+			limit = { is_parent_of = liege }
+			add = massive_diarch_candidate_gain
+		}
+		else_if = {
+			limit = {
+				OR = {
+					is_child_of = liege
+					is_close_family_of = liege
+				}
+			}
+			add = major_diarch_candidate_gain
+		}
+		else = {
+			add = medium_diarch_candidate_gain
+		}
+	}
+	else_if = {
+		limit = {
+			NOT = { knows_language_of_culture = liege.culture }
+		}
+		add = major_diarch_candidate_loss
+	}
+	if = {
+		limit = { liege.primary_heir ?= this }
+		add = massive_diarch_candidate_gain
+	}
+	if = {
+		limit = { is_spouse_of = liege }
+		add = massive_diarch_candidate_gain
+	}
+	if = {
+		limit = { has_relation_ward = liege }
+		add = massive_diarch_candidate_gain
+	}
+	if = {
+		limit = { is_councillor_of = liege }
+		add = medium_diarch_candidate_gain
+	}
+	if = {
+		limit = {
+			has_any_worst_bad_relationship_with_character_trigger = { CHARACTER = liege }
+		}
+		add = major_diarch_candidate_loss
+	}
+	else_if = {
+		limit = { has_relation_rival = liege }
+		add = medium_diarch_candidate_loss
+	}
+	if = {
+		limit = { house ?= liege.house }
+		add = minor_diarch_candidate_gain
+	}
+	else_if = {
+		limit = {
+			exists = house
+			dynasty = liege.dynasty
+		}
+		add = miniscule_diarch_candidate_gain
+	}
+	if = {
+		limit = { faith = liege.faith }
+		add = minor_diarch_candidate_gain
+	}
+	if = {
+		limit = { culture = liege.culture }
+		add = minor_diarch_candidate_gain
+	}
+	if = {
+		limit = {
+			liege = { has_royal_court = yes }
+			has_dlc_feature = royal_court
+		}
+		if = {
+			limit = {
+				liege = { has_court_type = court_diplomatic }
+			}
+			add = {
+				value = diplomacy
+				subtract = diarchy_succession_court_type_baseline_value
+			}
+		}
+		else_if = {
+			limit = {
+				liege = { has_court_type = court_warlike }
+			}
+			add = {
+				value = martial
+				subtract = diarchy_succession_court_type_baseline_value
+			}
+		}
+		else_if = {
+			limit = {
+				liege = { has_court_type = court_administrative }
+			}
+			add = {
+				value = stewardship
+				subtract = diarchy_succession_court_type_baseline_value
+			}
+		}
+		else_if = {
+			limit = {
+				liege = { has_court_type = court_intrigue }
+			}
+			add = {
+				value = intrigue
+				subtract = diarchy_succession_court_type_baseline_value
+			}
+		}
+		else_if = {
+			limit = {
+				liege = { has_court_type = court_scholarly }
+			}
+			add = {
+				value = learning
+				subtract = diarchy_succession_court_type_baseline_value
+			}
+		}
+		else_if = {
+			limit = {
+				liege = {
+					OR = {
+						has_court_type = court_tribal
+						has_court_type = court_nomadic
+					}
 				}
 			}
 			add = {
-				value = hard_disable_diarch_candidate_value
-				desc = diarch_succession_score.disqualifiers.neither_vassal_nor_courtier
+				value = prowess
+				subtract = diarchy_succession_court_type_baseline_value
 			}
 		}
-		## Must be an adult
 		if = {
-			limit = { is_adult = no }
-			add = {
-				value = hard_disable_diarch_candidate_value
-				desc = diarch_succession_score.disqualifiers.child
-			}
+			limit = { knows_court_language_of = liege }
+			add = major_diarch_candidate_gain
 		}
-		## Must not NOT imprisoned
+	}
+	if = {
+		limit = { has_trait = ambitious }
+		add = minor_diarch_candidate_gain
+	}
+	if = {
+		limit = { has_trait = diligent }
+		add = minor_diarch_candidate_gain
+	}
+	if = {
+		limit = { has_trait = lazy }
+		add = minor_diarch_candidate_loss
+	}
+	if = {
+		limit = { has_trait = humble }
+		add = minor_diarch_candidate_loss
+	}
+	if = {
+		limit = { has_trait = content }
+		add = minor_diarch_candidate_loss
+	}
+	if = {
+		limit = { has_trait_with_flag = debilitating_illness }
+		add = major_diarch_candidate_loss
+			}
+	if = {
+		limit = { has_trait = wounded_3 }
+		add = medium_diarch_candidate_loss
+		}
 		if = {
-			limit = { is_imprisoned = yes }
-			add = {
-				value = hard_disable_diarch_candidate_value
-				desc = diarch_succession_score.disqualifiers.imprisoned
+		limit = {
+			save_temporary_scope_as = char_temp
+			liege = {
+				OR = {
+					has_imprisonment_reason = scope:char_temp
+					has_banish_reason = scope:char_temp
+					has_execute_reason = scope:char_temp
+					has_revoke_title_reason = scope:char_temp
+				}
 			}
 		}
-		## Is NOT incapable or infirm
+		add = medium_diarch_candidate_loss
+	}
+		if = {
+		limit = { age <= 25 }
+		add = minor_diarch_candidate_loss
+			}
+	if = {
+		limit = { stress_level >= 1 }
+		add = minor_diarch_candidate_loss
+		}
 		if = {
 			limit = {
 				OR = {
-					is_incapable = yes
-					has_trait = infirm
+				has_trait = bastard
+				has_trait = child_of_concubine
 				}
 			}
-			add = {
-				value = hard_disable_diarch_candidate_value
-				desc = diarch_succession_score.disqualifiers.incapable_or_infirm
+		add = miniscule_diarch_candidate_loss
 			}
+	if = {
+		limit = { has_trait = ill }
+		add = miniscule_diarch_candidate_loss
 		}
-		## Event filter.
-		### Current regent's shenanigans.
 		if = {
-			limit = { var:diarch_succession_filtered_due_to_incumbents_politicking ?= liege }
-			add = {
-				value = hard_disable_diarch_candidate_value
-				desc = diarch_succession_score.disqualifiers.event_filters.incumbent_politicking
+		limit = {
+			OR = {
+				has_trait = wounded_1
+				has_trait = wounded_2
 			}
 		}
+		add = minor_diarch_candidate_loss
 	}
 }
 
