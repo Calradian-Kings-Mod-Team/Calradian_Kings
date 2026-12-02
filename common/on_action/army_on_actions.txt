@@ -689,52 +689,59 @@ on_siege_looting = {
 		scope:barony = {
 			title_province ?= {
 				save_scope_as = siege_province
-			# Adventurer Siege replenish
-			every_army_in_location = {
-				limit = {
-					OR = {
-						AND = {
-							root = { is_landless_adventurer = yes }
-							army_owner = root
-						}
-						army_owner = {
-							is_landless_adventurer = yes
-							is_at_war = yes
-							any_war_ally = { this = root }
+				#Unop: As there is no way to get the "available_loot" and keep this modifier, store this in a variable for the duration of the modifier.
+				#Unop: The goal is to still be able to use it in the on_siege_completion just above but there might be other effect/event that would need to check this new variable.
+				set_variable = {
+					name = unop_potential_province_loot
+					value = available_loot
+					years = 5
+				}
+				# Adventurer Siege replenish
+				every_army_in_location = {
+					limit = {
+						OR = {
+							AND = {
+								root = { is_landless_adventurer = yes }
+								army_owner = root
+							}
+							army_owner = {
+								is_landless_adventurer = yes
+								is_at_war = yes
+								any_war_ally = { this = root }
+							}
 						}
 					}
+					every_army_maa_regiment = {
+							limit = { maa_current_troops_count < maa_max_troops_count }
+						change_maa_troops_count = adventurer_siege_replenish_amount
+					}
 				}
-				every_army_maa_regiment = {
-						limit = { maa_current_troops_count < maa_max_troops_count }
-					change_maa_troops_count = adventurer_siege_replenish_amount
-				}
-			}
-			# Strict Organization
-			every_army_in_location = {
-				limit = {
-					OR = {
-						AND = {
-							root = {
+				# Strict Organization
+				every_army_in_location = {
+					limit = {
+						OR = {
+							AND = {
+								root = {
+									is_landless_adventurer = yes
+									has_perk = strict_organization_perk
+								}
+								army_owner = root
+							}
+							army_owner = {
 								is_landless_adventurer = yes
 								has_perk = strict_organization_perk
+								is_at_war = yes
+								any_war_ally = { this = root }
 							}
-							army_owner = root
-						}
-						army_owner = {
-							is_landless_adventurer = yes
-							has_perk = strict_organization_perk
-							is_at_war = yes
-							any_war_ally = { this = root }
 						}
 					}
+						army_owner.domicile ?= { change_provisions = adventurer_siege_provisions_amount }
 				}
-					army_owner.domicile ?= { change_provisions = adventurer_siege_provisions_amount }
+				add_province_modifier = {
+					modifier = recently_looted_modifier
+					years = 5
+				}
 			}
-			add_province_modifier = {
-				modifier = recently_looted_modifier
-				years = 5
-			}
-		}
 			trade_market = {
 				add_trade_market_modifier = {
 					modifier = gdp_market_recently_sieged_capacity_modifier
