@@ -406,6 +406,7 @@ generic_scheme_process_ending_effect = {
 		scope:owner = { 
 			play_sound_effect = "event:/DLC/EP3/SFX/Stingers/Scheme_Rework/ep3_mx_sting_schemerework_positive"
 			mandala_trickster_increment_successful_schemes_effect = yes
+			gg_involvement_scheme_effect = { STATE = success }
 		}		
 
 		# Keep the commanding puppeteer informed of the outcome of the scheme they ordered.
@@ -11411,12 +11412,11 @@ cap_schemes_and_fire_reminders_effect = {
 				generate_claim = {
 					generate_claim_scheme_prep_effect = yes
 				}
-				promote = {
-					promote_scheme_prep_effect = yes
-				}
-				slander = {
-					slander_scheme_prep_effect = yes
-				}
+				promote = { promote_scheme_prep_effect = yes }
+				patrician_promote = { promote_scheme_prep_effect = yes }
+				slander = { slander_scheme_prep_effect = yes }
+				patrician_slander = { slander_scheme_prep_effect = yes }
+				patrician_find_secrets = { gdp_patrician_find_secrets_scheme_prep_effect = yes }
 				steal_back_artifact = {
 					steal_back_artifact_scheme_prep_effect = yes
 				}
@@ -11444,6 +11444,10 @@ cap_schemes_and_fire_reminders_effect = {
 				coerce_tributary = {
 					coerce_tributary_scheme_prep_effect = yes
 				}
+				gg_switch_sides = { gg_switch_sides_scheme_prep_effect = yes }
+				gg_claim_leadership = { gg_claim_leadership_scheme_prep_effect = yes }
+				gg_align_undecided = { gg_align_undecided_scheme_prep_effect = yes }
+				gg_replace_ruler = { gg_replace_ruler_scheme_prep_effect = yes }
 			}
 		}
 		# If the player hasn't been reminded once, tell them that their scheme has hit max opportunities.
@@ -12104,6 +12108,62 @@ leverage_contribution_scheme_prep_effect = {
 	}
 }
 
+gg_switch_sides_scheme_prep_effect = {
+	save_scope_as = scheme
+	save_scope_value_as = {
+		name = follow_up_event
+		value = event_id:scheme_critical_moments.1261
+	}
+	if = {
+		limit = {
+			NOT = { exists = scope:suppress_next_event }
+		}
+		scheme_owner = { trigger_event = scheme_critical_moments.0002 }
+	}
+}
+
+gg_claim_leadership_scheme_prep_effect = {
+	save_scope_as = scheme
+	save_scope_value_as = {
+		name = follow_up_event
+		value = event_id:scheme_critical_moments.1271
+	}
+	if = {
+		limit = {
+			NOT = { exists = scope:suppress_next_event }
+		}
+		scheme_owner = { trigger_event = scheme_critical_moments.0002 }
+	}
+}
+
+gg_align_undecided_scheme_prep_effect = {
+	save_scope_as = scheme
+	save_scope_value_as = {
+		name = follow_up_event
+		value = event_id:scheme_critical_moments.1281
+	}
+	if = {
+		limit = {
+			NOT = { exists = scope:suppress_next_event }
+		}
+		scheme_owner = { trigger_event = scheme_critical_moments.0002 }
+	}
+}
+
+gg_replace_ruler_scheme_prep_effect = {
+	save_scope_as = scheme
+	save_scope_value_as = {
+		name = follow_up_event
+		value = event_id:scheme_critical_moments.1291
+	}
+	if = {
+		limit = {
+			NOT = { exists = scope:suppress_next_event }
+		}
+		scheme_owner = { trigger_event = scheme_critical_moments.0002 }
+	}
+}
+
 ##################################################
 # AI Usage Critical Moment Effects — Contract Schemes
 
@@ -12736,6 +12796,22 @@ celestial_minister_find_secrets_scheme_prep_effect = {
 	}
 }
 
+gdp_patrician_find_secrets_scheme_prep_effect = {
+	save_scope_as = scheme
+	scheme_owner = { save_scope_as = owner }
+	scheme_target_character = { save_scope_as = target }
+	save_scope_value_as = {
+		name = follow_up_event
+		value = event_id:gdp_patrician_find_secrets.0001
+	}
+	if = {
+		limit = {
+			NOT = { exists = scope:suppress_next_event }
+		}
+		scheme_owner = { trigger_event = scheme_critical_moments.0002 }
+	}
+}
+
 ##################################################
 # Murder Scheme Effects
 
@@ -12779,6 +12855,8 @@ murder_consequences_known_or_exposed_apply_dread_effect = {
 
 # Apply scope:owner's general ending & consequences.
 scheme_owner_pov_murder_success_effect = {
+	#Guelphs & Ghibellines Involvement
+	gg_involvement_scheme_effect = { STATE = success }
 	# Murdering your rival gets you some bonus cred.
 	## Presumably in how you comport yourself & who's a thorn in your side.
 	if = {
@@ -12794,6 +12872,12 @@ scheme_owner_pov_murder_success_effect = {
 	if = {
 		limit = { exists = scope:scheme_discovered }
 		murder_consequences_known_or_exposed_apply_dread_effect = { VICTIM = scope:target }
+		#Guelphs & Ghibellines
+		gg_triggered_catalyst_effect = {
+			ACTOR = scope:owner
+			RECIPIENT = scope:target
+			CATALYST = catalyst_attempt_murder_opposite_party
+		}
 	}
 	# Piety, if appropriate.
 	if = {
@@ -12953,6 +13037,13 @@ murder_success_kill_entourage_too_effect = {
 
 # Distribute murder failure effects.
 murder_failure_effect = {
+	#Guelphs & Ghibellines
+	gg_involvement_scheme_effect = { STATE = failure }
+	gg_triggered_catalyst_effect = {
+		ACTOR = scope:owner
+		RECIPIENT = scope:target
+		CATALYST = catalyst_attempt_murder_opposite_party
+	}
  	# Add Watchful Modifier to the target
 	scope:target = {
 		add_character_modifier = {
@@ -13134,7 +13225,7 @@ add_carpet_modifier_effect = {
 	if = {
 		limit = {
 			has_fp3_dlc_trigger = yes
-			culture = { has_cultural_pillar = heritage_darshi }
+			culture = { has_innovation = innovation_carpet_weaving }
 		}
 		add_character_modifier = {
 			modifier = persian_has_plush_carpet_modifier
@@ -15070,7 +15161,6 @@ elope_success_opinion_rivalry_effect = {
 	#Rivalry
 	if = {
 		limit = {
-			can_set_relation_rival_trigger = { CHARACTER = $CHARACTER$ }
 			is_ai = yes
 			trigger_if = {
 				limit = { is_spouse_of = $CHARACTER$ }
@@ -15082,27 +15172,21 @@ elope_success_opinion_rivalry_effect = {
 		}
 		if = {
 			limit = {
+				has_relation_rival = $CHARACTER$
 				can_set_relation_nemesis_trigger = { CHARACTER = $CHARACTER$ }
-				ai_vengefulness >= medium_positive_ai_value
 			}
-			set_relation_nemesis = {
-				reason = nemesis_elopement
-				copy_reason = rival
-				target = $CHARACTER$
+			set_relation_nemesis_effect = {
+				TARGET = $CHARACTER$
+				REASON = nemesis_elopement
 			}
 		}
 		else = {
-			set_relation_rival = {
-				target = $CHARACTER$
-				reason = rival_eloped
+			progress_towards_rival_effect = {
+				REASON = rival_eloped
+				CHARACTER = $CHARACTER$
+				OPINION = 0
 			}
 		}
-	}
-	else_if = {
-		limit = {
-			can_set_relation_potential_rival_trigger = { CHARACTER = $CHARACTER$ }
-		}
-		hidden_effect = { set_relation_potential_rival = $CHARACTER$ }
 	}
 }
 
@@ -16103,7 +16187,7 @@ end_court_scheme_effect = {
 				exists = dynasty
 			}
 			dynasty = {
-				add_dynasty_prestige = minor_dynasty_prestige_gain
+				add_dynasty_prestige = scope:owner.dynasty.minor_dynasty_prestige_gain #Unop: Make sure to add the char scope for correct dynasty prestige calculation
 			}
 		}
 		else_if = {
@@ -16113,7 +16197,7 @@ end_court_scheme_effect = {
 					scope:court_outcome = flag:failure_hard
 				}
 				culture = {
-					has_cultural_parameter = romance_scheme_bonuses
+					has_cultural_parameter = romance_scheme_penalty
 				}
 			}
 			add_stress = medium_stress_impact_gain
@@ -16451,6 +16535,48 @@ subsume_province_scheme_prep_effect = {
 	}
 }
 
+hostile_takeover_scheme_prep_effect = {
+	save_scope_as = scheme
+	save_scope_value_as = {
+		name = follow_up_event
+		value = event_id:scheme_critical_moments.8401
+	}
+	if = {
+		limit = {
+			NOT = { exists = scope:suppress_next_event }
+		}
+		scheme_owner = { trigger_event = scheme_critical_moments.0002 }
+	}
+}
+
+steal_market_insights_scheme_prep_effect = {
+	save_scope_as = scheme
+	save_scope_value_as = {
+		name = follow_up_event
+		value = event_id:scheme_critical_moments.8501
+	}
+	if = {
+		limit = {
+			NOT = { exists = scope:suppress_next_event }
+		}
+		scheme_owner = { trigger_event = scheme_critical_moments.0002 }
+	}
+}
+
+steal_trade_post_scheme_prep_effect = {
+	save_scope_as = scheme
+	save_scope_value_as = {
+		name = follow_up_event
+		value = event_id:scheme_critical_moments.8601
+	}
+	if = {
+		limit = {
+			NOT = { exists = scope:suppress_next_event }
+		}
+		scheme_owner = { trigger_event = scheme_critical_moments.0002 }
+	}
+}
+
 raid_estate_opinion_effect = {
 	$TARGET$ = { save_temporary_scope_as = target_temp }
 	$OWNER$ = { save_temporary_scope_as = owner_temp }
@@ -16626,7 +16752,7 @@ steal_herd_success_effect = {
 							target = scope:owner
 							value = {
 								value = domicile.ten_percent_current_herd_value
-								max = scope:owner.domicile.fifty_percent_current_herd_value
+								max = scope:owner.domicile.fifty_percent_herd_value #Unop: Use 50% of your MAX herd instead of 50% of your CURRENT herd
 							}
 						}
 					}
@@ -16637,7 +16763,7 @@ steal_herd_success_effect = {
 							target = scope:owner
 							value = {
 								value = domicile.five_percent_current_herd_value
-								max = scope:owner.domicile.fifty_percent_current_herd_value
+								max = scope:owner.domicile.fifty_percent_herd_value #Unop: Use 50% of your MAX herd instead of 50% of your CURRENT herd
 							}
 						}
 					}
@@ -16656,7 +16782,7 @@ steal_herd_success_effect = {
 							target = scope:owner
 							value = {
 								value = domicile.fifteen_percent_current_herd_value
-								max = scope:owner.domicile.fifty_percent_current_herd_value
+								max = scope:owner.domicile.fifty_percent_herd_value #Unop: Use 50% of your MAX herd instead of 50% of your CURRENT herd
 							}
 						}
 					}
@@ -16667,7 +16793,7 @@ steal_herd_success_effect = {
 							target = scope:owner
 							value = {
 								value = domicile.ten_percent_current_herd_value
-								max = scope:owner.domicile.fifty_percent_current_herd_value
+								max = scope:owner.domicile.fifty_percent_herd_value #Unop: Use 50% of your MAX herd instead of 50% of your CURRENT herd
 							}
 						}
 					}
@@ -16686,7 +16812,7 @@ steal_herd_success_effect = {
 							target = scope:owner
 							value = {
 								value = domicile.twenty_percent_current_herd_value
-								max = scope:owner.domicile.fifty_percent_current_herd_value
+								max = scope:owner.domicile.fifty_percent_herd_value #Unop: Use 50% of your MAX herd instead of 50% of your CURRENT herd
 							}
 						}
 					}
@@ -16697,7 +16823,7 @@ steal_herd_success_effect = {
 							target = scope:owner
 							value = {
 								value = domicile.fifteen_percent_current_herd_value
-								max = scope:owner.domicile.fifty_percent_current_herd_value
+								max = scope:owner.domicile.fifty_percent_herd_value #Unop: Use 50% of your MAX herd instead of 50% of your CURRENT herd
 							}
 						}
 					}
@@ -16781,20 +16907,44 @@ coup_ceremonial_liege_scheme_prep_effect = {
 	}
 }
 
+# Simple effect for rolling if a scheme with no secrecy succeeded or failed. No thrills, no frills.
+roll_scheme_success_or_failure_effect = {
+	random = {
+		chance = scope:scheme.scheme_success_chance
+		save_scope_value_as = {
+			name = scheme_successful
+			value = yes
+		}
+	}
+	scope:owner = {	
+		if = {
+			limit = { exists = scope:scheme_successful }
+			mandala_trickster_increment_successful_schemes_effect = yes
+			# Pre-determine success type here to avoid potentially incorrect tooltip in $SUCCESS_EVENT$
+			random_list = {
+				67 = {
+					save_scope_value_as = { name = scheme_success_type value = flag:success_standard }
+				}
+				33 = {
+					save_scope_value_as = { name = scheme_success_type value = flag:success_critical }
+				}
+			}
+			trigger_event = $SUCCESS_EVENT$
+		}
+		else = { trigger_event = $FAILURE_EVENT$ }
+	}
+}
+
 abduction_rivalry_progress_effect = {
 	scope:target = {
 		#Target is a ruler
 		if = {
-			limit = {
-				abduct_ruler_rivalling_trigger = yes
-			}
+			limit = { abduct_ruler_rivalling_trigger = yes }
 			if = {
-				limit = {
-					is_close_family_of = scope:owner
-				}
-				set_relation_rival = {
-					target = scope:owner
-					reason = rival_abducted_family
+				limit = { is_close_family_of = scope:owner }
+				set_relation_rival_effect = {
+					TARGET = scope:owner
+					REASON = rival_abducted_family
 				}
 			}
 			else = {
@@ -16807,9 +16957,7 @@ abduction_rivalry_progress_effect = {
 		}
 		#Target is close family
 		if = {
-			limit = {
-				abduct_family_rivalling_trigger = yes
-			}
+			limit = { abduct_family_rivalling_trigger = yes }
 			progress_towards_rival_effect = {
 				CHARACTER = scope:owner
 				REASON = rival_abducted_family
@@ -16819,14 +16967,10 @@ abduction_rivalry_progress_effect = {
 		#Target has parents that are rulers of superior power
 		if = {
 			limit = {
-				any_parent = {
-					abduct_rivalling_relative_trigger = yes
-				}
+				any_parent = { abduct_rivalling_relative_trigger = yes }
 			}
 			every_parent = {
-				limit = {
-					abduct_rivalling_relative_trigger = yes
-				}
+				limit = { abduct_rivalling_relative_trigger = yes }
 				progress_towards_rival_effect = {
 					CHARACTER = scope:owner
 					REASON = rival_abducted_child
@@ -17007,24 +17151,79 @@ abduction_rivalry_progress_tooltip_forecast_effect = {
 	}
 }
 
-debug_test_scheme_event_effect = {
-	random_scheme = {
-		save_scope_as = scheme
-		root = {
-			save_scope_as = owner
+########################################################
+# Influence House Ambition Scheme
+
+influence_house_ambition_end_effect = {
+	if = {
+		limit = {
+			scope:owner.house = {
+				NOT = { 
+					has_same_house_aspiration_as = scope:target.house
+				}
+			}
 		}
-		scheme_target_character ?= {
-			save_scope_as = target
+		if = {
+			limit = {
+				exists = scope:scheme
+			}
+			hidden_effect = {
+				scope:scheme = {
+					reset_failed_scheme_effect = yes
+				}
+			}
 		}
-		scheme_target_title ?= {
-			save_scope_as = target
-		}
-		scheme_target_culture ?= {
-			save_scope_as = target
-		}
-		scheme_target_faith ?= {
-			save_scope_as = target
+		else_if = {
+			limit = {
+				exists = scope:scheme_successful
+			}
+			scope:scheme = {
+				end_scheme = yes
+			}
 		}
 	}
-	trigger_event = $EVENT$
+	else = {
+		scope:scheme = {
+			end_scheme = yes
+		}
+	}
+}
+
+republic_promote_candidate_scheme_end_effect = {
+	# If target is first in the line of succession, we end the scheme
+	if = {
+		limit = {
+			scope:scheme.var:target_candidate_title = {
+				place_in_line_of_succession = {
+					target = scope:target
+					value = 1
+				}
+			}
+		}
+		scope:scheme = {
+			end_scheme = yes
+		}
+	}
+	# Otherwise, we'll continue
+	else = {
+		if = {
+			limit = {
+				exists = scope:scheme
+			}
+			hidden_effect = {
+				scope:scheme = {
+					reset_failed_scheme_effect = yes
+				}
+			}
+			if = {
+				limit = {
+					exists = scope:scheme_successful
+				}
+				custom_tooltip = sway_continue
+			}
+			else = {
+				custom_tooltip = sway_try_again
+			}
+		}
+	}
 }

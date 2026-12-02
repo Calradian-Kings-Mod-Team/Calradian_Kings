@@ -1,0 +1,245 @@
+﻿# Saves the target kingdom to scope:target_kingdom, and the target character to scope:target_character
+determine_ghw_target_effect = {
+	# Find every *possible* kingdom
+	$FAITH$ = {
+		save_temporary_scope_value_as = {
+			name = faith_strength
+			value = faith_military_strength
+		}
+	}
+	#1178 Catholics target the Holy Land, to support Kingdom of Jerusalem and make Fourth Crusade more likely to trigger
+	if = {
+		limit = {
+			#Definitely hasn't been a crusade already
+			NOT = {
+				# has_global_variable = frankokratia_occurred
+				has_global_variable = cath_crusade_1
+			}
+			game_start_date >= 1257.3.23
+			$FAITH$ = {
+				this = faith:darusan
+			}
+			#Any holy land kingdom is valid
+			any_kingdom = {
+				valid_ghw_target_trigger = { FAITH = $FAITH$ }
+				OR = {
+					title_capital_county.title_province = { geographical_region = region_east_nahasa }
+					title_capital_county.title_province = { geographical_region = region_darshi_west }
+				}
+			}
+		}
+		#Most likely to be aiding kingdom of jerusalem
+		if = {
+			limit = {
+				exists = title:k_kanniq.holder
+				title:k_kanniq.holder = {
+					faith = faith:darusan
+				}
+				any_kingdom = {
+					valid_ghw_target_trigger = { FAITH = $FAITH$ }
+					OR = {
+						title_capital_county.title_province = { geographical_region = region_east_nahasa }
+						title_capital_county.title_province = { geographical_region = region_darshi_west }
+					}
+					any_de_jure_county = {
+						OR = {
+							holder = title:k_kanniq.holder
+							holder.top_liege = title:k_kanniq.holder
+							any_neighboring_county = {
+								OR = {
+									holder = title:k_kanniq.holder
+									holder.top_liege = title:k_kanniq.holder
+								}
+							}
+						}
+					}
+				}
+			}
+			every_kingdom = {
+				limit = {
+					valid_ghw_target_trigger = { FAITH = $FAITH$ }
+					OR = {
+						title_capital_county.title_province = { geographical_region = region_east_nahasa }
+						title_capital_county.title_province = { geographical_region = region_darshi_west }
+					}
+					any_de_jure_county = {
+						OR = {
+							holder = title:k_kanniq.holder
+							holder.top_liege = title:k_kanniq.holder
+							any_neighboring_county = {
+								OR = {
+									holder = title:k_kanniq.holder
+									holder.top_liege = title:k_kanniq.holder
+								}
+							}
+						}
+					}
+				}
+				add_to_list = potential_kingdoms
+			}
+		}
+		else = {
+			every_kingdom = {
+				limit = {
+					valid_ghw_target_trigger = { FAITH = $FAITH$ }
+					OR = {
+						title_capital_county.title_province = { geographical_region = region_east_nahasa }
+						title_capital_county.title_province = { geographical_region = region_darshi_west }
+					}
+				}
+				add_to_list = potential_kingdoms
+			}
+		}
+	}
+	else = {
+		every_kingdom = {
+			limit = {
+				valid_ghw_target_trigger = { FAITH = $FAITH$ }
+			}
+			add_to_list = potential_kingdoms
+		}
+	}
+	
+	# Pick out the 10 "best" ones
+	ordered_in_list = {
+		list = potential_kingdoms
+		order_by = great_holy_war_target_kingdom_weight
+		
+		min = 0
+		max = 10
+		check_range_bounds = no
+		
+		add_to_list = filtered_potential_kingdoms
+	}
+	# Pick one of the top 10 at random (weighted)
+	random_in_list = {
+		list = filtered_potential_kingdoms
+		weight = {
+			base = 10
+			modifier = {
+				add = great_holy_war_target_kingdom_weight
+			}
+		}
+		save_scope_as = target_kingdom
+	}
+	random_log_scopes = yes
+	# Find a random top liege in the area
+	scope:target_kingdom = {
+		random_in_de_jure_hierarchy = {
+			continue = { tier > tier_county }
+			limit = { #Try to pick the largest ruler in the area.
+				tier = tier_county
+				$FAITH$.main_rite = {
+					is_hostile_enough_for_holy_war_trigger = { RITE = prev.holder.rite }
+				}
+				holder = {
+					highest_held_title_tier >= 4
+					any_realm_county = { count >= 5 }
+				}
+			}
+			alternative_limit = {
+				tier = tier_county
+				$FAITH$.main_rite = {
+					is_hostile_enough_for_holy_war_trigger = { RITE = prev.holder.rite }
+				}
+				holder = {
+					highest_held_title_tier >= 3
+					any_realm_county = { count >= 5 }
+				}
+			}
+			alternative_limit = {
+				tier = tier_county
+				$FAITH$.main_rite = {
+					is_hostile_enough_for_holy_war_trigger = { RITE = prev.holder.rite }
+				}
+				holder = {
+					highest_held_title_tier >= 2
+					any_realm_county = { count >= 5 }
+				}
+			}
+			alternative_limit = {
+				tier = tier_county
+				$FAITH$.main_rite = {
+					is_hostile_enough_for_holy_war_trigger = { RITE = prev.holder.rite }
+				}
+			}
+			alternative_limit = {
+				tier = tier_kingdom
+				$FAITH$.main_rite = {
+					is_hostile_enough_for_holy_war_trigger = { RITE = prev.holder.rite }
+				}
+			}
+			holder = {
+				save_scope_as = target_character
+			}
+		}
+	}
+}
+
+
+humsacd_a_hof_effect = {
+	if = {
+		limit = {
+			$SACRIFICER$.rite = { rite_has_parameter = human_sacrifice_active } #Unop: Check rite, not faith (main rite only)
+			$SACRIFICED_HOF$.faith = {
+				religious_head = $SACRIFICED_HOF$
+				NOT = { $SACRIFICED_HOF$.rite = { rite_has_parameter = human_sacrifice_active } } #Unop: Check rite, not faith (main rite only)
+			}
+		}
+		$SACRIFICER$ = {
+			# Save scopes for future events.
+			save_scope_as = sacrificer
+			# Forever tarnished to members of the faith.
+			add_to_variable_list = {
+				name = humsacd_hofs
+				target = $SACRIFICED_HOF$.faith
+			}
+		}
+		# Give $SACRIFICED_HOF$'s faith some fervour for this atrocity.
+		$SACRIFICED_HOF$ = {
+			# Save scopes for future events.
+			save_scope_as = sacrificed_hof
+			# Up fervour.
+			faith = {
+				change_fervor = {
+					value = hof_humsacd_fervour_gain
+					desc = fervor_sacrificed_our_head_of_faith
+				}
+			}
+			# Martyr the HoF explicitly if possible.
+			if = {
+				limit = {
+					OR = {
+						has_bad_nickname = yes
+						has_any_nickname = no
+					}
+				}
+				give_nickname = nick_the_martyr
+			}
+		}
+		# Inform players of the consequences.
+		## Scope:sacrificer is now cheaper to holy war if they're a separate faith.
+		if = {
+			limit = {
+				scope:sacrificer.faith != scope:sacrificed_hof.faith
+			}
+			every_player = {
+				limit = { faith = scope:sacrificed_hof.faith }
+				trigger_event = fp1_other_decisions.0021
+			}
+		}
+		# Inform scope:sacrificer about any consequences if appropriate.
+		scope:sacrificer = {
+			# ... Eventually.
+			if = {
+				limit = {
+					faith != scope:sacrificed_hof.faith
+				}
+				trigger_event = {
+					id = fp1_other_decisions.0022
+					months = 1
+				}
+			}
+		}
+	}
+}

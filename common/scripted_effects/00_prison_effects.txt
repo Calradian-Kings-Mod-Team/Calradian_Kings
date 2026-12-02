@@ -84,7 +84,7 @@ ransom_interaction_effect = {
 							}
 							add_hook = {
 								target = scope:prisoner 
-								type = indebted_hook
+								type = favor_hook
 							}
 						}
 					}
@@ -93,7 +93,7 @@ ransom_interaction_effect = {
 					scope:payer = {
 						progress_towards_hook_effect = {
 							CHARACTER = scope:prisoner
-							HOOK_TYPE = indebted_hook
+							HOOK_TYPE = favor_hook
 						}
 					}
 				}
@@ -116,7 +116,7 @@ ransom_interaction_effect = {
 								}
 								add_hook = {
 									target = scope:prisoner 
-									type = indebted_hook
+									type = favor_hook
 								}
 							}
 						}
@@ -125,7 +125,7 @@ ransom_interaction_effect = {
 						scope:payer = {
 							progress_towards_hook_effect = {
 								CHARACTER = scope:prisoner
-								HOOK_TYPE = indebted_hook
+								HOOK_TYPE = favor_hook
 							}
 						}
 					}
@@ -229,8 +229,22 @@ ransom_interaction_effect = {
 			}
 		}
 	}
+	scope:imprisoner = {
+		if = {
+			limit = {
+				government_has_flag = government_is_merchant
+				has_perk = prison_feudal_complex_perk
+			}
+			merchant_extracted_leverage_ransom_effect = yes
+		}
+	}
 	pam_philanthropia_ransom_payer_effect = yes
-	scope:prisoner = { release_from_prison = yes }
+	scope:prisoner = {
+		if = {
+			limit = { is_imprisoned = yes } # prisoner can sometimes be released via other effects by this point
+			release_from_prison = yes
+		}
+	}
 }
 
 human_sacrifice_personal_execution_piety_bonus_effect = {
@@ -296,6 +310,48 @@ human_sacrifice_personal_execution_piety_bonus_effect = {
 				multiply = 0.4
 			}
 		}
+	}
+}
+
+merchant_extracted_leverage_ransom_effect = {
+	if = {
+		limit = {
+			scope:prisoner.highest_held_title_tier >= tier_hegemony
+		}
+		add_prestige = merchant_extracted_leverage_hegemony_prestige_gain_value
+		add_dread = merchant_extracted_leverage_hegemony_dread_gain_value
+	}
+	else_if = {
+		limit = {
+			scope:prisoner.highest_held_title_tier >= tier_empire
+		}
+		add_prestige = merchant_extracted_leverage_empire_prestige_gain_value
+		add_dread = merchant_extracted_leverage_empire_dread_gain_value
+	}
+	else_if = {
+		limit = {
+			scope:prisoner.highest_held_title_tier >= tier_kingdom
+		}
+		add_prestige = merchant_extracted_leverage_kingdom_prestige_gain_value
+		add_dread = merchant_extracted_leverage_kingdom_dread_gain_value
+	}
+	else_if = {
+		limit = {
+			scope:prisoner.highest_held_title_tier >= tier_duchy
+		}
+		add_prestige = merchant_extracted_leverage_duchy_prestige_gain_value
+		add_dread = merchant_extracted_leverage_duchy_dread_gain_value
+	}
+	else_if = {
+		limit = {
+			scope:prisoner.highest_held_title_tier >= tier_county
+		}
+		add_prestige = merchant_extracted_leverage_county_prestige_gain_value
+		add_dread = merchant_extracted_leverage_county_dread_gain_value
+	}
+	else = {
+		add_prestige = merchant_extracted_leverage_regular_prestige_gain_value
+		add_dread = merchant_extracted_leverage_regular_dread_gain_value
 	}
 }
 
@@ -827,7 +883,6 @@ execute_prisoner_effect = {
 				forgiving = major_stress_impact_gain
 				generous = medium_stress_impact_gain
 				trusting = minor_stress_impact_gain
-				content = minor_stress_impact_gain
 				family_first = minor_stress_impact_gain
 			}
 			if = {
@@ -858,7 +913,6 @@ execute_prisoner_effect = {
 				forgiving = major_stress_impact_gain
 				generous = medium_stress_impact_gain
 				trusting = minor_stress_impact_gain
-				content = minor_stress_impact_gain
 			}
 			if = {
 				limit = {
@@ -889,7 +943,6 @@ execute_prisoner_effect = {
 				forgiving = medium_stress_impact_gain
 				generous = medium_stress_impact_gain
 				trusting = minor_stress_impact_gain
-				content = minor_stress_impact_gain
 			}
 			if = {
 				limit = {
@@ -1288,6 +1341,8 @@ execute_prisoner_effect = {
 
 	# on_death handles piety for other killers; this flag prevents duplicate piety
 	scope:victim = { add_character_flag = clerical_kill_consequences_applied_on_execution }
+
+	#If you have the Human Sacrifice tenet, give victim an appropriate death reason
 	hidden_effect = {
 		if = {
 			limit = {
@@ -2650,10 +2705,14 @@ imprison_tyranny_effect = {
 			exists = scope:imprisoner
 			NOT = { exists = scope:actor }
 		}
-		scope:imprisoner = {
-			save_scope_as = actor
-			save_scope_as = puppet_or_actor
+		scope:imprisoner = { save_scope_as = actor }
+	}
+	if = {
+		limit = {
+			exists = scope:imprisoner
+			NOT = { exists = scope:puppet_or_actor }
 		}
+		scope:imprisoner = { save_scope_as = puppet_or_actor }
 	}
 	if = {
 		limit = {
@@ -2694,7 +2753,13 @@ imprison_tyranny_effect = {
 			has_imprisonment_reason = scope:recipient
 		}
 		custom_tooltip = IS_ALLOWED_TO_IMPRISON_DESC
-
+		#HRE should not imprison North Italians
+		if = {
+			limit = {
+				gg_hre_causes_additional_tyranny_trigger = { TARGET = scope:imprisonment_target }
+			}
+			add_tyranny = imprisonment_tyranny_gain
+		}
 	}
 	# Is at war or edge-case pondering general imprisonment
 	else_if = {
@@ -2705,10 +2770,26 @@ imprison_tyranny_effect = {
 			}
 		}
 		custom_tooltip = IS_ALLOWED_TO_IMPRISON_NO_RECIPIENT_DESC
+		#HRE should not imprison North Italians
+		if = {
+			limit = {
+				gg_hre_causes_additional_tyranny_trigger = { TARGET = scope:imprisonment_target }
+			}
+			add_tyranny = imprisonment_tyranny_gain
+		}
 	}
 
 	else = {
-		add_tyranny = imprisonment_tyranny_gain
+		add_tyranny = {
+			value = imprisonment_tyranny_gain
+			#HRE should not revoke titles from North Italians
+			if = {
+				limit = {
+					gg_hre_causes_additional_tyranny_trigger = { TARGET = scope:imprisonment_target }
+				}
+				multiply = 2
+			}
+		}
 		if = {
 			limit = {
 				scope:recipient = {
@@ -2730,9 +2811,9 @@ imprison_tyranny_effect = {
 imprison_remove_ward_guardian_effect = {
 	#Remove them as guardian/ward for any courtiers and give feedback about this
 	$PRISONER$ = { save_temporary_scope_as = imprisonment_target }
-	$IMPRISONER$ = { save_temporary_scope_as = imprisoner }
+	$IMPRISONER$ = { save_temporary_scope_as = ward_guardian_imprisoner }
 
-	scope:imprisoner ?= {
+	scope:ward_guardian_imprisoner ?= {
 		#Check for relations
 		if = {
 			limit = {
