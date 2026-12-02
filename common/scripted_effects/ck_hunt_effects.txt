@@ -1,0 +1,298 @@
+﻿#Effects used in hunt events
+select_local_animal_effect = {
+	save_scope_as = $TYPE$_local_game
+	location = { save_scope_as = animal_location }
+	hidden_effect = {
+		if = {
+			limit = {
+				NOT = { exists = var:animal_type }
+			}
+			random_list = {
+				60 = { # Deer, Antelope, Gazelle, etc.
+					trigger = {
+						scope:animal_location = { hunt_animal_deer_antelope_trigger = yes }
+						NOT = { exists = scope:dangerous_local_game }
+						NOT = { exists = scope:prowling_local_game }
+					}
+					hunt_activity_deer_game_effect = { PROVINCE = scope:animal_location }
+				}
+				20 = { # Boar
+					trigger = {
+						scope:animal_location = { hunt_animal_boar_trigger = yes }
+						NOT = { exists = scope:small_local_game }
+						NOT = { exists = scope:harmless_local_game }
+						NOT = { exists = scope:prowling_local_game }
+					}
+					# they're everywhere
+					modifier = {
+						factor = 0
+						faith = {
+							OR = {
+								religion_tag = aserai_religion
+								religion_tag = surrani_religion
+							}
+						}
+					}
+					set_variable = { name = animal_type value = flag:boar years = 3 }
+				}
+				10 = { # Fox
+					trigger = {
+						scope:animal_location = { hunt_animal_fox_trigger = yes }
+						NOT = { exists = scope:big_local_game }
+						NOT = { exists = scope:dangerous_local_game }
+						NOT = { exists = scope:prowling_local_game }
+					}
+					# they're everywhere
+					set_variable = { name = animal_type value = flag:fox years = 3 }
+				}
+				1 = { # Aurochs
+					trigger = {
+						scope:animal_location = { hunt_animal_aurochs_trigger = yes }
+						NOT = { religion = religion:ghavati_religion }
+						NOT = { exists = scope:small_local_game }
+						NOT = { exists = scope:dangerous_local_game }
+						NOT = { exists = scope:prowling_local_game }
+					}
+					set_variable = { name = animal_type value = flag:aurochs }
+				}
+				10 = { # Bison
+					trigger = {
+						scope:animal_location = { hunt_animal_bison_trigger = yes }
+						NOT = { exists = scope:small_local_game }
+						NOT = { exists = scope:dangerous_local_game }
+						NOT = { exists = scope:prowling_local_game }
+					}
+					set_variable = { name = animal_type value = flag:bison }
+				}
+				10 = { # Wolf, Hyena, Lynx
+					trigger = {
+						NOT = { exists = scope:harmless_local_game }
+						scope:animal_location = {
+							OR = {
+								hunt_animal_wolf_trigger = yes
+								hunt_animal_hyena_trigger = yes
+								hunt_animal_lynx_trigger = yes
+							}
+						}
+					}
+					random_list = {
+						10 = { # Wolf
+							trigger = {
+								scope:animal_location = { hunt_animal_wolf_trigger = yes }
+							}
+							set_variable = { name = animal_type value = flag:wolf years = 3 }
+						}
+						20 = { # Hyena
+							trigger = {
+								scope:animal_location = { hunt_animal_hyena_trigger = yes }
+							}
+							set_variable = { name = animal_type value = flag:hyena years = 3 }
+						}
+						5 = { # Lynx
+							trigger = {
+								scope:animal_location = { hunt_animal_lynx_trigger = yes }
+							}
+							set_variable = { name = animal_type value = flag:lynx years = 3 }
+						}
+					}
+				}
+				1 = { # Hare
+					trigger = {
+						NOT = { exists = scope:dangerous_local_game }
+						NOT = { exists = scope:prowling_local_game }
+					}
+					modifier = {
+						exists = scope:big_local_game
+						add = -5
+					}
+					modifier = {
+						add = 10 #A really poor hunter or a child has a higher chance of focusing on hunting a hare
+						OR = {
+							is_adult = no
+							adventure_inspiration_average_skill_value < 2
+						}
+					}
+					set_variable = { name = animal_type value = flag:hare years = 3 }
+				}
+				5 = { # Bear
+					trigger = {
+						NOT = { exists = scope:small_local_game }
+						NOT = { exists = scope:harmless_local_game }
+						NOT = { exists = scope:prowling_local_game }
+						scope:animal_location = { hunt_animal_bear_trigger = yes }
+					}
+					set_variable = { name = animal_type value = flag:bear years = 3 }
+				}
+				5 = { # Big Cat
+					trigger = {
+						NOT = { exists = scope:small_local_game }
+						NOT = { exists = scope:harmless_local_game }
+						scope:animal_location = {
+							hunt_animal_big_cat_trigger = yes
+							OR = {
+								hunt_animal_lion_trigger = yes
+								hunt_animal_tiger_trigger = yes
+								hunt_animal_leopard_trigger = yes
+							}
+						}
+					}
+					random_list = {
+						5 = { # Lion
+							trigger = {
+								scope:animal_location = { hunt_animal_lion_trigger = yes }
+							}
+							modifier = {
+								factor = 5
+								scope:animal_location = {
+									OR = {
+										terrain = desert
+										terrain = forest
+									}
+								}
+							}
+							set_variable = { name = animal_type value = flag:lion years = 3 }
+						}
+						5 = { # Tiger
+							trigger = {
+								scope:animal_location = { hunt_animal_tiger_trigger = yes }
+							}
+							modifier = {
+								factor = 5
+								scope:animal_location = { terrain = jungle }
+							}
+							set_variable = { name = animal_type value = flag:tiger years = 3 }
+						}
+						5 = { # Leopard
+							trigger = {
+								scope:animal_location = { hunt_animal_leopard_trigger = yes }
+							}
+							modifier = {
+								factor = 0.5
+								scope:animal_location = {
+									OR = {
+										terrain = desert
+										terrain = mountains
+									}
+								}
+							}
+							set_variable = { name = animal_type value = flag:leopard years = 3 }
+						}
+					}
+				}
+				1 = { # Unicorn
+					# they're nowhere
+					trigger = {
+						NOT = { exists = scope:small_local_game }
+						NOT = { exists = scope:dangerous_local_game }
+						NOT = { exists = scope:prowling_local_game }
+					}
+					modifier = {
+						factor = 0
+						NOT = { has_trait = lunatic }
+					}
+					set_variable = {
+						name = animal_type
+						value = flag:unicorn
+						years = 3
+					}
+				}
+				1 = { # Dragon
+					trigger = {
+						NOT = { exists = scope:small_local_game }
+						NOT = { exists = scope:harmless_local_game }
+						NOT = { exists = scope:prowling_local_game }
+					}
+					# they're nowhere
+					modifier = {
+						factor = 0
+						NOT = { has_trait = lunatic }
+					}
+					set_variable = {
+						name = animal_type
+						value = flag:dragon
+						years = 3
+					}
+				}
+			}
+		}
+	}
+	# Fallback
+	if = {
+		limit = { NOT = { exists = var:animal_type } }
+		set_variable = { name = animal_type value = flag:stag years = 3 }
+	}
+}
+#Effect to start the story and show the right tooltip
+# start_hunt_mystical_animal_story_cycle_effect
+#Effect to end the story and apply everything - You got the animal!
+# end_hunt_mystical_animal_story_cycle_effect
+hunt_activity_standard_game_effect = {
+	if = {
+		limit = { NOT = { exists = scope:liege } }
+		if = {
+			limit = { exists = scope:story }
+			scope:story.story_owner = { save_temporary_scope_as = liege }
+		}
+		else = {
+			root = { save_temporary_scope_as = liege }
+		}
+	}
+	random_list = {
+		10 = { # Boar
+			trigger = {
+				$PROVINCE$ = { hunt_animal_boar_trigger = yes }
+				NOT = { exists = scope:small_local_game }
+			}
+			# Master of Hunt aptitude affects chance of managed game
+			activity_court_position_aptitude_positive_modifier = { LIEGE = scope:liege POS = master_of_hunt }
+			# Increase larger deer chance with management buildings
+			hunt_activity_game_building_modifier = { PROVINCE = $PROVINCE$ }
+			set_variable = { name = animal_type value = flag:boar years = 3 }
+		}
+		30 = { # Deer/Antelope
+			trigger = {
+				$PROVINCE$ = { hunt_animal_deer_antelope_trigger = yes }
+			}
+			# Master of Hunt aptitude affects chance of managed game
+			activity_court_position_aptitude_positive_modifier = { LIEGE = scope:liege POS = master_of_hunt }
+			# Increase larger deer chance with management buildings
+			hunt_activity_game_building_modifier = { PROVINCE = $PROVINCE$ }
+			hunt_activity_deer_game_effect = { PROVINCE = $PROVINCE$ }
+		}
+		1 = { # Aurochs
+			trigger = {
+				$PROVINCE$ = { hunt_animal_aurochs_trigger = yes }
+				NOT = { $HUNTER$.religion = religion:ghavati_religion }
+				NOT = { exists = scope:small_local_game }
+			}
+			set_variable = { name = animal_type value = flag:aurochs }
+		}
+		10 = { # Bison
+			trigger = {
+				$PROVINCE$ = { hunt_animal_bison_trigger = yes }
+				NOT = { exists = scope:small_local_game }
+			}
+			set_variable = { name = animal_type value = flag:bison }
+		}
+		5 = { # Fox
+			trigger = {
+				$PROVINCE$ = { hunt_animal_fox_trigger = yes }
+				NOT = { exists = scope:big_local_game }
+			}
+			set_variable = { name = animal_type value = flag:fox }
+		}
+		5 = { # Hare
+			modifier = {
+				exists = scope:big_local_game
+				add = -5
+			}
+			set_variable = { name = animal_type value = flag:hare }
+		}
+	}
+	# Fallback
+	if = {
+		limit = { NOT = { exists = var:animal_type } }
+		set_variable = { name = animal_type value = flag:stag years = 3 }
+	}
+}
+# hunt_activity_falconry_game_effect un-patched because the geographical_regions have already been remapped

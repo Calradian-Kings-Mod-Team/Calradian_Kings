@@ -1,0 +1,992 @@
+﻿migration_title_and_vassal_change_effect = {
+	scope:domain ?= {
+		if = {
+			limit = {
+				tier = tier_county
+			}
+			holder = {
+				add_to_list = old_holder
+			}
+		}
+		else = {
+			every_de_jure_county_holder = {
+				limit = {
+					is_independent_ruler = yes
+				}
+				add_to_list = old_holder
+			}
+		}
+	}
+	scope:target_title.holder ?= {
+		add_to_list = old_holder
+	}
+
+	# Change 1: The old holder will attempt to create a new title for their lands, if they are losing their primary title
+	every_in_list = {
+		list = old_holder
+		# Inform relevant people
+		migration_message_effect = yes
+		# Run effects
+		migration_find_fitting_title_effect = yes
+	}
+
+	# Change 2: Hand out titles to actor
+	create_title_and_vassal_change = {
+		type = migration
+		save_scope_as = change1
+		add_claim_on_loss = yes
+	}
+	scope:target_title ?= {
+		change_title_holder = {
+			holder = scope:actor
+			change = scope:change1
+		}
+	}
+	if = {
+		limit = {
+			NOT = { scope:domain = scope:target_title }
+		}
+		scope:domain = {
+			change_title_holder = {
+				holder = scope:actor
+				change = scope:change1
+			}
+		}
+	}
+	if = {
+		limit = {
+			scope:domain.tier = tier_duchy
+		}
+		scope:domain = {
+			every_de_jure_county = {
+				change_title_holder = {
+					holder = scope:actor
+					change = scope:change1
+				}
+			}
+		}
+	}
+	if = {
+		limit = {
+			scope:target_title.tier >= tier_kingdom
+		}
+		scope:target_title ?= {
+			every_in_de_jure_hierarchy = {
+				continue = {
+					tier >= tier_duchy
+				}
+				limit = {
+					holder ?= {
+						OR = {
+							any_in_list = {
+								list = old_holder
+								this = prev
+							}
+							this = scope:recipient
+							AND = {
+								scope:recipient = this.liege
+								any_held_county = {
+									is_landless_type_title = no
+									NOT = { target_is_de_jure_liege_or_above = scope:target_title }
+								}
+							}
+						}
+					}
+				}
+				change_title_holder = {
+					holder = scope:actor
+					change = scope:change1
+				}
+			}
+		}
+		scope:target_title = {
+			every_de_jure_county_holder = {
+				limit = {
+					OR = {
+						any_in_list = {
+							list = old_holder
+							this != prev
+							this = prev.liege
+						}
+						AND = {
+							this != scope:recipient
+							scope:recipient = this.liege
+						}
+					}
+					this != scope:actor
+				}
+				add_to_list = new_vassals
+			}
+		}
+	}
+	every_in_list = {
+		list = new_vassals
+		change_liege = {
+			liege = scope:actor
+			change = scope:change1
+		}
+	}
+	resolve_title_and_vassal_change = scope:change1
+
+	# Change 3: Free vassals who don't belong in the new title
+	scope:actor = {
+		every_vassal = {
+			limit = {
+				NOT = {
+					any_held_county = {
+						target_is_de_jure_liege_or_above = scope:target_title
+					}
+				}
+			}
+			create_title_and_vassal_change = {
+				type = independency
+				save_scope_as = change
+			}
+			becomes_independent = {
+				change = scope:change
+			}
+			resolve_title_and_vassal_change = scope:change
+		}
+	}
+
+	# Change 4: Destroy top title of a nomad who doesn't have any land anymore
+	every_in_list = {
+		list = old_holder
+		if = {
+			limit = {
+				NOT = {
+					any_held_title = {
+						tier = tier_county
+						exists = duchy
+					}
+				}
+				any_held_title = {
+					tier >= tier_county
+					is_landless_type_title = no
+				}
+			}
+			every_held_title = {
+				limit = {
+					tier >= tier_county
+					is_landless_type_title = no
+				}
+				prev = { destroy_title = prev }
+			}
+		}
+	}
+
+	# Change 5: Settle down previously obedient vassals in new lands
+	scope:actor = {
+		if = {
+			limit = {
+				any_in_list = {
+					variable = obedient_vassals
+					count >= 1
+				}
+			}
+			# Empire solution
+			migration_fitting_vassal_lands_effect = {
+				UPPER_TIER = empire
+				LOWER_TIER = kingdom
+			}
+			# Kingdom solution
+			migration_fitting_vassal_lands_effect = {
+				UPPER_TIER = kingdom
+				LOWER_TIER = duchy
+			}
+			# Duchy solution
+			if = {
+				limit = {
+					scope:target_title.tier >= tier_duchy
+					domain_limit_available < 0
+					any_in_list = {
+						variable = obedient_vassals
+						count >= 1
+					}
+				}
+				while = {
+					limit = {
+						domain_limit_available < 0
+						any_in_list = {
+							variable = obedient_vassals
+							count >= 1
+						}
+						any_held_county = {
+							exists = duchy
+							NOT = { this = scope:actor.capital_province.county }
+						}
+					}
+					create_title_and_vassal_change = {
+						type = granted
+						save_scope_as = change4
+					}
+					ordered_held_county = {
+						limit = {
+							exists = duchy
+							NOT = { this = scope:actor.capital_province.county }
+						}
+						order_by = {
+							value = 1
+							if = {
+								limit = {
+									NOT = {
+										any_neighboring_county = {
+											this = scope:actor.capital_province.county
+										}
+									}
+								}
+								add = 100
+							}
+						}
+						migration_settle_down_obedient_vassal_effect = yes
+					}
+					resolve_title_and_vassal_change = scope:change4
+				}
+			}
+			# Clean up liege setup
+			create_title_and_vassal_change = {
+				type = granted
+				save_scope_as = change4
+			}
+			every_vassal = {
+				limit = {
+					exists = primary_title.de_jure_liege.holder
+				}
+				change_liege = {
+					liege = primary_title.de_jure_liege.holder
+					change = scope:change4
+				}
+			}
+			resolve_title_and_vassal_change = scope:change4
+		}
+	}
+
+	# Change 6: If you cannot find land for your old obedient vassals, just destroy their camp and make them a part of your court
+	scope:actor = {
+		every_in_list = {
+			variable = obedient_vassals
+			limit = {
+				is_landed = no
+			}
+			save_scope_as = current_vassal
+			every_courtier_or_guest = {
+				set_employer = scope:actor
+			}
+			destroy_title = primary_title
+			root = {
+				remove_list_variable = {
+					name = obedient_vassals
+					target = scope:current_vassal
+				}
+			}
+			set_employer = scope:actor
+		}
+	}
+
+	# Change 7: Move domiciles so they are in the right provinces
+	every_in_list = {
+		list = old_holder
+		domicile ?= { move_domicile = prev.capital_province }
+		every_vassal = {
+			domicile ?= { move_domicile = prev.capital_province }
+		}
+	}
+	scope:actor = {
+		domicile ?= { move_domicile = prev.capital_province }
+		every_vassal = {
+			domicile ?= { move_domicile = prev.capital_province }
+		}
+	}
+
+	# Change 8: If for some reason you have any vassals who are still your subjects, but don't hold land, they will become independent
+	scope:actor = {
+		every_vassal = {
+			limit = {
+				NOT = {
+					any_held_county = {
+						exists = duchy
+					}
+				}
+			}
+			create_title_and_vassal_change = {
+				type = independency
+				save_scope_as = change
+			}
+			becomes_independent = {
+				change = scope:change
+			}
+			resolve_title_and_vassal_change = scope:change
+		}
+	}
+
+	# Inform nearby peeps
+	every_player = {
+		limit = {
+			NOR = {
+				this = scope:actor
+				is_in_list = old_holder_suzerain
+				suzerain = { is_in_list = old_holder_suzerain }
+				is_in_list = old_holder_top_liege
+				top_liege = { is_in_list = old_holder_top_liege }
+			}
+			is_in_list = old_holder_neighbours
+		}
+	}
+
+	# Debugging
+	if = {
+		limit = { debug_only = yes }
+		debug_log = "Migration completed"
+		debug_log_scopes = yes
+	}
+
+	# Safeguard: Make sure everyone follow you instead of staying at the previous location
+	hidden_effect = {
+		scope:actor = {
+			update_domicile_and_courtier_location_effect = yes
+			random_held_title = { #Unop Reset the de jure capital of the nomad title to the new location
+				limit = {
+					is_nomad_title = yes
+					exists = title_domicile
+				}
+				set_capital_county = scope:actor.capital_province.county
+			}
+		}
+		scope:recipient ?= {
+			update_domicile_and_courtier_location_effect = yes
+			random_held_title = { #Unop Reset the de jure capital of the nomad title to the new location
+				limit = {
+					is_nomad_title = yes
+					exists = title_domicile
+				}
+				set_capital_county = scope:recipient.capital_province.county
+			}
+		}
+		every_in_list = {
+			list = settled_vassal
+			update_domicile_and_courtier_location_effect = yes
+			random_held_title = { #Unop Reset the de jure capital of the nomad title to the new location
+				limit = {
+					is_nomad_title = yes
+					exists = title_domicile
+				}
+				set_capital_county = prev.capital_province.county
+			}
+		}
+	}
+}
+
+
+mpo_find_suitable_merchant_effect = {
+	random_list = {
+		1 = { #Vostrum
+			trigger = {
+				title:c_vostrum = {
+					prosperity_level >= 10
+					NOT = {
+						holder.top_liege = {
+							government_has_flag = government_is_nomadic
+						}
+					}
+				}
+			}
+			modifier = {
+				add = title:c_vostrum.prosperity_level
+			}
+			title:c_vostrum = {
+				save_scope_as = merchant_origin
+			}
+		}
+		1 = { # Quyaz
+			trigger = {
+				title:c_quyaz = {
+					prosperity_level >= 10
+					NOT = {
+						holder.top_liege = {
+							government_has_flag = government_is_nomadic
+						}
+					}
+				}
+			}
+			modifier = {
+				add = title:c_quyaz.prosperity_level
+			}
+			title:c_quyaz = {
+				save_scope_as = merchant_origin
+			}
+		}
+		1 = { #Pravend
+			trigger = {
+				title:c_pravend = {
+					prosperity_level >= 10
+					NOT = {
+						holder.top_liege = {
+							government_has_flag = government_is_nomadic
+						}
+					}
+				}
+			}
+			modifier = {
+				add = title:c_pravend.prosperity_level
+			}
+			title:c_pravend = {
+				save_scope_as = merchant_origin
+			}
+		}
+		1 = { #Varcheg
+			trigger = {
+				title:c_varcheg = {
+					prosperity_level >= 10
+					NOT = {
+						holder.top_liege = {
+							government_has_flag = government_is_nomadic
+						}
+					}
+				}
+			}
+			modifier = {
+				add = title:c_varcheg.prosperity_level
+			}
+			title:c_varcheg = {
+				save_scope_as = merchant_origin
+			}
+		}
+		1 = { #Charas
+			trigger = {
+				title:c_charas = {
+					prosperity_level >= 10
+					NOT = {
+						holder.top_liege = {
+							government_has_flag = government_is_nomadic
+						}
+					}
+				}
+			}
+			modifier = {
+				add = title:c_charas.prosperity_level
+			}
+			title:c_charas = {
+				save_scope_as = merchant_origin
+			}
+		}
+		1 = { #Balgard
+			trigger = {
+				title:c_balgard = {
+					prosperity_level >= 10
+					NOT = {
+						holder.top_liege = {
+							government_has_flag = government_is_nomadic
+						}
+					}
+				}
+			}
+			modifier = {
+				add = title:c_balgard.prosperity_level
+			}
+			title:c_balgard = {
+				save_scope_as = merchant_origin
+			}
+		}
+		1 = { # Revyl
+			trigger = {
+				title:c_revyl = {
+					prosperity_level >= 10
+					NOT = {
+						holder.top_liege = {
+							government_has_flag = government_is_nomadic
+						}
+					}
+				}
+			}
+			modifier = {
+				add = title:c_revyl.prosperity_level
+			}
+			title:c_revyl = {
+				save_scope_as = merchant_origin
+			}
+		}
+		1 = { #Marunath
+			trigger = {
+				title:c_marunath = {
+					prosperity_level >= 10
+					NOT = {
+						holder.top_liege = {
+							government_has_flag = government_is_nomadic
+						}
+					}
+				}
+			}
+			modifier = {
+				add = title:c_marunath.prosperity_level
+			}
+			title:c_marunath = {
+				save_scope_as = merchant_origin
+			}
+		}
+		1 = { # Zeonica
+			trigger = {
+				title:c_zeonica = {
+					prosperity_level >= 10
+					NOT = {
+						holder.top_liege = {
+							government_has_flag = government_is_nomadic
+						}
+					}
+				}
+			}
+			modifier = {
+				add = title:c_zeonica.prosperity_level
+			}
+			title:c_zeonica = {
+				save_scope_as = merchant_origin
+			}
+		}
+		1 = { # Banton (West Isles)
+			trigger = {
+				title:c_banton = {
+					prosperity_level >= 10
+					NOT = {
+						holder.top_liege = {
+							government_has_flag = government_is_nomadic
+						}
+					}
+				}
+			}
+			modifier = {
+				add = title:c_banton.prosperity_level
+			}
+			title:c_banton = {
+				save_scope_as = merchant_origin
+			}
+		}
+		1 = { # Sanala
+			trigger = {
+				title:c_sanala = {
+					prosperity_level >= 10
+					NOT = {
+						holder.top_liege = {
+							government_has_flag = government_is_nomadic
+						}
+					}
+				}
+			}
+			modifier = {
+				add = title:c_sanala.prosperity_level
+			}
+			title:c_sanala = {
+				save_scope_as = merchant_origin
+			}
+		}
+		1 = { # Askar
+			trigger = {
+				title:c_askar = {
+					prosperity_level >= 10
+					NOT = {
+						holder.top_liege = {
+							government_has_flag = government_is_nomadic
+						}
+					}
+				}
+			}
+			modifier = {
+				add = title:c_askar.prosperity_level
+			}
+			title:c_askar = {
+				save_scope_as = merchant_origin
+			}
+		}
+		1 = { #Constantinople
+			#something has to be in constantinople
+			modifier = {
+				add = title:c_lycaron.prosperity_level
+			}
+			title:c_lycaron = {
+				save_scope_as = merchant_origin
+			}
+		}
+	}
+	hidden_effect = {
+		scope:merchant_origin.county = {
+			save_scope_as = merchant_county
+		}
+		create_character = {
+			location = scope:merchant_origin.county.title_province
+			template = foreign_merchant_template
+			save_scope_as = paiza_merchant
+		}
+		scope:paiza_merchant = {
+			add_gold = {
+				value = root.tiny_gold_value
+				multiply = 21.37
+			}
+		}
+	}
+}
+
+
+clean_up_ai_nomad_effect = {
+	save_temporary_scope_as = nomad_capital_ruler
+	if = {
+		limit = {
+			is_ai = yes
+			is_at_war = no
+			#domicile.herd < 500 #Unop: Do not allow nomad with no-land to keep being nomadic, this will cause issue with them being stuck, herders will also have no lands, etc...
+			is_landed = no
+			any_held_title = {
+				exists = title_domicile
+				NOT = { exists = var:player_domicile_title }
+			}
+			is_imprisoned = no
+			OR = {
+				is_independent_ruler = yes
+				liege ?= { is_ai = yes }
+			}
+			is_migrating = no
+			is_in_activity = no
+		}
+		domicile.domicile_location = { save_scope_as = place_to_stay }
+		if = {
+			limit = {
+				location = scope:place_to_stay
+			}
+			add_to_list = movers
+		}
+		every_courtier = {
+			limit = {
+				location = scope:place_to_stay
+			}
+			add_to_list = movers
+		}
+		every_held_title = {
+			limit = {
+				exists = title_domicile
+				NOT = { exists = var:player_domicile_title }
+			}
+			scope:nomad_capital_ruler = { destroy_title = prev }
+		}
+		every_in_list = {
+			list = movers
+			limit = {
+				is_imprisoned = no
+				NOR = {
+					this = scope:nomad_capital_ruler
+					is_in_pool_at = scope:place_to_stay
+				}
+			}
+			move_to_pool_at = scope:place_to_stay
+		}
+
+		random = {
+			chance = {
+				value = 20
+				if = {
+					limit = {
+						any_player = {
+							OR = {
+								is_close_or_extended_family_of = scope:nomad_capital_ruler
+								is_consort_of = scope:nomad_capital_ruler
+								has_important_relationship_with_character_trigger = { CHARACTER = scope:nomad_capital_ruler }
+								is_allied_in_war = scope:nomad_capital_ruler
+								is_allied_to = scope:nomad_capital_ruler
+								is_at_war_with = scope:nomad_capital_ruler
+							}
+						}
+					}
+					add = 80
+				}
+			}
+			if = {
+				limit = {
+					has_playable_adventurer_dlc_trigger = yes
+					is_physically_able_adult = yes
+					exists = location.county
+					ai_can_valid_to_create_laamp_trigger = yes
+				}
+				create_landless_adventurer_title_effect = {
+					REASON = flag:voluntary
+					FLAVOR_CHAR = root
+				}
+				every_in_list = {
+					list = movers
+					limit = {
+						NOR = {
+							this = scope:nomad_capital_ruler
+							is_courtier_of = scope:nomad_capital_ruler
+							is_in_pool_at = scope:place_to_stay
+						}
+					}
+					move_to_pool_at = scope:place_to_stay
+				}
+				if = {
+					limit = {
+						NOT = {
+							exists = global_var:nomad_adventurer_spawn
+						}
+					}
+					set_global_variable = {
+						name = nomad_adventurer_spawn
+						value = 1
+					}
+				}
+				else = {
+					change_global_variable = {
+						name = nomad_adventurer_spawn
+						add = 1
+					}
+				}
+			}
+		}
+
+		if = {
+			limit = {
+				scope:nomad_capital_ruler = {
+					is_ruler = no
+				}
+			}
+			every_in_list = {
+				list = movers
+				limit = {
+					is_imprisoned = no
+					this = scope:nomad_capital_ruler
+					NOT = {
+						is_in_pool_at = scope:place_to_stay
+					}
+				}
+				move_to_pool_at = scope:place_to_stay
+			}
+		}
+	}
+}
+
+
+expanding_steppe_effect = {
+	switch = {
+		trigger = yes
+		# Khuzait
+		scope:ck_steppe_expansion_tanesis = {
+			expanding_steppe_add_region_effect = {
+				SUB_REGION = west
+				REGION = ck_steppe_expansion_tanesis
+			}
+			# tgp_silk_road_expand_steppe_effect = { SUB_REGION = occident }
+		}
+		scope:ck_steppe_expansion_south_khuzait = {
+			expanding_steppe_add_region_effect = {
+				SUB_REGION = west
+				REGION = ck_steppe_expansion_south_khuzait
+			}
+		}
+		scope:ck_steppe_expansion_southeast_khuzait = {
+			expanding_steppe_add_region_effect = {
+				SUB_REGION = west
+				REGION = ck_steppe_expansion_southeast_khuzait
+			}
+		}
+
+		# Calradian Empire
+		scope:ck_steppe_expansion_northeast_empire = {
+			expanding_steppe_add_region_effect = {
+				SUB_REGION = west
+				REGION = ck_steppe_expansion_northeast_empire
+			}
+		}
+		scope:ck_steppe_expansion_central_empire = {
+			expanding_steppe_add_region_effect = {
+				SUB_REGION = west
+				REGION = ck_steppe_expansion_central_empire
+			}
+		}
+		scope:ck_steppe_expansion_empire_battania_frontier = {
+			expanding_steppe_add_region_effect = {
+				SUB_REGION = west
+				REGION = ck_steppe_expansion_empire_battania_frontier
+			}
+		}
+		scope:ck_steppe_expansion_northwest_empire = {
+			expanding_steppe_add_region_effect = {
+				SUB_REGION = west
+				REGION = ck_steppe_expansion_northwest_empire
+			}
+		}
+		scope:ck_steppe_expansion_north_central_empire = {
+			expanding_steppe_add_region_effect = {
+				SUB_REGION = west
+				REGION = ck_steppe_expansion_north_central_empire
+			}
+			# tgp_silk_road_expand_steppe_effect = { SUB_REGION = transcaspia }
+			# tgp_silk_road_expand_steppe_effect = { SUB_REGION = occident }
+		}
+		scope:ck_steppe_expansion_southwest_central_empire = {
+			expanding_steppe_add_region_effect = {
+				SUB_REGION = west
+				REGION = ck_steppe_expansion_southwest_central_empire
+			}
+		}
+		scope:ck_steppe_expansion_south_empire = {
+			expanding_steppe_add_region_effect = {
+				SUB_REGION = west
+				REGION = ck_steppe_expansion_south_empire
+			}
+		}
+		scope:ck_steppe_expansion_southeast_empire = {
+			expanding_steppe_add_region_effect = {
+				SUB_REGION = west
+				REGION = ck_steppe_expansion_southeast_empire
+			}
+		}
+
+		# Sturgia
+		scope:ck_steppe_expansion_tyal = {
+			expanding_steppe_add_region_effect = {
+				SUB_REGION = west
+				REGION = ck_steppe_expansion_tyal
+			}
+			# tgp_silk_road_expand_steppe_effect = { SUB_REGION = transcaspia }
+			# tgp_silk_road_expand_steppe_effect = { SUB_REGION = central_asia }
+			# tgp_silk_road_expand_steppe_effect = { SUB_REGION = occident }
+		}
+		scope:ck_steppe_expansion_east_laconis = {
+			expanding_steppe_add_region_effect = {
+				SUB_REGION = west
+				REGION = ck_steppe_expansion_east_laconis
+			}
+			# tgp_silk_road_expand_steppe_effect = { SUB_REGION = central_asia }
+			# tgp_silk_road_expand_steppe_effect = { SUB_REGION = occident }
+		}
+		scope:ck_steppe_expansion_central_vakkia = {
+			expanding_steppe_add_region_effect = {
+				SUB_REGION = west
+				REGION = ck_steppe_expansion_central_vakkia
+			}
+			# tgp_silk_road_expand_steppe_effect = { SUB_REGION = occident }
+		}
+		scope:ck_steppe_expansion_balgard = {
+			expanding_steppe_add_region_effect = {
+				SUB_REGION = west
+				REGION = ck_steppe_expansion_balgard
+			}
+			# tgp_silk_road_expand_steppe_effect = { SUB_REGION = central_asia }
+			# tgp_silk_road_expand_steppe_effect = { SUB_REGION = transcaspia }
+			# tgp_silk_road_expand_steppe_effect = { SUB_REGION = occident }
+		}
+		scope:region_warband_tyvallia = {
+			expanding_steppe_add_region_effect = {
+				SUB_REGION = warband
+				REGION = region_warband_tyvallia
+			}
+		}
+		scope:region_warband_swadia = {
+			expanding_steppe_add_region_effect = {
+				SUB_REGION = warband
+				REGION = region_warband_swadia
+			}
+		}
+		scope:region_warband_vaegir = {
+			expanding_steppe_add_region_effect = {
+				SUB_REGION = warband
+				REGION = region_warband_vaegir
+			}
+		}
+		scope:region_warband_nord_1 = {
+			expanding_steppe_add_region_effect = {
+				SUB_REGION = warband
+				REGION = region_warband_nord_1
+			}
+		}
+		scope:region_warband_nord_2 = {
+			expanding_steppe_add_region_effect = {
+				SUB_REGION = warband
+				REGION = region_warband_nord_2
+			}
+		}
+		scope:region_warband_khergits = {
+			expanding_steppe_add_region_effect = {
+				SUB_REGION = warband
+				REGION = region_warband_khergits
+			}
+		}
+		scope:region_warband_rhodok = {
+			expanding_steppe_add_region_effect = {
+				SUB_REGION = warband
+				REGION = region_warband_rhodok
+			}
+		}
+		scope:region_warband_sarranid = {
+			expanding_steppe_add_region_effect = {
+				SUB_REGION = warband
+				REGION = region_warband_sarranid
+			}
+		}
+		fallback = {
+			debug_log_scopes = yes
+		}
+	}
+}
+
+expanding_steppe_add_region_effect = {
+	situation:the_great_steppe = {
+        situation_sub_region:steppe_$SUB_REGION$ = {
+        	add_geographical_region = $REGION$
+        }
+
+		if = {
+			limit = {
+				years_from_game_start > 1
+			}
+			if = {
+				limit = { # root is unset when fired from history/game start
+					exists = root
+				}
+				root = {
+					add_prestige_experience = geographical_region:$REGION$.geographical_region_province_size 
+				}
+			}
+			hidden_effect = {
+				# add fertility to new region so they're not all wastelands
+				every_county_in_region = {
+					region = $REGION$
+					limit = {
+						# holder ?= { government_allows = use_county_fertility }
+						county_fertility <= 1
+					}
+					change_county_fertility = { 
+						value = { 2 8 }
+						every_county_province = {
+							add = 1
+							if = {
+								limit = {
+									OR = {
+										terrain = oasis
+										is_riverside_province = yes
+										is_lakeside_province = yes
+									}
+								}
+								add = 2
+							}
+							if = {
+								limit = {
+									OR = {
+										terrain = farmlands
+										terrain = floodplains
+										terrain = terraced_hills
+									}
+								}
+								add = 1
+							}
+							else_if = {
+								limit = {
+									OR = {
+										terrain = desert
+										terrain = mountains
+										terrain = desert_mountains
+									}
+								}
+								add = -1
+							}
+						}
+					}
+				}
+			}
+		}
+    }
+}
