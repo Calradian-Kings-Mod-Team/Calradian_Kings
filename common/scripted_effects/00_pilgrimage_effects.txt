@@ -197,7 +197,7 @@ pilgrimage_additional_reward_effect = {
 
 #Grants you Pilgrimage trait as appropriate; if you already have the trait it either gives xp or piety. Also logs arrival in activity log for host
 give_pilgrim_trait_or_xp_effect = {
-	if = {
+	# if = {
 		if = { # Host
 			limit = { this = involved_activity.activity_host }
 			involved_activity = {
@@ -216,33 +216,29 @@ give_pilgrim_trait_or_xp_effect = {
 							add_trait = pilgrim
 						}
 						else_if = {
-							if = {
-								limit = {
-									has_pam_dlc_trigger = yes
-									faith = { has_variable = pam_secured_pilgrim_routes }
-									has_trait_xp = { 
-										trait = pilgrim 
-										value < 100
-									}
-								}
-								add_trait_xp = { 
-									trait = pilgrim 
-									value = 30
+							limit = {
+								has_pam_dlc_trigger = yes
+								faith = { has_variable = pam_secured_pilgrim_routes }
+								has_trait_xp = {
+									trait = pilgrim
+									value < 100
 								}
 							}
-							else_if = {
-								limit = {
-									has_trait_xp = { 
-										trait = pilgrim 
-										value < 100
-									}
+							add_trait_xp = {
+								trait = pilgrim
+								value = 30
+							}
+						}
+						else_if = {
+							limit = {
+								has_trait_xp = {
+									trait = pilgrim
+									value < 100
 								}
 							}
-							else = {
-								add_trait_xp = { 
-									trait = pilgrim 
-									value = 20
-								}
+							add_trait_xp = {
+								trait = pilgrim
+								value = 20
 							}
 						}
 						else_if = {
@@ -261,7 +257,7 @@ give_pilgrim_trait_or_xp_effect = {
 				}
 				add_trait = pilgrim
 			}
-			else_if = {
+			else = { #Unop Was else_if without limit
 				if = {
 					limit = {
 						has_pam_dlc_trigger = yes
@@ -295,8 +291,8 @@ give_pilgrim_trait_or_xp_effect = {
 				else = { add_character_flag = should_get_trait_piety }
 			}
 		}
-	}
-	#Add trait or xp for any people coming along as well
+	# }
+	# #Add trait or xp for any people coming along as well
 	# if = {
 	# 	limit = {
 	# 		this = involved_activity.activity_host
@@ -836,9 +832,11 @@ save_unique_holy_site_and_update_count_variable_for_tally_effect = {
 			#These two really shouldn't exist without each other, but safe-checking
 			exists = var:visited_unique_holy_sites_count
 			#Does this holy site exist in the list?
-			any_in_list = {
-				variable = visited_unique_holy_sites_list
-				NOT = { this = $HOLY_SITE$ }
+			NOT = { #Unop Check that the holy site isn't in the list, not that some other site is
+				any_in_list = {
+					variable = visited_unique_holy_sites_list
+					this = $HOLY_SITE$
+				}
 			}
 		}
 		#Add the holy site to the list
@@ -952,6 +950,7 @@ christian_saint_bone_creation_effect = {
 					is_ai = yes
 				}
 				save_scope_as = saint_bone_owner
+				add_character_flag = unop_got_relic_from_pilgrimage #Unop: Flag the char has having received an artifact from the pilgrimage
 				hidden_effect_new_object = {
 					create_artifact = {
 						name = christian_saint_bone_name
@@ -1038,6 +1037,7 @@ give_pilgrimage_reward_effect = {
 		give_pious_type_reward_effect = yes
 		give_worldly_type_reward_effect = yes
 	}
+	gdp_trader_pilgrimage_expertise_reward_effect = yes
 	christian_saint_bone_tooltip_effect = yes
 	pilgrimage_additional_reward_effect = yes
 	# PAM - Spiritual fulfillment from completing a pilgrimage
