@@ -1,57 +1,431 @@
-﻿#GetCurrencyDenomination
-GetCurrencyDenomination = {
+﻿#GetLocalCurrencyDenomination - like GetCurrencyDenomination, but uses the culture and faith of the character's location, falling back to the character where there is no local culture (e.g. at sea)
+GetLocalCurrencyDenomination = {
 	type = character
 	random_valid = yes
 
-	text = { # Dinar - Arabia/Persia/Islam
+	text = { # Denier - French
+		trigger = {
+			gdp_currency_local_has_cultural_pillar_trigger = { PILLAR = language_balian }
+			location = { # NOT BALION - CK_BALION - Add a NOT instead of an OR & then add Balion once it's added
+				OR = {
+					geographical_region = world_calradia
+					geographical_region = world_nahasa
+					geographical_region = world_steppe
+				}
+			}
+		}
+		localization_key = denier
+	}
+	text = { # Ecu - later French
+		trigger = {
+			location = { # BALION - CK_BALION - Remove the NOR and add in Balion
+				NOR = {
+					geographical_region = world_calradia
+					geographical_region = world_nahasa
+					geographical_region = world_steppe
+				}
+			}
+			gdp_currency_local_has_cultural_pillar_trigger = { PILLAR = language_balian }
+		}
+		localization_key = ecu
+	}
+
+	text = { # Dinero - Iberia
+		trigger = {
+			gdp_currency_local_has_cultural_pillar_trigger = { PILLAR = heritage_geroian }
+		}
+		localization_key = dinero
+	}
+
+	text = { # Denaro - Valanscau
 		trigger = {
 			OR = {
-				religion = religion:aserai_religion
-				culture = {
-					OR = {
-						has_cultural_pillar = heritage_nahasi
-						has_cultural_pillar = heritage_darshi
+				gdp_currency_local_has_cultural_pillar_trigger = { PILLAR = heritage_valanscau }
+				gdp_currency_local_has_cultural_pillar_trigger = { PILLAR = heritage_esvulgeste }
+			}
+		}
+		localization_key = denaro
+	}
+	
+
+	text = { # Dirham - Sarranid Caliphate - >= 1257.3.23 / Founding of Dar al-Asera / Establishment of a Khilāfah over West Calradia
+		trigger = {
+			# The Dirham is exchange within the Khilāfah
+			OR = {
+				AND = {
+					location.empire = title:e_west_calradia
+					title:e_west_calradia.holder ?= {
+						religion = religion:aserai_religion # CK_SARRANID CK_EASTWOOD CK_RELIGION - Change to Sarranid religion in time 
 					}
 				}
-				top_liege = {
-					OR = {
-						religion = religion:aserai_religion
-						OR = {
-							culture = {
-								OR = {
-									has_cultural_pillar = heritage_nahasi
-									has_cultural_pillar = heritage_darshi
-								}
-							}
-						}
-					}
-				}
-				suzerain ?= {
-					OR = {
-						religion = religion:aserai_religion
-						culture = {
-							OR = {
-								has_cultural_pillar = heritage_nahasi
-								has_cultural_pillar = heritage_darshi
-							}
-						}
-						top_liege = {
-							OR = {
-								religion = religion:aserai_religion
-								culture = {
-									OR = {
-										has_cultural_pillar = heritage_nahasi
-										has_cultural_pillar = heritage_darshi
-									}
-								}
-							}
-						}
+				AND = {
+					location.hegemony = title:h_dar_al_islam
+					title:h_dar_al_islam.holder ?= {
+						religion = religion:aserai_religion # CK_SARRANID CK_EASTWOOD CK_RELIGION - Change to Sarranid religion in time
 					}
 				}
 			}
 		}
-		localization_key = dinar
+		localization_key = dirham
 	}
+
+	# text = { # Akce - Ottoman
+	# 	trigger = {
+	# 		current_year > 1326
+	# 		location = {
+	# 			OR = {
+	# 				geographical_region = world_asia_minor
+	# 				geographical_region = world_europe_south_east
+	# 			}
+	# 		}
+	# 		gdp_currency_local_has_cultural_pillar_trigger = { PILLAR = heritage_khuzic }
+	# 	}
+	# 	localization_key = akce
+	# }
+
+	text = { # Mithqal - West Africa/Sahara
+		trigger = {
+			location = {
+				OR = {
+					geographical_region = world_africa_west
+					geographical_region = world_africa_sahara
+				}
+			}
+		}
+		localization_key = mithqal
+	}
+
+	text = { # Cowrie - West Africa/Sahara/Bengal/Southeast Asia/Yunnan
+		trigger = {
+			location = {
+				OR = {
+					geographical_region = region_far_west_nahasa
+					# geographical_region = world_africa_sahara # Desert for shells?
+					geographical_region = world_india_bengal
+					geographical_region = world_asia_thailand
+					geographical_region = world_burma
+				}
+			}
+			NOT = { # Not giving the Akoko (Yoruban) cowrie which would otherwise be historically accurate, given their valley is rich in metals and they have a formidable kingdom, I am making them a custom gold currency
+				gdp_currency_local_has_cultural_pillar_trigger = { PILLAR = heritage_akoko }
+			}
+		}
+		localization_key = cowrie
+	}
+
+	text = { # Owo
+		trigger = {
+			gdp_currency_local_has_cultural_pillar_trigger = { PILLAR = heritage_akoko }
+		}
+		localization_key = owo
+	}
+
+	text = { # Pfennig - Germanic
+		trigger = {
+			# OR = {
+				gdp_currency_local_has_cultural_pillar_trigger = { PILLAR = heritage_byalic }
+			# }
+		}
+		localization_key = pfennig
+	}
+
+	text = { # Noble - later English
+		trigger = {
+			current_year > 1298
+			gdp_currency_local_has_cultural_pillar_trigger = { PILLAR = heritage_esbalian }
+		}
+		localization_key = noble_coin
+	}
+
+	# text = { # Groschen - Germanic/East Slavic
+	# 	trigger = {
+	# 		current_year > 1200
+	# 		OR = {
+	# 			location = { geographical_region = world_europe }
+	# 			gdp_currency_local_has_cultural_pillar_trigger = { PILLAR = heritage_central_germanic }
+	# 			gdp_currency_local_has_cultural_pillar_trigger = { PILLAR = heritage_north_germanic }
+	# 			gdp_currency_local_has_cultural_pillar_trigger = { PILLAR = heritage_east_slavic }
+	# 		}
+	# 	}
+	# 	localization_key = groschen
+	# }
+
+	# text = { # Grivna - Rus'
+	# 	trigger = {
+	# 		current_year <= 1400
+	# 		gdp_currency_local_has_cultural_pillar_trigger = { PILLAR = heritage_east_slavic }
+	# 	}
+	# 	localization_key = grivna
+	# }
+
+	# text = { # Kuna - earlier Rus'
+	# 	trigger = {
+	# 		current_year <= 1200
+	# 		gdp_currency_local_has_cultural_pillar_trigger = { PILLAR = heritage_east_slavic }
+	# 	}
+	# 	localization_key = kuna
+	# }
+
+	# text = { # Denga - later Rus'
+	# 	trigger = {
+	# 		current_year > 1370
+	# 		gdp_currency_local_has_cultural_pillar_trigger = { PILLAR = heritage_east_slavic }
+	# 	}
+	# 	localization_key = denga
+	# }
+
+	text = { # Ducat - Later Geroian
+		trigger = {
+			current_year > 1200
+			location = {
+				OR = {
+					geographical_region = world_middle_east
+					geographical_region = region_perassic
+					geographical_region = region_imperial_calradia
+				}
+			}
+		}
+		localization_key = ducat
+	}
+
+	# text = { # Florin - Later Italian/European
+	# 	trigger = {
+	# 		current_year > 1200
+	# 		location = {
+	# 			OR = {
+	# 				geographical_region = world_europe
+	# 				geographical_region = world_africa_north
+	# 				geographical_region = world_middle_east
+	# 				geographical_region = world_asia_minor
+	# 			}
+	# 		}
+	# 	}
+	# 	localization_key = florin
+	# }
+
+	text = { # Jital - Afghan/Indian
+		trigger = {
+			location = {
+				OR = {
+					geographical_region = world_india
+					geographical_region = dlc_fp3_eastern_persian_frontier_regions
+					geographical_region = world_tibet
+				}
+			}
+		}
+		localization_key = jital
+	}
+
+	text = { # Tanka - Indian
+		trigger = {
+			location = {
+				OR = {
+					geographical_region = world_india
+					geographical_region = dlc_fp3_eastern_persian_frontier_regions
+					geographical_region = world_tibet
+				}
+			}
+		}
+		localization_key = tanka
+	}
+
+	text = { # Dramma - earlier North/West Indian
+		trigger = {
+			current_year <= 1250
+			gdp_currency_local_has_cultural_pillar_trigger = { PILLAR = heritage_khangay }
+		}
+		localization_key = dramma
+	}
+
+	# text = { # Gadyana - Deccan
+	# 	trigger = {
+	# 		gdp_currency_local_has_cultural_pillar_trigger = { PILLAR = heritage_dravidian }
+	# 	}
+	# 	localization_key = gadyana
+	# }
+
+	# text = { # Pon - South Indian
+	# 	trigger = {
+	# 		gdp_currency_local_has_cultural_pillar_trigger = { PILLAR = heritage_dravidian }
+	# 	}
+	# 	localization_key = pon
+	# }
+
+	# text = { # Kasu - South Indian
+	# 	trigger = {
+	# 		gdp_currency_local_has_cultural_pillar_trigger = { PILLAR = heritage_dravidian }
+	# 	}
+	# 	localization_key = kasu
+	# }
+
+	text = { # Tanga - Timurid
+		trigger = {
+			current_year > 1370
+			location = {
+				OR = {
+					geographical_region = world_transoxiana
+					geographical_region = world_khorasan
+				}
+			}
+			OR = {
+				gdp_currency_local_has_cultural_pillar_trigger = { PILLAR = heritage_khuzic }
+				gdp_currency_local_has_cultural_pillar_trigger = { PILLAR = heritage_lir_ovus }
+				gdp_currency_local_has_cultural_pillar_trigger = { PILLAR = heritage_khiindai }
+			}
+		}
+		localization_key = tanga
+	}
+
+	text = { # Dang - Golden Horde
+		trigger = {
+			current_year > 1200
+			location = { geographical_region = world_steppe_west }
+			OR = {
+				gdp_currency_local_has_cultural_pillar_trigger = { PILLAR = heritage_khuzic }
+				gdp_currency_local_has_cultural_pillar_trigger = { PILLAR = heritage_lir_ovus }
+				gdp_currency_local_has_cultural_pillar_trigger = { PILLAR = heritage_khiindai }
+			}
+		}
+		localization_key = dang
+	}
+
+	text = { # Balish - Mongol
+		trigger = {
+			current_year > 1206
+			gdp_currency_local_has_cultural_pillar_trigger = { PILLAR = heritage_khiindai }
+		}
+		localization_key = balish
+	}
+
+	text = { # Tongbao - later China
+		trigger = {
+			OR = {
+				gdp_currency_local_has_cultural_pillar_trigger = { PILLAR = heritage_chinese_ck }
+				location = {
+					OR = {
+						geographical_region = world_asia
+						geographical_region = world_tibet
+					}
+				}
+			}
+		}
+		localization_key = tongbao
+	}
+
+	text = { # Qian - China
+		trigger = {
+			OR = {
+				gdp_currency_local_has_cultural_pillar_trigger = { PILLAR = heritage_chinese_ck }
+				location = {
+					OR = {
+						geographical_region = world_asia
+						geographical_region = world_tibet
+					}
+				}
+			}
+		}
+		localization_key = qian
+	}
+
+	text = { # Mon - Japan
+		trigger = {
+			OR = {
+				gdp_currency_local_has_cultural_pillar_trigger = { PILLAR = heritage_japonic_ck }
+				location = { geographical_region = world_asia_japan }
+			}
+		}
+		localization_key = mon_coin
+	}
+
+	text = { # Mas - Maritime Southeast Asia
+		trigger = {
+			gdp_currency_local_has_cultural_pillar_trigger = { PILLAR = heritage_austronesian_ck }
+		}
+		localization_key = mas
+	}
+
+	text = { # Tahil - Maritime Southeast Asia
+		trigger = {
+			gdp_currency_local_has_cultural_pillar_trigger = { PILLAR = heritage_austronesian_ck }
+		}
+		localization_key = tahil
+	}
+
+	text = { # Denar
+		trigger = {
+			location = {
+				OR = {
+					geographical_region = world_calradia
+					geographical_region = region_north_nahasa_coast
+					geographical_region = region_perassic_isles
+				}
+			}
+		}
+		localization_key = denar
+	}
+
+	text = { # Coin
+		trigger = { always = no }
+		fallback = yes
+		localization_key = coin
+	}
+}
+
+
+#GetCurrencyDenomination
+GetCurrencyDenomination = {
+	type = character
+	random_valid = yes
+
+	# text = { # Dinar - Arabia/Persia/Islam
+	# 	trigger = {
+	# 		OR = {
+	# 			religion = religion:aserai_religion
+	# 			culture = {
+	# 				OR = {
+	# 					has_cultural_pillar = heritage_nahasi
+	# 					has_cultural_pillar = heritage_darshi
+	# 				}
+	# 			}
+	# 			top_liege = {
+	# 				OR = {
+	# 					religion = religion:aserai_religion
+	# 					OR = {
+	# 						culture = {
+	# 							OR = {
+	# 								has_cultural_pillar = heritage_nahasi
+	# 								has_cultural_pillar = heritage_darshi
+	# 							}
+	# 						}
+	# 					}
+	# 				}
+	# 			}
+	# 			suzerain ?= {
+	# 				OR = {
+	# 					religion = religion:aserai_religion
+	# 					culture = {
+	# 						OR = {
+	# 							has_cultural_pillar = heritage_nahasi
+	# 							has_cultural_pillar = heritage_darshi
+	# 						}
+	# 					}
+	# 					top_liege = {
+	# 						OR = {
+	# 							religion = religion:aserai_religion
+	# 							culture = {
+	# 								OR = {
+	# 									has_cultural_pillar = heritage_nahasi
+	# 									has_cultural_pillar = heritage_darshi
+	# 								}
+	# 							}
+	# 						}
+	# 					}
+	# 				}
+	# 			}
+	# 		}
+	# 	}
+	# 	localization_key = dinar
+	# }
 
 	text = { # Denier - French
 		trigger = {
@@ -130,50 +504,25 @@ GetCurrencyDenomination = {
 	text = { # Dirham - Arabia/North Africa/Caucasus
 		trigger = {
 			OR = {
-				religion = religion:aserai_religion
-				culture = {
+				AND = {
+					religion = religion:aserai_religion
 					OR = {
-						has_cultural_pillar = heritage_nahasi
-						has_cultural_pillar = heritage_west_nahasan
-						has_cultural_pillar = heritage_kohinik
+						primary_title ?= title:e_west_calradia
+						primary_title ?= title:h_dar_al_islam
 					}
 				}
 				top_liege = {
+					religion = religion:aserai_religion
 					OR = {
-						religion = religion:aserai_religion
-						OR = {
-							culture = {
-								OR = {
-									has_cultural_pillar = heritage_nahasi
-									has_cultural_pillar = heritage_west_nahasan
-									has_cultural_pillar = heritage_kohinik
-								}
-							}
-						}
+						primary_title ?= title:e_west_calradia
+						primary_title ?= title:h_dar_al_islam
 					}
 				}
 				suzerain ?= {
+					religion = religion:aserai_religion
 					OR = {
-						religion = religion:aserai_religion
-						culture = {
-							OR = {
-								has_cultural_pillar = heritage_nahasi
-								has_cultural_pillar = heritage_west_nahasan
-								has_cultural_pillar = heritage_kohinik
-							}
-						}
-						top_liege = {
-							OR = {
-								religion = religion:aserai_religion
-								culture = {
-									OR = {
-										has_cultural_pillar = heritage_nahasi
-										has_cultural_pillar = heritage_west_nahasan
-										has_cultural_pillar = heritage_kohinik
-									}
-								}
-							}
-						}
+						primary_title ?= title:e_west_calradia
+						primary_title ?= title:h_dar_al_islam
 					}
 				}
 			}
@@ -187,25 +536,25 @@ GetCurrencyDenomination = {
 				culture = {
 					# OR = {
 						# has_cultural_pillar = heritage_gottic
-						has_cultural_pillar = heritage_north_germanic
+						has_cultural_pillar = heritage_byalic
 					# }
 				}
 				top_liege.culture = {
 					# OR = {
 					# 	has_cultural_pillar = heritage_gottic
-						has_cultural_pillar = heritage_north_germanic
+						has_cultural_pillar = heritage_byalic
 					# }
 				}
 				suzerain.culture ?= {
 					# OR = {
 					# 	has_cultural_pillar = heritage_gottic
-						has_cultural_pillar = heritage_north_germanic
+						has_cultural_pillar = heritage_byalic
 					# }
 				}
 				suzerain.top_liege.culture ?= {
 					# OR = {
 					# 	has_cultural_pillar = heritage_gottic
-						has_cultural_pillar = heritage_north_germanic
+						has_cultural_pillar = heritage_byalic
 					# }
 				}
 			}
@@ -213,170 +562,169 @@ GetCurrencyDenomination = {
 		localization_key = pfennig
 	}
 
-	text = { # Penny - Anglo
-		trigger = {
-			OR = {
-				culture = {
-					has_cultural_pillar = heritage_west_germanic
-				}
-				top_liege.culture = {
-					has_cultural_pillar = heritage_west_germanic
-				}
-				suzerain.culture ?= {
-					has_cultural_pillar = heritage_west_germanic
-				}
-				suzerain.top_liege.culture ?= {
-					has_cultural_pillar = heritage_west_germanic
-				}
-			}
-		}
-		localization_key = penny
-	}
+	# text = { # Penny - Anglo
+	# 	trigger = {
+	# 		OR = {
+	# 			culture = {
+	# 				has_cultural_pillar = heritage_west_germanic
+	# 			}
+	# 			top_liege.culture = {
+	# 				has_cultural_pillar = heritage_west_germanic
+	# 			}
+	# 			suzerain.culture ?= {
+	# 				has_cultural_pillar = heritage_west_germanic
+	# 			}
+	# 			suzerain.top_liege.culture ?= {
+	# 				has_cultural_pillar = heritage_west_germanic
+	# 			}
+	# 		}
+	# 	}
+	# 	localization_key = penny
+	# }
 
-	text = { # Groschen - Germanic/East Slavic
-		trigger = {
-			current_year > 1200
-			OR = {
-				culture = {
-					OR = {
-						has_cultural_pillar = heritage_gottic
-						has_cultural_pillar = heritage_north_germanic
-						has_cultural_pillar = heritage_sturgic
-					}
-				}
-				top_liege.culture = {
-					OR = {
-						has_cultural_pillar = heritage_gottic
-						has_cultural_pillar = heritage_north_germanic
-						has_cultural_pillar = heritage_sturgic
-					}
-				}
-				suzerain.culture ?= {
-					OR = {
-						has_cultural_pillar = heritage_gottic
-						has_cultural_pillar = heritage_north_germanic
-						has_cultural_pillar = heritage_sturgic
-					}
-				}
-				suzerain.top_liege.culture ?= {
-					OR = {
-						has_cultural_pillar = heritage_gottic
-						has_cultural_pillar = heritage_north_germanic
-						has_cultural_pillar = heritage_sturgic
-					}
-				}
-				location = { geographical_region = world_europe }
-			}
-		}
-		localization_key = groschen
-	}
+	# text = { # Groschen - Germanic/East Slavic
+	# 	trigger = {
+	# 		current_year > 1200
+	# 		OR = {
+	# 			culture = {
+	# 				OR = {
+	# 					has_cultural_pillar = heritage_gottic
+	# 					has_cultural_pillar = heritage_north_germanic
+	# 					has_cultural_pillar = heritage_sturgic
+	# 				}
+	# 			}
+	# 			top_liege.culture = {
+	# 				OR = {
+	# 					has_cultural_pillar = heritage_gottic
+	# 					has_cultural_pillar = heritage_north_germanic
+	# 					has_cultural_pillar = heritage_sturgic
+	# 				}
+	# 			}
+	# 			suzerain.culture ?= {
+	# 				OR = {
+	# 					has_cultural_pillar = heritage_gottic
+	# 					has_cultural_pillar = heritage_north_germanic
+	# 					has_cultural_pillar = heritage_sturgic
+	# 				}
+	# 			}
+	# 			suzerain.top_liege.culture ?= {
+	# 				OR = {
+	# 					has_cultural_pillar = heritage_gottic
+	# 					has_cultural_pillar = heritage_north_germanic
+	# 					has_cultural_pillar = heritage_sturgic
+	# 				}
+	# 			}
+	# 			location = { geographical_region = world_europe }
+	# 		}
+	# 	}
+	# 	localization_key = groschen
+	# }
 
-	text = { # Denarius - Roman
-		trigger = {
-			OR = {
-				culture = { has_cultural_pillar = language_latin }
-				top_liege.culture = { has_cultural_pillar = language_latin }
-				suzerain.culture ?= { has_cultural_pillar = language_latin }
-				suzerain.top_liege.culture ?= { has_cultural_pillar = language_latin }
-			}
-		}
-		localization_key = denarius
-	}
+	# text = { # Denarius - Roman
+	# 	trigger = {
+	# 		OR = {
+	# 			culture = { has_cultural_pillar = language_latin }
+	# 			top_liege.culture = { has_cultural_pillar = language_latin }
+	# 			suzerain.culture ?= { has_cultural_pillar = language_latin }
+	# 			suzerain.top_liege.culture ?= { has_cultural_pillar = language_latin }
+	# 		}
+	# 	}
+	# 	localization_key = denarius
+	# }
 
 	text = { # Ducat - Later Italian/European
 		trigger = {
 			current_year > 1200
 			location = {
 				OR = {
-					geographical_region = world_europe
-					geographical_region = world_africa_north
 					geographical_region = world_middle_east
-					geographical_region = world_asia_minor
+					geographical_region = region_perassic
+					geographical_region = region_imperial_calradia
 				}
 			}
 		}
 		localization_key = ducat
 	}
 
-	text = { # Florin - Later Italian/European
-		trigger = {
-			current_year > 1200
-			location = {
-				OR = {
-					geographical_region = world_europe
-					geographical_region = world_africa_north
-					geographical_region = world_middle_east
-					geographical_region = world_asia_minor
-				}
-			}
-		}
-		localization_key = florin
-	}
+	# text = { # Florin - Later Italian/European
+	# 	trigger = {
+	# 		current_year > 1200
+	# 		location = {
+	# 			OR = {
+	# 				geographical_region = world_europe
+	# 				geographical_region = world_africa_north
+	# 				geographical_region = world_middle_east
+	# 				geographical_region = world_asia_minor
+	# 			}
+	# 		}
+	# 	}
+	# 	localization_key = florin
+	# }
 
-	text = { # Bezant - regional name for Byzantine coinage
-		trigger = {
-			current_year <= 1200
-			location = {
-				geographical_region = world_europe
-			}
-			NOR = {
-				culture = {
-					has_cultural_pillar = heritage_byzantine
-				}
-				top_liege.culture = {
-					has_cultural_pillar = heritage_byzantine
-				}
-				suzerain.culture ?= {
-					has_cultural_pillar = heritage_byzantine
-				}
-				suzerain.top_liege.culture ?= {
-					has_cultural_pillar = heritage_byzantine
-				}
-			}
-		}
-		localization_key = bezant
-	}
+	# text = { # Bezant - regional name for Byzantine coinage
+	# 	trigger = {
+	# 		current_year <= 1200
+	# 		location = {
+	# 			geographical_region = world_europe
+	# 		}
+	# 		NOR = {
+	# 			culture = {
+	# 				has_cultural_pillar = heritage_byzantine
+	# 			}
+	# 			top_liege.culture = {
+	# 				has_cultural_pillar = heritage_byzantine
+	# 			}
+	# 			suzerain.culture ?= {
+	# 				has_cultural_pillar = heritage_byzantine
+	# 			}
+	# 			suzerain.top_liege.culture ?= {
+	# 				has_cultural_pillar = heritage_byzantine
+	# 			}
+	# 		}
+	# 	}
+	# 	localization_key = bezant
+	# }
 
-	text = { # Hyperpyron - later Byzantine
-		trigger = {
-			current_year > 1000
-			OR = {
-				culture = { has_cultural_pillar = heritage_byzantine }
-				top_liege.culture = { has_cultural_pillar = heritage_byzantine }
-				suzerain.culture ?= { has_cultural_pillar = heritage_byzantine }
-				suzerain.top_liege.culture ?= { has_cultural_pillar = heritage_byzantine }
-				AND = { 
-					current_year <= 1200 # Prioritize ducat, florin, etc.
-					location = {
-						OR = {
-							geographical_region = world_europe
-							geographical_region = world_asia_minor
-						}
-					}
-				}
-			}
-		}
-		localization_key = hyperpyron
-	}
+	# text = { # Hyperpyron - later Byzantine
+	# 	trigger = {
+	# 		current_year > 1000
+	# 		OR = {
+	# 			culture = { has_cultural_pillar = heritage_byzantine }
+	# 			top_liege.culture = { has_cultural_pillar = heritage_byzantine }
+	# 			suzerain.culture ?= { has_cultural_pillar = heritage_byzantine }
+	# 			suzerain.top_liege.culture ?= { has_cultural_pillar = heritage_byzantine }
+	# 			AND = { 
+	# 				current_year <= 1200 # Prioritize ducat, florin, etc.
+	# 				location = {
+	# 					OR = {
+	# 						geographical_region = world_europe
+	# 						geographical_region = world_asia_minor
+	# 					}
+	# 				}
+	# 			}
+	# 		}
+	# 	}
+	# 	localization_key = hyperpyron
+	# }
 
-	text = { # Solidus - earlier Byzantine
-		trigger = {
-			current_year <= 1000
-			OR = {
-				culture = { has_cultural_pillar = heritage_byzantine }
-				top_liege.culture = { has_cultural_pillar = heritage_byzantine }
-				suzerain.culture ?= { has_cultural_pillar = heritage_byzantine }
-				suzerain.top_liege.culture ?= { has_cultural_pillar = heritage_byzantine }
-				location = {
-					OR = {
-						geographical_region = world_europe
-						geographical_region = world_asia_minor
-					}
-				}
-			}
-		}
-		localization_key = solidus
-	}
+	# text = { # Solidus - earlier Byzantine
+	# 	trigger = {
+	# 		current_year <= 1000
+	# 		OR = {
+	# 			culture = { has_cultural_pillar = heritage_byzantine }
+	# 			top_liege.culture = { has_cultural_pillar = heritage_byzantine }
+	# 			suzerain.culture ?= { has_cultural_pillar = heritage_byzantine }
+	# 			suzerain.top_liege.culture ?= { has_cultural_pillar = heritage_byzantine }
+	# 			location = {
+	# 				OR = {
+	# 					geographical_region = world_europe
+	# 					geographical_region = world_asia_minor
+	# 				}
+	# 			}
+	# 		}
+	# 	}
+	# 	localization_key = solidus
+	# }
 
 	text = { # Jital - Afghan/Indian
 		trigger = {
@@ -407,10 +755,10 @@ GetCurrencyDenomination = {
 	text = { # Tongbao - later China
 		trigger = {
 			OR = {
-				culture = { has_cultural_pillar = heritage_chinese }
-				top_liege.culture = { has_cultural_pillar = heritage_chinese }
-				suzerain.culture ?= { has_cultural_pillar = heritage_chinese }
-				suzerain.top_liege.culture ?= { has_cultural_pillar = heritage_chinese }
+				culture = { has_cultural_pillar = heritage_chinese_ck }
+				top_liege.culture = { has_cultural_pillar = heritage_chinese_ck }
+				suzerain.culture ?= { has_cultural_pillar = heritage_chinese_ck }
+				suzerain.top_liege.culture ?= { has_cultural_pillar = heritage_chinese_ck }
 				location = {
 					OR = {
 						geographical_region = world_asia
@@ -425,10 +773,10 @@ GetCurrencyDenomination = {
 	text = { # Qian - China
 		trigger = {
 			OR = {
-				culture = { has_cultural_pillar = heritage_chinese }
-				top_liege.culture = { has_cultural_pillar = heritage_chinese }
-				suzerain.culture ?= { has_cultural_pillar = heritage_chinese }
-				suzerain.top_liege.culture ?= { has_cultural_pillar = heritage_chinese }
+				culture = { has_cultural_pillar = heritage_chinese_ck }
+				top_liege.culture = { has_cultural_pillar = heritage_chinese_ck }
+				suzerain.culture ?= { has_cultural_pillar = heritage_chinese_ck }
+				suzerain.top_liege.culture ?= { has_cultural_pillar = heritage_chinese_ck }
 				location = {
 					OR = {
 						geographical_region = world_asia
@@ -443,19 +791,45 @@ GetCurrencyDenomination = {
 	text = { # Mon - Japan
 		trigger = {
 			OR = {
-				culture = { has_cultural_pillar = heritage_japonic }
-				top_liege.culture = { has_cultural_pillar = heritage_japonic }
-				suzerain.culture ?= { has_cultural_pillar = heritage_japonic }
-				suzerain.top_liege.culture ?= { has_cultural_pillar = heritage_japonic }
+				culture = { has_cultural_pillar = heritage_japonic_ck }
+				top_liege.culture = { has_cultural_pillar = heritage_japonic_ck }
+				suzerain.culture ?= { has_cultural_pillar = heritage_japonic_ck }
+				suzerain.top_liege.culture ?= { has_cultural_pillar = heritage_japonic_ck }
 				location = { geographical_region = world_asia_japan }
 			}
 		}
 		localization_key = mon_coin
 	}
 
+	text = { # Owo
+		trigger = {
+			OR = {
+				culture = {
+					has_cultural_pillar = heritage_akoko
+				}
+				top_liege.culture = {
+					has_cultural_pillar = heritage_akoko
+				}
+				suzerain.culture ?= {
+					has_cultural_pillar = heritage_akoko
+				}
+				suzerain.top_liege.culture ?= {
+					has_cultural_pillar = heritage_akoko
+				}
+			}
+		}
+		localization_key = owo
+	}
+	
 	text = { # Denar
 		trigger = {
-			location = { geographical_region = world_europe }
+			location = {
+				OR = {
+					geographical_region = world_calradia
+					geographical_region = region_north_nahasa_coast
+					geographical_region = region_perassic_isles
+				}
+			}
 		}
 		localization_key = denar
 	}
@@ -466,77 +840,61 @@ GetCurrencyDenomination = {
 		localization_key = coin
 	}
 }
-GetCurrencyDenominationPlural = {
-	type = character
-	parent = GetCurrencyDenomination
-	suffix = _plural
-}
-
-GetCurrencyDenominationGloss = {
-	type = character
-	parent = GetCurrencyDenomination
-	suffix = _gloss
-}
-GetCurrencyDenominationGlossPlural = {
-	type = character
-	parent = GetCurrencyDenomination
-	suffix = _gloss_plural
-}
 
 #GetCurrencyDenominationD - above but only beginning with D in English (for alliteration, flavour, etc.)
 GetCurrencyDenominationD = {
 	type = character
 	random_valid = yes
 
-	text = { # Dinar - Arabia/Persia/Islam
-		trigger = {
-			OR = {
-				religion = religion:aserai_religion
-				culture = {
-					OR = {
-						has_cultural_pillar = heritage_nahasi
-						has_cultural_pillar = heritage_darshi
-					}
-				}
-				top_liege = {
-					OR = {
-						religion = religion:aserai_religion
-						OR = {
-							culture = {
-								OR = {
-									has_cultural_pillar = heritage_nahasi
-									has_cultural_pillar = heritage_darshi
-								}
-							}
-						}
-					}
-				}
-				suzerain ?= {
-					OR = {
-						religion = religion:aserai_religion
-						culture = {
-							OR = {
-								has_cultural_pillar = heritage_nahasi
-								has_cultural_pillar = heritage_darshi
-							}
-						}
-						top_liege = {
-							OR = {
-								religion = religion:aserai_religion
-								culture = {
-									OR = {
-										has_cultural_pillar = heritage_nahasi
-										has_cultural_pillar = heritage_darshi
-									}
-								}
-							}
-						}
-					}
-				}
-			}
-		}
-		localization_key = dinar
-	}
+	# text = { # Dinar - Arabia/Persia/Islam
+	# 	trigger = {
+	# 		OR = {
+	# 			religion = religion:aserai_religion
+	# 			culture = {
+	# 				OR = {
+	# 					has_cultural_pillar = heritage_nahasi
+	# 					has_cultural_pillar = heritage_darshi
+	# 				}
+	# 			}
+	# 			top_liege = {
+	# 				OR = {
+	# 					religion = religion:aserai_religion
+	# 					OR = {
+	# 						culture = {
+	# 							OR = {
+	# 								has_cultural_pillar = heritage_nahasi
+	# 								has_cultural_pillar = heritage_darshi
+	# 							}
+	# 						}
+	# 					}
+	# 				}
+	# 			}
+	# 			suzerain ?= {
+	# 				OR = {
+	# 					religion = religion:aserai_religion
+	# 					culture = {
+	# 						OR = {
+	# 							has_cultural_pillar = heritage_nahasi
+	# 							has_cultural_pillar = heritage_darshi
+	# 						}
+	# 					}
+	# 					top_liege = {
+	# 						OR = {
+	# 							religion = religion:aserai_religion
+	# 							culture = {
+	# 								OR = {
+	# 									has_cultural_pillar = heritage_nahasi
+	# 									has_cultural_pillar = heritage_darshi
+	# 								}
+	# 							}
+	# 						}
+	# 					}
+	# 				}
+	# 			}
+	# 		}
+	# 	}
+	# 	localization_key = dinar
+	# }
 
 	text = { # Denier - French
 		trigger = {
@@ -582,16 +940,28 @@ GetCurrencyDenominationD = {
 		trigger = {
 			OR = {
 				culture = {
-					has_cultural_pillar = heritage_latin
+					has_cultural_pillar = heritage_valanscau
 				}
 				top_liege.culture = {
-					has_cultural_pillar = heritage_latin
+					has_cultural_pillar = heritage_valanscau
 				}
 				suzerain.culture ?= {
-					has_cultural_pillar = heritage_latin
+					has_cultural_pillar = heritage_valanscau
 				}
 				suzerain.top_liege.culture ?= {
-					has_cultural_pillar = heritage_latin
+					has_cultural_pillar = heritage_valanscau
+				}
+				culture = {
+					has_cultural_pillar = heritage_esvulgeste
+				}
+				top_liege.culture = {
+					has_cultural_pillar = heritage_esvulgeste
+				}
+				suzerain.culture ?= {
+					has_cultural_pillar = heritage_esvulgeste
+				}
+				suzerain.top_liege.culture ?= {
+					has_cultural_pillar = heritage_esvulgeste
 				}
 			}
 		}
@@ -601,48 +971,25 @@ GetCurrencyDenominationD = {
 	text = { # Dirham - Arabia/North Africa/Caucasus
 		trigger = {
 			OR = {
-				religion = religion:aserai_religion
-				culture = {
+				AND = {
+					religion = religion:aserai_religion
 					OR = {
-						has_cultural_pillar = heritage_nahasi
-						has_cultural_pillar = heritage_darshi
+						primary_title ?= title:e_west_calradia
+						primary_title ?= title:h_dar_al_islam
 					}
 				}
 				top_liege = {
+					religion = religion:aserai_religion
 					OR = {
-						religion = religion:aserai_religion
-						OR = {
-							culture = {
-								OR = {
-									has_cultural_pillar = heritage_nahasi
-									has_cultural_pillar = heritage_darshi
-								}
-							}
-						}
+						primary_title ?= title:e_west_calradia
+						primary_title ?= title:h_dar_al_islam
 					}
 				}
 				suzerain ?= {
+					religion = religion:aserai_religion
 					OR = {
-						religion = religion:aserai_religion
-						culture = {
-							OR = {
-								has_cultural_pillar = heritage_nahasi
-								has_cultural_pillar = heritage_west_nahasan
-								has_cultural_pillar = heritage_kohinik
-							}
-						}
-						top_liege = {
-							OR = {
-								religion = religion:aserai_religion
-								culture = {
-									OR = {
-										has_cultural_pillar = heritage_nahasi
-										has_cultural_pillar = heritage_west_nahasan
-										has_cultural_pillar = heritage_kohinik
-									}
-								}
-							}
-						}
+						primary_title ?= title:e_west_calradia
+						primary_title ?= title:h_dar_al_islam
 					}
 				}
 			}
@@ -650,31 +997,50 @@ GetCurrencyDenominationD = {
 		localization_key = dirham
 	}
 
-	text = { # Denarius - Roman
-		trigger = {
-			OR = {
-				culture = { has_cultural_pillar = language_latin }
-				top_liege.culture = { has_cultural_pillar = language_latin }
-				suzerain.culture ?= { has_cultural_pillar = language_latin }
-				suzerain.top_liege.culture ?= { has_cultural_pillar = language_latin }
-			}
-		}
-		localization_key = denarius
-	}
+	# text = { # Denarius - Roman
+	# 	trigger = {
+	# 		OR = {
+	# 			culture = { has_cultural_pillar = language_latin }
+	# 			top_liege.culture = { has_cultural_pillar = language_latin }
+	# 			suzerain.culture ?= { has_cultural_pillar = language_latin }
+	# 			suzerain.top_liege.culture ?= { has_cultural_pillar = language_latin }
+	# 		}
+	# 	}
+	# 	localization_key = denarius
+	# }
 
 	text = { # Ducat - Later Italian
 		trigger = {
 			current_year > 1200
 			location = {
 				OR = {
-					geographical_region = world_europe
-					geographical_region = world_africa_north
 					geographical_region = world_middle_east
-					geographical_region = world_asia_minor
+					geographical_region = region_perassic
+					geographical_region = region_imperial_calradia
 				}
 			}
 		}
 		localization_key = ducat
+	}
+
+	text = { # Owo
+		trigger = {
+			OR = {
+				culture = {
+					has_cultural_pillar = heritage_akoko
+				}
+				top_liege.culture = {
+					has_cultural_pillar = heritage_akoko
+				}
+				suzerain.culture ?= {
+					has_cultural_pillar = heritage_akoko
+				}
+				suzerain.top_liege.culture ?= {
+					has_cultural_pillar = heritage_akoko
+				}
+			}
+		}
+		localization_key = owo
 	}
 
 	text = { # Denar
@@ -710,7 +1076,7 @@ GetRegionalMarketTerm = {
 			culture = {
 				OR = {
 					has_cultural_pillar = heritage_darshi
-					has_cultural_pillar = language_iranian
+					has_cultural_pillar = language_darshi
 				}
 			}
 		}
@@ -722,10 +1088,9 @@ GetRegionalMarketTerm = {
 			culture = {
 				OR = {
 					has_cultural_pillar = heritage_nahasi
-					has_cultural_pillar = heritage_syriac
-					has_cultural_pillar = language_arabic
-					has_cultural_pillar = language_israelite
-					has_cultural_pillar = language_aramaic
+					has_cultural_pillar = heritage_safanit
+					has_cultural_pillar = language_nahasi
+					has_cultural_pillar = language_safani
 				}
 			}
 		}
@@ -736,8 +1101,8 @@ GetRegionalMarketTerm = {
 		trigger = {
 			culture = {
 				OR = {
-					has_cultural_pillar = heritage_tibetan
-					has_cultural_pillar = language_tibetan
+					has_cultural_pillar = heritage_tibetan_ck
+					has_cultural_pillar = language_tibetan_ck
 				}
 			}
 		}
@@ -747,7 +1112,7 @@ GetRegionalMarketTerm = {
 	text = {
 		trigger = {
 			culture = {
-				has_cultural_pillar = language_armenian
+				has_cultural_pillar = language_kohayak
 			}
 		}
 		localization_key = shuka
@@ -802,7 +1167,9 @@ GetRegionalUrbanEliteTerm = {
 		trigger = {
 			OR = {
 				culture_has_south_european_heritage_pillar_trigger = yes
-				culture = { has_cultural_pillar = language_latin }
+				culture = {
+					has_name_list = name_list_rhodok
+				}
 			}
 		}
 		localization_key = patrician
