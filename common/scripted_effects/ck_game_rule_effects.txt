@@ -1,0 +1,273 @@
+﻿
+game_rule_inversed_gender_equality_effect = {
+	enable_and_run_succession_calculation = yes
+
+	every_religion_global = {
+		every_faith = {
+			every_faith_rite = {
+				## DOCTRINE_GENDER
+				if = {
+					limit = { rite_has_doctrine = doctrine_gender_male_dominated }
+					change_rite_doctrine = doctrine_gender_female_dominated
+				}
+				else_if = {
+					limit = { rite_has_doctrine = doctrine_gender_female_dominated }
+					change_rite_doctrine = doctrine_gender_male_dominated
+				}
+				#Else: equal, do nothing
+
+				## DOCTRINE_CLERICAL_GENDER
+				if = {
+					limit = { rite_has_doctrine = doctrine_clerical_gender_male_only }
+					change_rite_doctrine = doctrine_clerical_gender_female_only
+				}
+				else_if = {
+					limit = { rite_has_doctrine = doctrine_clerical_gender_female_only }
+					change_rite_doctrine = doctrine_clerical_gender_male_only
+				}
+				#Else: either, do nothing
+
+				## DOCTRINE_ADULTERY_MEN & DOCTRINE_ADULTERY_WOMEN
+				# Men and women swap doctrine
+				if = {
+					limit = {
+						NOR = {
+							AND = {
+								rite_has_doctrine = doctrine_adultery_women_accepted
+								rite_has_doctrine = doctrine_adultery_men_accepted
+							}
+							AND = {
+								rite_has_doctrine = doctrine_adultery_women_shunned
+								rite_has_doctrine = doctrine_adultery_men_shunned
+							}
+							AND = {
+								rite_has_doctrine = doctrine_adultery_women_crime
+								rite_has_doctrine = doctrine_adultery_men_crime
+							}
+						}
+					}
+					# Save women's doctrine
+					if = {
+						limit = { rite_has_doctrine = doctrine_adultery_women_accepted }
+						save_scope_value_as = {
+							name = doctrine_adultery_women
+							value = flag:doctrine_adultery_women_accepted
+						}
+					}
+					else_if = {
+						limit = {  rite_has_doctrine = doctrine_adultery_women_shunned }
+						save_scope_value_as = {
+							name = doctrine_adultery_women
+							value = flag:doctrine_adultery_women_shunned
+						}
+					}
+					else_if = {
+						limit = {  rite_has_doctrine = doctrine_adultery_women_crime }
+						save_scope_value_as = {
+							name = doctrine_adultery_women
+							value = flag:doctrine_adultery_women_crime
+						}
+					}
+
+					# Give women mens' doctrine
+					if = {
+						limit = { rite_has_doctrine = doctrine_adultery_men_accepted }
+						change_rite_doctrine = doctrine_adultery_women_accepted
+					}
+					else_if = {
+						limit = { rite_has_doctrine = doctrine_adultery_men_shunned }
+						change_rite_doctrine = doctrine_adultery_women_shunned
+					}
+					else_if = {
+						limit = { rite_has_doctrine = doctrine_adultery_men_crime }
+						change_rite_doctrine = doctrine_adultery_women_crime
+					}
+
+					# Give men women' doctrine
+					if = {
+						limit = { scope:doctrine_adultery_women = flag:doctrine_adultery_women_accepted }
+						change_rite_doctrine = doctrine_adultery_men_accepted
+					}
+					else_if = {
+						limit = { scope:doctrine_adultery_women = flag:doctrine_adultery_women_shunned }
+						change_rite_doctrine = doctrine_adultery_men_shunned
+					}
+					else_if = {
+						limit = { scope:doctrine_adultery_women = flag:doctrine_adultery_women_crime }
+						change_rite_doctrine = doctrine_adultery_men_crime
+					}
+				}
+			}
+		}
+	}
+
+	## REALM LAW
+	every_ruler = {
+		limit = {
+			highest_held_title_tier >= tier_county
+		}
+		# trigger changed during processing so can not add this in limit
+		if = {
+			limit = {
+				NOT = { has_character_flag = gender_reversed }
+			}
+			if = {
+				limit = { has_realm_law = male_monastic_holy_order_succession_law }
+				add_realm_law_skip_effects = female_monastic_holy_order_succession_law
+				primary_title = {
+					remove_variable = male_order
+					set_variable = female_order
+				}
+			}
+			else_if = {
+				limit = { has_realm_law = female_monastic_holy_order_succession_law }
+				add_realm_law_skip_effects = male_monastic_holy_order_succession_law
+				primary_title = {
+					remove_variable = female_order
+					set_variable = male_order
+				}
+			}
+			# Take care of any titles with their own title laws.
+			every_held_title = {
+				limit = { can_title_have_law_general_trigger = yes }
+				# Invert male-only.
+				if = {
+					limit = { has_title_law = male_only_law }
+					remove_title_law = male_only_law
+					add_title_law = female_only_law
+				}
+				# Invert female-only.
+				else_if = {
+					limit = { has_title_law = female_only_law }
+					remove_title_law = female_only_law
+					add_title_law = male_only_law
+				}
+			}
+			# Now realm law.
+			if = {
+				limit = { has_realm_law = male_only_law }
+				add_realm_law = female_only_law
+				if = {
+					limit = {
+						highest_held_title_tier >= tier_county
+						is_male = yes
+						is_ai = yes
+						any_heir = { is_female = yes }
+					}
+					every_heir = {
+						limit = { is_female = yes }
+						add_character_flag = { flag = gender_reversed days = 1 }
+					}
+					depose = yes
+				}
+			}
+			else_if = {
+				limit = { has_realm_law = male_preference_law }
+				add_realm_law = female_preference_law
+				if = {
+					limit = {
+						highest_held_title_tier >= tier_county
+						is_male = yes
+						is_ai = yes
+						any_heir = { is_female = yes }
+					}
+					every_heir = {
+						limit = { is_female = yes }
+						add_character_flag = { flag = gender_reversed days = 1 }
+					}
+					depose = yes
+				}
+			}
+			else_if = {
+				limit = { has_realm_law = female_preference_law }
+				add_realm_law = male_preference_law
+				if = {
+					limit = {
+						highest_held_title_tier >= tier_county
+						is_female = yes
+						is_ai = yes
+						any_heir = { is_male = yes }
+					}
+					every_heir = {
+						limit = { is_male = yes }
+						add_character_flag = { flag = gender_reversed days = 1 }
+					}
+					depose = yes
+				}
+			}
+			else_if = {
+				limit = { has_realm_law = female_only_law }
+				add_realm_law = male_only_law
+				if = {
+					limit = {
+						highest_held_title_tier >= tier_county
+						is_female = yes
+						is_ai = yes
+						any_heir = { is_male = yes }
+					}
+					every_heir = {
+						limit = { is_male = yes }
+						add_character_flag = { flag = gender_reversed days = 1 }
+					}
+					depose = yes
+				}
+			}
+			#Else: equal, nothing changes
+		}
+	}
+
+	# We handle religious titles here because title law overlaps with faith law in weird ways otherwise.
+	## Take care of first-generation HoFs.
+	every_religion_global = {
+		every_faith = {
+			if = {
+				limit = {
+					has_doctrine = doctrine_clerical_gender_male_only
+					religious_head ?= { is_female = yes }
+				}
+				religious_head = { depose = yes }
+			}
+			else_if = {
+				limit = {
+					has_doctrine = doctrine_clerical_gender_female_only
+					religious_head ?= { is_male = yes }
+				}
+				religious_head = { depose = yes }
+			}
+		}
+	}
+	
+	## CULTURES - MARTIAL CUSTOM
+	every_culture_global = {
+		if = {
+			limit = { has_cultural_pillar = martial_custom_male_only }
+			set_culture_pillar = martial_custom_female_only
+		}
+		else_if = {
+			limit = { has_cultural_pillar = martial_custom_female_only }
+			set_culture_pillar = martial_custom_male_only
+		}
+		# if = {
+		# 	limit = { has_cultural_tradition = tradition_nubian_warrior_queens }
+		# 	remove_culture_tradition = tradition_nubian_warrior_queens
+		# 	add_culture_tradition = tradition_nubian_warrior_kings
+		# }
+		# else_if = {
+		# 	limit = { has_cultural_tradition = tradition_nubian_warrior_kings }
+		# 	remove_culture_tradition = tradition_nubian_warrior_kings
+		# 	add_culture_tradition = tradition_nubian_warrior_queens
+		# }
+		if = {
+			limit = { has_cultural_tradition = tradition_female_only_inheritance }
+			remove_culture_tradition = tradition_female_only_inheritance
+			add_culture_tradition = tradition_male_only_inheritance
+		}
+		else_if = {
+			limit = { has_cultural_tradition = tradition_male_only_inheritance }
+			remove_culture_tradition = tradition_male_only_inheritance
+			add_culture_tradition = tradition_female_only_inheritance
+		}
+	}
+
+	disable_succession_calculation = yes
+}
