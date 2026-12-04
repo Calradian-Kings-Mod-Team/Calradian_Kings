@@ -19,6 +19,16 @@ scheme_progress_loss = {
 	subtract = scheme_progress
 	multiply = -0.1
 }
+# Half the remaining phase duration, capped at the progress made so the phase never grows beyond its initial length
+scheme_progress_loss_capped = {
+	value = scheme_progress
+	multiply = -1
+	min = {
+		value = scheme_phase_duration
+		subtract = scheme_progress
+		multiply = -0.5
+	}
+}
 scheme_progress_33 = {
 	value = scheme_phase_duration
 	multiply = 0.33
@@ -2791,6 +2801,22 @@ base_odds_prediction_guts_value = {
 	}
 }
 
+base_odds_prediction_target_is_char_gg_value = {
+	scope:target ?= { save_temporary_scope_as = temp_target }
+	add = {
+		value = {
+			value = scope:temp_target.highest_held_title_tier
+			# Barons aren't imposing at all.
+			add = -1
+			# Don't give a bonus just for someone being a courtier and call it a tier thing.
+			min = 0
+		}
+		desc = scheme_odds.target.tier
+		multiply = -10
+	}
+	add = base_odds_prediction_guts_value
+}
+
 agent_groups_owner_perspective_value = {
 	scope:owner = {
 		# We need to check the any's here to avoid +0s if there's no valid chars.
@@ -3519,7 +3545,7 @@ odds_slander_scheme_misc_value = {
 		if = {
 			limit = {
 				scope:target = {
-					inspiration ?= { exists = inspiration_sponsor}
+					inspiration ?= { exists = inspiration_sponsor }
 				}
 			}
 			add = -17
@@ -5718,6 +5744,7 @@ odds_their_suzerain_radiance_value = {
 		}
 	}
 }
+
 
 odds_coup_ceremonial_liege_scheme_misc_value = {
 	add = {
