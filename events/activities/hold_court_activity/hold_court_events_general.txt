@@ -530,11 +530,36 @@ scripted_trigger hold_court_1011_valid_neighbour_trigger = {
 }
 
 scripted_trigger hold_court_1011_valid_neighbour_claimant_trigger = {
+	prev.holder = { save_temporary_scope_as = defender }
+	save_temporary_scope_as = claimant_check
 	is_ruler = no
 	is_adult = yes
 	basic_is_available_ai = yes
 	has_court_event_flag = no
 	NOT = { is_courtier_of = root }
+	# don't fire for unusable claim.
+	OR = {
+		is_weak_claimant_due_to_gender_trigger = { RITE = root.rite CHARACTER = scope:defender }
+		scope:defender = {
+			OR = {
+				is_incapable = yes
+				is_adult = no
+			}
+		}
+		NOT = { is_weak_claimant_due_to_gender_trigger = { RITE = root.rite CHARACTER = scope:claimant_check } }
+	}
+	trigger_if = {
+		limit = {
+			scope:defender.culture = { has_cultural_parameter = physical_disfigurement_blocks_inheritance }
+		}
+		scope:claimant_check = {
+			valid_for_byz_succession_trigger = yes
+			is_eunuch_trigger = no
+			NOT = {
+				has_trait = celibate
+			}
+		}
+	}
 }
 
 # Claimant asks for your help in pushing their claim RIGHT NOW!!!
@@ -1821,6 +1846,7 @@ hold_court.3020 = {
 				culture = scope:village.culture 
 			}
 			custom = every_county_of_culture
+			add_popular_opinion = -5
 			add_county_modifier = {
 				modifier = 3020_own_culture_monument
 				years = 15
@@ -2057,6 +2083,7 @@ hold_court.3030 = {
 		
 		scope:province = {
 			county = {
+				add_popular_opinion = -10
 				add_county_modifier = {
 					modifier = hold_court_displeased_peasants_modifier
 					years = 5
@@ -3594,6 +3621,7 @@ hold_court.4001 = {
 			is_ai = yes
 			character_gender_can_inherit_from_trigger = { CHARACTER = root }
 			is_child_of = root
+			root = { is_valid_designated_heir = prev }
 		}
 	}
 
@@ -3623,6 +3651,7 @@ hold_court.4001 = {
 				character_gender_can_inherit_from_trigger = { CHARACTER = root }
 				is_child_of = root
 				is_ai = yes
+				root = { is_valid_designated_heir = prev }
 			}
 			court_event_character_flag_effect = yes
 			save_scope_as = preferred_heir
@@ -4123,9 +4152,16 @@ hold_court.4600 = {
 			limit = {
 				any_vassal_or_below = {
 					is_ai = yes
+					has_court_event_flag = no
 					OR = {
 						has_trait = cannibal
 						any_secret = { type = secret_cannibal }
+					}
+					NOR = {
+						has_relation_lover = root
+						has_relation_friend = root
+						has_relation_rival = root
+						is_close_family_of = root
 					}
 				}
 			}
@@ -4141,7 +4177,6 @@ hold_court.4600 = {
 						has_relation_lover = root
 						has_relation_friend = root
 						has_relation_rival = root
-						has_relation_soulmate = root
 						is_close_family_of = root
 					}
 				}
@@ -5020,6 +5055,7 @@ hold_court.5010 = {
 	option = { # We need more violence!
 		name = hold_court.5010.b
 		scope:county = {
+			add_popular_opinion = -10
 			add_county_modifier = {
 				modifier = county_increased_presence_modifier
 				days = 3650
@@ -5032,6 +5068,7 @@ hold_court.5010 = {
 				county_control <= low_county_control
 				NOT = { this = scope:county }
 			}
+			add_popular_opinion = -10
 			add_county_modifier = {
 				modifier = county_increased_presence_modifier
 				days = 3650
@@ -5663,9 +5700,9 @@ hold_court.6000 = {
 			target = scope:6000_poor
 			value = medium_treasury_or_gold_value
 		}
-		add_hook = {
-			type = favor_hook
-			target = scope:6000_poor
+		add_hook_if_possible_default_length_effect = {
+			TYPE = favor_hook
+			TARGET = scope:6000_poor
 		}
 		every_sub_realm_county = {
 			limit = {
@@ -5733,9 +5770,9 @@ hold_court.6000 = {
 				}
 			}
 		}
-		add_hook = {
-			type = indebted_hook
-			target = scope:6000_poor
+		add_hook_if_possible_default_length_effect = {
+			TYPE = indebted_hook
+			TARGET = scope:6000_poor
 		}
 		stress_and_fulfillment_impact = {
 			greedy = medium_stress_impact_gain
@@ -6399,6 +6436,7 @@ scripted_trigger hold_court_6050_religion_trigger = {
 	OR = {
 		religion = religion:calradian_religion
 		religion = religion:aserai_religion
+		religion = religion:shantaya_religion
 		religion = religion:ghavati_religion
 	}
 }
@@ -6492,6 +6530,7 @@ hold_court.6050 = {
 		}
 		scope:6050_tomb = {
 			set_holding_type = church_holding
+			remove_preserved_wilderness_effect = yes
 		}
 		if = {
 			limit = {
@@ -6544,6 +6583,7 @@ hold_court.6050 = {
 		}
 		scope:6050_tomb = {
 			set_holding_type = church_holding
+			remove_preserved_wilderness_effect = yes
 		}
 		if = {
 			limit = {
@@ -6595,6 +6635,7 @@ hold_court.6050 = {
 			}
 			scope:6050_tomb.county = {
 				set_county_faith = root.faith
+				set_county_rite = root.rite
 			}
 		}
 		scope:6050_tomb.county = {
@@ -6886,6 +6927,7 @@ hold_court.6060 = {
 			}
 			scope:6060_offer = {
 				set_holding_type = castle_holding
+				remove_preserved_wilderness_effect = yes
 			}
 		}
 		create_title_and_vassal_change = {
@@ -6937,6 +6979,7 @@ hold_court.6060 = {
 			}
 			scope:6060_offer = {
 				set_holding_type = city_holding
+				remove_preserved_wilderness_effect = yes
 			}
 		}
 		create_title_and_vassal_change = {
@@ -7668,6 +7711,7 @@ hold_court.6080 = {
 		}
 		scope:6080_province = {
 			set_holding_type = church_holding
+			remove_preserved_wilderness_effect = yes
 		}
 		create_title_and_vassal_change = {
 			type = granted
@@ -7770,6 +7814,7 @@ hold_court.6080 = {
 						set_holding_type = church_holding
 					}
 				}
+				remove_preserved_wilderness_effect = yes
 			}
 		}
 		stress_and_fulfillment_impact = {
@@ -8134,9 +8179,19 @@ hold_court.6090 = {
 					limit = {
 						government_has_flag = government_is_feudal
 					}
-					vassal_contract_set_obligation_level = {
-						type = religious_rights
-						level = 1
+					if = {
+						limit = {
+							root = {
+								NOR = {
+									rite = { rite_has_tenet = tenet_tax_nonbelievers }
+									faith = { has_doctrine = special_doctrine_jizya }
+								}
+							}
+						}
+						vassal_contract_set_obligation_level = {
+							type = religious_rights
+							level = 1
+						}
 					}
 					set_subject_contract_modification_blocked = yes
 				}
@@ -8176,6 +8231,7 @@ hold_court.6090 = {
 				limit = {
 					hold_court_6090_valid_county_trigger = yes
 				}
+				add_popular_opinion = -5
 				add_county_modifier = {
 					modifier = court_6090_executioners_county_modifier
 					years = 5
@@ -9747,15 +9803,18 @@ scripted_effect hold_court_6130_a_rewards = {
 		every_held_county = {
 			custom = custom.every_held_county
 			change_prosperity_progress_with_overflow = 35
+		}
+	}
+	scope:6130_proposer = {
+		add_prestige = minor_prestige_gain
+	}
+	every_held_county = {
+		custom = custom.every_held_county
 			add_county_modifier = {
 				modifier = 6131_mapped_wilderness_county_modifier
 				years = 10
 			}
 		}
-	}
-	scope:6131_proposer = { #Unop Use correct scope
-		add_prestige = minor_prestige_gain
-	}
 	add_prestige = medium_prestige_gain
 }
 
@@ -9851,13 +9910,15 @@ hold_court.6130 = {
 		show_as_tooltip = {
 			hold_court_6130_a_rewards = yes
 		}
-		trigger_event = {
-			id = hold_court.6131
-			days = { 93 171 }
-		}
-		add_character_flag = {
-			flag = 6130_has_done_cadastre
-			years = 20
+		hidden_effect = {
+			trigger_event = {
+				id = hold_court.6131
+				days = { 93 171 }
+			}
+			add_character_flag = {
+				flag = 6130_has_done_cadastre
+				years = 20
+			}
 		}
 		stress_and_fulfillment_impact = {
 			lazy = minor_stress_gain
@@ -11335,10 +11396,7 @@ hold_court.6190 = {
 	option = {
 		name = hold_court.6190.a
 		capital_county = {
- 			add_county_modifier = {
- 				modifier = 6190_grave_robbing_county_modifier
- 				years = 10
- 			}
+ 			add_popular_opinion = -25
  		}
  		every_courtier_or_guest = {
 			custom = custom.every_non_callous_or_sadistic_courtier_and_guest
@@ -11458,10 +11516,7 @@ hold_court.6190 = {
 			}
  		}
  		capital_county = {
- 			add_county_modifier = {
- 				modifier = 6190_grave_robbing_county_modifier
- 				years = 10
- 			}
+ 			add_popular_opinion = -25
  		}
  		stress_and_fulfillment_impact = {
  			compassionate = major_stress_impact_gain
@@ -11489,10 +11544,7 @@ hold_court.6190 = {
 			IMPRISONER = root
  		}
  		capital_county = {
- 			add_county_modifier = {
- 				modifier = 6190_safe_graves_county_modifier
- 				years = 10
- 			}
+ 			add_popular_opinion = 10
  		}
  		every_courtier_or_guest = {
 			custom = custom.every_zealous_courtier_and_guest
@@ -11533,10 +11585,7 @@ hold_court.6190 = {
 			}
 		}
 		capital_county = {
- 			add_county_modifier = {
- 				modifier = 6190_safe_graves_county_modifier
- 				years = 10
- 			}
+ 			add_popular_opinion = 10
  		}
  		ai_chance = {
  			base = 100
@@ -12241,9 +12290,9 @@ scripted_effect hold_court_8001_revoke_title_effect = {
 			remove_relation_potential_rival = root
 		}
 		root = {
-			set_relation_rival = {
-				target = prev
-				reason = rival_revoked_title
+			set_relation_rival_effect = {
+			    TARGET = prev
+			    REASON = rival_revoked_title
 			}
 		}
 	}
@@ -12474,6 +12523,7 @@ hold_court.8001 = {
 				send_interface_toast = {
 					title = hold_court.8001.b.tt_failure
 					scope:town.county = {
+						add_popular_opinion = -5
 						add_county_modifier = {
 							modifier = hold_court_8001_merchant_bust_modifier
 							years = 15
@@ -12539,6 +12589,7 @@ hold_court.8001 = {
 					title = hold_court.8001.c.tt_failure
 					scope:town.county = {
 						scope:town.county = { change_prosperity_progress = -50 }
+						add_popular_opinion = -10
 						add_county_modifier = {
 							modifier = hold_court_8001_ignored_modifier
 							years = 10
@@ -12620,6 +12671,7 @@ hold_court.8001 = {
 		}
 		add_dread = minor_dread_gain
 		scope:town.county = {
+			add_popular_opinion = -10
 			add_county_modifier = {
 				modifier = hold_court_8001_imprisoned_modifier
 				years = 10
@@ -13288,6 +13340,10 @@ hold_court.8020 = {
 			else_if = {
 				limit = { religion = religion:aserai_religion }
 				create_artifact_pedestal_reliquary_islam_effect = { OWNER = scope:bishop }
+			}
+			else_if = {
+				limit = { religion = religion:shantaya_religion }
+				create_artifact_pedestal_reliquary_buddhism_effect = { OWNER = scope:bishop }
 			}
 			else = {
 				create_artifact_sculpture_religious_effect = { OWNER = scope:bishop CREATOR = scope:bishop }
@@ -14020,7 +14076,7 @@ hold_court.8040 = {
 scripted_trigger hold_court_8050_knight_trigger = {
 	has_court_event_flag = no
 	is_available_ai_adult = yes
-	is_landed = no
+	is_ruler = no
 	faith = root.faith
 	top_liege = root
 	NOT = { is_primary_heir_of = prev } # prev = scope:vassal
@@ -16558,7 +16614,7 @@ hold_court.8080 = {
 			add = 1
 			any_vassal = {	
 				hold_court_8080_mayor_trigger = yes
-				primary_title.title_province = { has_building_or_higher = common_tradeport_01 }
+				primary_title.title_province = { has_port_district = yes }
 			}
 		}
 		modifier = {
@@ -16589,7 +16645,7 @@ hold_court.8080 = {
 		ordered_vassal = {
 			limit = {
 				hold_court_8080_mayor_trigger = yes
-				primary_title.title_province = { has_building_or_higher = common_tradeport_01 }
+				primary_title.title_province = { has_port_district = yes }
 			}
 			alternative_limit = {
 				hold_court_8080_mayor_trigger = yes
@@ -17475,10 +17531,7 @@ hold_court.8090 = {
 		}
 		if = {
 			limit = {
-				OR = {
-					has_relation_lover = scope:vassal
-					has_relation_soulmate = scope:vassal
-				}
+				has_relation_lover = scope:vassal
 				OR = {
 					scope:vassal.var:target_court_position = flag:bodyguard
 					scope:vassal.var:target_court_position = flag:akolouthos
@@ -17775,6 +17828,7 @@ scripted_trigger hold_court_8100_child_trigger = {
 		}
 	}
 	faith = root.faith # Has the same faith as the player
+	is_hostage = no # Hostages cannot be added as guests
 	trigger_if = {
 		limit = {
 			rite = { rite_has_doctrine = doctrine_gender_male_dominated } # If male dominated, must be no father
@@ -17933,16 +17987,7 @@ hold_court.8100 = {
 				trigger = {
 					scope:ward = {
 						is_landed_or_landless_administrative_or_theocratic = yes
-						OR = {
-							AND = {
-								is_female = yes
-								rite = { rite_has_doctrine = doctrine_gender_male_dominated }
-							}
-							AND = {
-								is_female = no
-								rite = { rite_has_doctrine = doctrine_gender_female_dominated }
-							}
-						}
+						rite = { rite_has_dominant_ruling_gender = prev }
 					}
 				}
 				desc = hold_court.8100.desc.interest_marriage
@@ -18350,9 +18395,6 @@ hold_court.8100 = {
 		trigger = {
 			NOT = { has_game_rule = no_adoption }
 			scope:ward = { is_lowborn = yes }
-			#Unop: Taken from adopt_interaction is_shown conditions
-			#unop_can_adopt_trigger = yes #Unop: After some thoughts, I think it's best to leave the option being selectable
-			NOT = { has_game_rule = no_adoption } #Unop: Unless you actually turned it off !
 		}
 		adopt_effect = {
 			CHILD = scope:ward
@@ -18724,7 +18766,7 @@ hold_court.8110 = {
 		any_held_title = {
 			title_tier = county
 			county = {
-				county_control > 80
+				county_control > county_control_relative_80
 				any_county_province = { has_holding = yes }
 			}
 		}
@@ -18743,7 +18785,7 @@ hold_court.8110 = {
 			title_tier = county
 			limit = {
 				county = {
-					county_control > 80
+					county_control > county_control_relative_80
 					any_county_province = { has_holding = yes }
 				}
 			}
@@ -18887,6 +18929,7 @@ hold_court.8110 = {
 			}
 		}
 		scope:peasant_holding.county = {
+			add_popular_opinion = -10
 			add_county_modifier = {
 				modifier = hold_court_8110_execute_modifier
 				years = 10
@@ -18937,6 +18980,7 @@ hold_court.8110 = {
 			POS = court_jester
 		}
 		scope:peasant_holding.county = {
+			add_popular_opinion = -5
 			add_county_modifier = {
 				modifier = hold_court_8110_jester_modifier
 				years = 10
@@ -19463,6 +19507,7 @@ hold_court.8120 = {
 			}
 		}
 		scope:conversion_target = {
+			add_popular_opinion = -5
 			add_county_modifier = {
 				modifier = hold_court_8120_refused_modifier
 				years = 20
@@ -19515,7 +19560,7 @@ scripted_trigger hold_court_8130_county_trigger = {
 		has_county_modifier = hold_court_8120_tax_modifier
 		has_county_modifier = hold_court_8120_stopped_modifier
 		has_county_modifier = hold_court_8120_refused_modifier
-		has_county_modifier = hold_court_8130_service_modifier
+		has_variable = hold_court_8130_service_cooldown
 	}
 }
 
@@ -19762,8 +19807,9 @@ hold_court.8130 = {
 			set_council_task = { task_type = task_collect_taxes }
 		}
 		scope:conversion_target = {
-			add_county_modifier = {
-				modifier = hold_court_8130_service_modifier
+			add_popular_opinion = -10
+			set_variable = {
+				name = hold_court_8130_service_cooldown
 				years = 15
 			}
 			custom_tooltip = hold_court.8120.a.tt_conversion
@@ -19872,6 +19918,7 @@ hold_court.8130 = {
 			}
 		}
 		scope:conversion_target = {
+			add_popular_opinion = -5
 			add_county_modifier = {
 				modifier = hold_court_8120_refused_modifier
 				years = 20
@@ -19953,7 +20000,7 @@ hold_court.8140 = {
 			}
 		}
 		NOR = {
-			house = { has_house_modifier = hold_court_8140_house_modifier }
+			house ?= { has_house_modifier = hold_court_8140_house_modifier }
 			any_owned_story = { type = story_cycle_pet_dog }
 			any_owned_story = { type = story_cycle_pet_cat }
 			has_character_modifier = dog_story_modifier
@@ -19991,6 +20038,7 @@ hold_court.8140 = {
 	option = { # Invest in the kennel
 		name = hold_court.8140.a
 		trigger = {
+			exists = house
 			trigger_if = {
 				limit = {
 					is_ai = yes
@@ -22165,6 +22213,7 @@ scripted_effect hold_court_8161_save_create_scheme_effect = {
 	}
 	else = {
 		save_scope_as = victim
+		save_temporary_scope_as = hold_court_8161_victim # read by the plotter trigger, may still hold the spouse from the random_list trigger
 		liege = {
 			random_vassal_or_below = {
 				limit = { hold_court_8161_valid_seduce_plotter_trigger = yes }
@@ -22920,6 +22969,7 @@ hold_court.8161 = {
 # by Joe Parkin
 # 8180
 ##################################################
+
 # Is there a duke or higher vassal has room for a positive contract change?
 scripted_trigger hold_court_8180_lord_trigger = {
 	has_court_event_flag = no
@@ -22964,11 +23014,12 @@ scripted_trigger hold_court_8180_lord_trigger = {
 			}
 			NOT = { vassal_contract_has_flag = has_scutage_contract }
 		}
-		# AND = { # March
+		AND = { # March
 			liege.culture = {
 				has_innovation = innovation_bannus
 			}
-		# }
+			NOT = { vassal_contract_has_flag = has_march_contract }
+		}
 		AND = { # Palatinate
 			liege.culture = {
 				has_innovation = innovation_divine_right
@@ -24246,6 +24297,7 @@ hold_court.8190 = {
 			every_realm_county = {
 				limit = { culture = scope:other_vassal.culture }
 				custom = hold_court.8190.a.tt.promote
+				add_popular_opinion = -5
 				add_county_modifier = {
 					modifier = hold_court_8190_vassal_modifier
 					years = 15
@@ -24728,6 +24780,7 @@ hold_court.8200 = {
 			every_realm_county = {
 				limit = { faith = scope:infidel_vassal.faith }
 				custom = hold_court.8200.a.tt.convert
+				add_popular_opinion = -5
 				add_county_modifier = {
 					modifier = hold_court_8200_vassal_modifier
 					years = 15
