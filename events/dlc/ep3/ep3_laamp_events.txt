@@ -23,29 +23,6 @@
 #      BRÖTHER
 # I CRAVE THE LAAMP
 
-scripted_effect adventurer_prestige_reset_effect = {
-	hidden_effect = {
-		#Save Prestige
-		save_scope_value_as = {
-			name = prestige_amount
-			value = {
-				value = prestige
-				add = -100
-			}
-		}
-		#Invert it, then take it away
-		add_prestige = {
-			value = scope:prestige_amount
-			multiply = -1
-		}
-		#Take away 3 prestige levels
-		add_prestige_level = -3
-	}
-	# Tooltips
-	custom_tooltip = lose_all_prestige_tt
-	custom_tooltip = lose_all_prestige_level_tt
-}
-
 ##################################################
 # Become Adventurer - Conquest
 # by Joe Parkin
@@ -159,9 +136,9 @@ ep3_laamps.0001 = {
 			limit = {
 				NOT = { has_relation_rival = scope:winner }
 			}
-			set_relation_rival = {
-				target = scope:winner
-				reason = rival_conquered_me
+			set_relation_rival_effect = {
+			    TARGET = scope:winner
+			    REASON = rival_conquered_me
 			}
 		}
 		scope:winner = { trigger_event = ep3_laamps.0003 }
@@ -195,7 +172,7 @@ ep3_laamps.0002 = {
 	hidden = yes
 
 	trigger = {
-		has_ep3_dlc_trigger = yes
+		has_playable_adventurer_dlc_trigger = yes
 		is_valid_for_laampdom = yes
 	}
 
@@ -294,11 +271,11 @@ ep3_laamps.0003 = {
 			limit = {
 				NOT = { has_relation_rival = scope:adventurer }
 			}
-			set_relation_rival = {
-				target = scope:adventurer
-				reason = rival_conquered_me
+			set_relation_rival_effect = {
+			    TARGET = scope:adventurer
+			    REASON = rival_conquered_me
 			}
-		}		
+		}
 		scope:adventurer = { create_landless_adventurer_title_tooltip_effect = yes }
 	}
 
@@ -488,6 +465,10 @@ ep3_laamps.0005 = {
 		name = ep3_laamps.0001.a
 		show_as_tooltip = { depose = yes } # depose not actually used as it is immediate gameover
 		hidden_effect = {
+			if = {
+				limit = { exists = clerical_elector_title }
+				pam_destroy_cardinal_title_effect = { CARDINALATE = clerical_elector_title }
+			}
 			create_title_and_vassal_change = {
 				type = conquest
 				save_scope_as = change
@@ -756,7 +737,7 @@ ep3_laamps.0012 = {
 	type = character_event
 
 	trigger = {
-		has_ep3_dlc_trigger = yes
+		has_playable_adventurer_dlc_trigger = yes
 		is_landed = yes
 		player_heir ?= {
 			save_temporary_scope_as = heir_temp
@@ -953,7 +934,7 @@ ep3_laamps.0021 = {
 	hidden = yes
 
 	trigger = {
-		has_ep3_dlc_trigger = yes
+		has_playable_adventurer_dlc_trigger = yes
 		is_valid_for_laampdom = yes
 	}
 
@@ -1086,10 +1067,22 @@ ep3_laamps.0030 = {
 	type = character_event
 	window = fullscreen_event
 	queue_icon = "gfx/interface/icons/splash_icons/splash_laamp.dds"
-	title = ep3_laamps.0030.t
+	title = {
+		first_valid = {
+			triggered_desc = {
+				trigger = { exists = scope:former_merchant }
+				desc = ep3_laamps.0030.t.merchant
+			}
+			desc = ep3_laamps.0030.t
+		}
+	}
 	desc = {
 		desc = ep3_laamps.0030.desc
 		first_valid = {
+			triggered_desc = {
+				trigger = { exists = scope:former_merchant }
+				desc = ep3_laamps.0030.merchant
+			}
 			triggered_desc = {
 				trigger = { exists = scope:laamp_heir }
 				desc = ep3_laamps.0030.heir
@@ -1114,6 +1107,10 @@ ep3_laamps.0030 = {
 
 	immediate = {
 		play_music_cue = adventure_begin_cue
+		if = {
+			limit = { exists = clerical_elector_title }
+			pam_destroy_cardinal_title_effect = { CARDINALATE = clerical_elector_title }
+		}
 		# Save scopes for loc
 		primary_title = { save_scope_as = old_primary_title }
 		capital_province = { save_scope_as = old_capital_province }
@@ -1121,6 +1118,11 @@ ep3_laamps.0030 = {
 			limit = { top_liege != this }
 			liege = { save_scope_as = old_liege }
 		}
+		else_if = {
+			limit = { exists = suzerain }
+			suzerain = { save_scope_as = old_suzerain }
+		}
+		unop_save_tenet_knowledge_effect = yes #Unop Keep learned and personal tenets through the titleless gap
 		# Transfer landed titles
 		every_held_title = {
 			title_tier > barony
@@ -1133,26 +1135,39 @@ ep3_laamps.0030 = {
 			}
 			add_to_list = target_titles
 		}
-		create_title_and_vassal_change = {
-			type = conquest
-			save_scope_as = change
-			add_claim_on_loss = no
-		}
 		hidden_effect = {
-			every_in_list = {
-				list = target_titles
-				change_title_holder_include_vassals = {
-					holder = scope:laamp_inheritor
-					change = scope:change
+			if = {
+				limit = { list_size:target_titles >= 1 }
+				create_title_and_vassal_change = {
+					type = conquest
+					save_scope_as = change
+					add_claim_on_loss = no
 				}
+				every_in_list = {
+					list = target_titles
+					change_title_holder_include_vassals = {
+						holder = scope:laamp_inheritor
+						change = scope:change
+					}
+				}
+				resolve_title_and_vassal_change = scope:change
 			}
-			resolve_title_and_vassal_change = scope:change
 		}
+		if = {
+			limit = {
+				NOT = { government_has_flag = government_is_merchant }
+			}
+			adventurer_prestige_reset_effect = yes
+		}
+		gdp_merchant_handover_company_for_voluntary_laamp_effect = yes
 		# Create Adventurer
 		create_landless_adventurer_title_effect = {
 			REASON = flag:voluntary
 			FLAVOR_CHAR = scope:laamp_inheritor
 		}
+		unop_restore_tenet_knowledge_effect = yes #Unop Keep learned and personal tenets through the titleless gap
+		gdp_merchant_restore_voluntary_laamp_associates_from_list_effect = yes
+		laamp_add_indebted_hook_holders_to_patrons_effect = yes
 		scope:laamp_inheritor = {
 			# Tooltip for player
 			custom_tooltip = become_landless_adventurer_decision_title_scope_tt
@@ -1162,15 +1177,76 @@ ep3_laamps.0030 = {
 				trigger_event = game_rule.1001
 				remove_character_flag = new_laamp_inheritor
 			}
+			if = {
+				limit = {
+					is_landless_merchant = yes
+					exists = scope:old_suzerain
+				}
+				# Create tributary
+				start_tributary = {
+					contract_group = tributary_merchant
+					suzerain = scope:old_suzerain
+				}
+			}
 		}
 		scope:old_liege ?= { trigger_event = ep3_laamps.0032 }
-		adventurer_prestige_reset_effect = yes
 		hidden_effect = {
 			every_held_title = {
-				limit = {
-					is_noble_family_title = yes
-				}
+				limit = { is_noble_family_title = yes }
 				root = { destroy_title = prev }
+			}
+		}
+		if = {
+			limit = {
+				any_in_list = { variable = owes_me_money }
+			}
+			custom_tooltip = {
+				text = gdp_become_adventurer_debtors_to_contracts_tt
+				every_in_list = {
+					variable = owes_me_money
+					root = { add_contact = prev }
+					every_owned_story = {
+						limit = {
+							story_type = story_cycle_loan
+							var:lender = root
+						}
+						save_temporary_scope_as = loan_temp
+						story_owner = {
+							send_interface_toast = {
+								type = event_toast_effect_good
+								title = ho_debt_wiped_title
+								left_icon = scope:dead_debtor
+								right_icon = scope:lender
+								scope:loan_temp = { end_loan_story_effect = yes }
+							}
+						}
+					}
+				}
+			}
+		}
+		if = {
+			limit = {
+				any_owned_story = { story_type = story_cycle_loan }
+			}
+			custom_tooltip = {
+				text = gdp_become_adventurer_debts_transferred_tt
+				every_owned_story = {
+					limit = { story_type = story_cycle_loan }
+					save_temporary_scope_as = loan_temp
+					var:lender = {
+						send_interface_toast = {
+							type = event_toast_effect_good
+							title = ho_debt_wiped_title
+							left_icon = root
+							right_icon = scope:laamp_inheritor
+							transfer_loan_effect = {
+								OLD_LOAN = scope:loan_temp
+								NEW_LENDER = scope:loan_temp.var:lender
+								NEW_DEBTOR = scope:laamp_inheritor
+							}
+						}
+					}
+				}
 			}
 		}
 	}
@@ -1178,7 +1254,12 @@ ep3_laamps.0030 = {
 	option = {
 		name = ep3_laamps.0030.a
 		create_landless_adventurer_title_tooltip_effect = yes
-		add_prestige = medium_prestige_gain
+		if = {
+			limit = {
+				NOT = { government_has_flag = government_is_merchant }
+			}
+			add_prestige = medium_prestige_gain
+		}
 		add_character_modifier = {
 			modifier = ep3_voluntary_laamp_character_modifier
 			years = 5
@@ -1317,7 +1398,7 @@ ep3_laamps.0041 = {
 	hidden = yes
 
 	trigger = {
-		has_ep3_dlc_trigger = yes
+		has_playable_adventurer_dlc_trigger = yes
 		is_landed = no
 		is_valid_for_laampdom = yes
 	}
@@ -1432,7 +1513,7 @@ ep3_laamps.0050 = {
 	cooldown = { years = 10 }
 
 	trigger = {
-		has_ep3_dlc_trigger = yes
+		has_playable_adventurer_dlc_trigger = yes
 		is_landed_or_landless_administrative_or_theocratic = yes
 		any_close_family_member = { ep3_laamp_runaway_child_trigger = yes }
 		OR = {
@@ -1489,8 +1570,18 @@ ep3_laamps.0050 = {
 	option = { # Encourage
 		name = ep3_laamps.0050.a
 		trigger = { is_ai = no }
+		scope:potential_laamp = {
+			if = {
+				limit = { is_landed = yes }
+				show_as_tooltip = { depose = yes }
+			}
+		}
 		hidden_effect = {
 			scope:potential_laamp = {
+				if = {
+					limit = { is_landed = yes }
+					depose = yes
+				}
 				create_landless_adventurer_title_effect = {
 					REASON = flag:runaway_allowed
 					FLAVOR_CHAR = root
@@ -1515,6 +1606,10 @@ ep3_laamps.0050 = {
 			modifier = allowed_runaway_laamp_opinion
 		}
 		scope:potential_laamp = {
+			if = {
+				limit = { is_landed = yes }
+				depose = yes
+			}
 			create_landless_adventurer_title_effect = {
 				REASON = flag:runaway_allowed
 				FLAVOR_CHAR = root
@@ -1612,13 +1707,18 @@ ep3_laamps.0051 = {
 	lower_right_portrait = scope:potential_laamp
 
 	trigger = {
-		has_ep3_dlc_trigger = yes
+		has_playable_adventurer_dlc_trigger = yes
 		scope:potential_laamp = { ep3_laamp_runaway_child_trigger = yes }
 	}
 
 	immediate = {
 		# Create Adventurer
 		scope:potential_laamp = {
+			if = {
+				limit = { is_landed = yes }
+				save_scope_as = landed_runaway
+				depose = yes
+			}
 			create_landless_adventurer_title_effect = {
 				REASON = flag:runaway_forbidden
 				FLAVOR_CHAR = root
@@ -1630,6 +1730,9 @@ ep3_laamps.0051 = {
 
 	option = {
 		name = ep3_laamps.0051.a
+		scope:landed_runaway ?= {
+			show_as_tooltip = { depose = yes }
+		}
 	}
 
 	option = {
@@ -1637,6 +1740,9 @@ ep3_laamps.0051 = {
 		trigger = {
 			is_ai = no
 			scope:potential_laamp = { is_playable_character = yes } # For Safety
+		}
+		scope:landed_runaway ?= {
+			show_as_tooltip = { depose = yes }
 		}
 		add_internal_flag = special
 		set_player_character = scope:potential_laamp
@@ -1658,6 +1764,10 @@ ep3_laamps.0100 = {
 				trigger = { government_has_flag = government_is_nomadic }
 				desc = ep3_laamps.0100.desc_nomadic
 			}
+			triggered_desc = {
+				trigger = { government_has_flag = government_is_merchant }
+				desc = ep3_laamps.0100.desc_merchant
+			}
 			desc = ep3_laamps.0100.desc
 		}
 		first_valid = {
@@ -1674,14 +1784,20 @@ ep3_laamps.0100 = {
 		first_valid = {
 			triggered_desc = {
 				trigger = {
-					NOT = { government_has_flag = government_is_nomadic }
+					NOR = {
+						government_has_flag = government_is_nomadic
+						government_has_flag = government_is_merchant
+					}
 					exists = scope:new_liege
 				}
 				desc = ep3_laamps.0100.unpopular
 			}
 			triggered_desc = {
 				trigger = {
-					NOT = { government_has_flag = government_is_nomadic }
+					NOR = {
+						government_has_flag = government_is_nomadic
+						government_has_flag = government_is_merchant
+					}
 				}
 				desc = ep3_laamps.0100.fallback
 			}
@@ -1697,23 +1813,20 @@ ep3_laamps.0100 = {
 		animation = steward
 	}
 	lower_left_portrait = {
-		trigger = {
-			scope:recipient != scope:new_liege
-		}
+		trigger = { scope:recipient != scope:new_liege }
 		character = scope:new_liege
 	}
 
-	trigger = {
-		has_ep3_dlc_trigger = yes
-	}
-
 	immediate = {
-		purchase_land_interaction_effect = yes
 		scope:recipient = { trigger_event = ep3_laamps.0101 }
 	}
 
 	option = {
 		name = ep3_laamps.0100.a
+		purchase_land_interaction_effect = {
+			TITLE_RECEIVER = scope:actor
+			TITLE_GIVER = scope:recipient
+		}
 		if = { # Vassal obligations
 			limit = { scope:vassal_obligation = yes }
 			vassal_contract_set_obligation_level = { type = feudal_government_taxes level = 4 }
@@ -1724,7 +1837,7 @@ ep3_laamps.0100 = {
 	after = {
 		hidden_effect = {
 			every_courtier = {
-				limit = { is_in_army = no }
+				limit = { should_in_default_location_trigger = yes }
 				set_location_to_default = yes
 			}
 			every_prisoner = { set_location_to_default = yes }
@@ -1752,11 +1865,16 @@ ep3_laamps.0101 = {
 	sender = scope:actor
 
 	trigger = {
-		has_ep3_dlc_trigger = yes
+		has_playable_adventurer_dlc_trigger = yes
 	}
 
 	immediate = {
-		show_as_tooltip = { purchase_land_interaction_effect = yes }
+		show_as_tooltip = {
+			purchase_land_interaction_effect = {
+				TITLE_RECEIVER = scope:actor
+				TITLE_GIVER = scope:recipient
+			}
+		}
 		if = {
 			limit = {
 				top_liege != this
@@ -1769,7 +1887,12 @@ ep3_laamps.0101 = {
 						title = ep3_laamps.0101.liege_message.title
 						left_icon = scope:actor
 						right_icon = scope:recipient
-						show_as_tooltip = { purchase_land_interaction_effect = yes }
+						show_as_tooltip = {
+							purchase_land_interaction_effect = {
+								TITLE_RECEIVER = scope:actor
+								TITLE_GIVER = scope:recipient
+							}
+						}
 					}
 				}
 			}
@@ -1804,7 +1927,7 @@ ep3_laamps.0102 = {
 	sender = scope:actor
 
 	trigger = {
-		has_ep3_dlc_trigger = yes
+		has_playable_adventurer_dlc_trigger = yes
 	}
 
 	option = {
@@ -1841,7 +1964,7 @@ ep3_laamps.0200 = {
 	sender = scope:recipient
 
 	trigger = {
-		has_ep3_dlc_trigger = yes
+		has_playable_adventurer_dlc_trigger = yes
 	}
 
 	immediate = {
@@ -1886,7 +2009,7 @@ ep3_laamps.0201 = {
 	sender = scope:recipient
 
 	trigger = {
-		has_ep3_dlc_trigger = yes
+		has_playable_adventurer_dlc_trigger = yes
 	}
 
 	option = {
@@ -1938,7 +2061,7 @@ ep3_laamps.0300 = {
 	}
 
 	trigger = {
-		has_ep3_dlc_trigger = yes
+		has_playable_adventurer_dlc_trigger = yes
 	}
 
 	immediate = {
@@ -1971,7 +2094,7 @@ ep3_laamps.0301 = {
 	sender = scope:actor
 
 	trigger = {
-		has_ep3_dlc_trigger = yes
+		has_playable_adventurer_dlc_trigger = yes
 	}
 
 	immediate = {
@@ -2023,7 +2146,7 @@ ep3_laamps.0302 = {
 	sender = scope:actor
 
 	trigger = {
-		has_ep3_dlc_trigger = yes
+		has_playable_adventurer_dlc_trigger = yes
 	}
 
 	option = {
@@ -2646,7 +2769,7 @@ ep3_laamps.0800 = { # Player adventurer has gained a landed title
 	orphan = yes
 
 	trigger = {
-		has_ep3_dlc_trigger = yes
+		has_playable_adventurer_dlc_trigger = yes
 		is_landed = yes
 		government_has_flag = government_is_landless_adventurer
 		NOT = { has_variable = became_landed_through_separatist_uprising_var } # It feels repetitive to get this event after choosing to become landed
@@ -3105,18 +3228,7 @@ scripted_effect ep3_laamps_1001_generate_diplomacy_char_effect = {
 		faith = root.location.faith
 		rite = root.location.rite
 		location = root.location
-		gender_female_chance = {
-			if = {
-				limit = { 
-					exists = title:d_laamp_skold
-					root.primary_title = title:d_laamp_skold 
-				}
-				add = 0
-			}
-			else = {
-				add = 50
-			}
-		}
+		gender_female_chance = skolderbroda_male_only_chance
 		save_scope_as = diplomacy_1
 		diplomacy = {
 			min_template_high_skill
@@ -3150,18 +3262,7 @@ scripted_effect ep3_laamps_1001_generate_diplomacy_char_effect = {
 		culture = root.location.culture
 		faith = root.location.faith
 		rite = root.location.rite
-		gender_female_chance = {
-			if = {
-				limit = { 
-					exists = title:d_laamp_skold
-					root.primary_title = title:d_laamp_skold 
-				}
-				add = 0
-			}
-			else = {
-				add = 50
-			}
-		}
+		gender_female_chance = skolderbroda_male_only_chance
 		location = root.location
 		save_scope_as = diplomacy_2
 		diplomacy = {
@@ -3196,18 +3297,7 @@ scripted_effect ep3_laamps_1001_generate_martial_char_effect = {
 		template = pool_repopulate_martial
 		dynasty = none
 		culture = root.location.culture
-		gender_female_chance = {
-			if = {
-				limit = { 
-					exists = title:d_laamp_skold
-					root.primary_title = title:d_laamp_skold 
-				}
-				add = 0
-			}
-			else = {
-				add = 50
-			}
-		}
+		gender_female_chance = skolderbroda_male_only_chance
 		faith = root.location.faith
 		rite = root.location.rite
 		location = root.location
@@ -3244,18 +3334,7 @@ scripted_effect ep3_laamps_1001_generate_martial_char_effect = {
 		culture = root.location.culture
 		faith = root.location.faith
 		rite = root.location.rite
-		gender_female_chance = {
-			if = {
-				limit = { 
-					exists = title:d_laamp_skold
-					root.primary_title = title:d_laamp_skold 
-				}
-				add = 0
-			}
-			else = {
-				add = 50
-			}
-		}
+		gender_female_chance = skolderbroda_male_only_chance
 		location = root.location
 		save_scope_as = martial_2
 		diplomacy = {
@@ -3291,18 +3370,7 @@ scripted_effect ep3_laamps_1001_generate_stewardship_char_effect = {
 		dynasty = none
 		culture = root.location.culture
 		faith = root.location.faith
-		gender_female_chance = {
-			if = {
-				limit = { 
-					exists = title:d_laamp_skold
-					root.primary_title = title:d_laamp_skold 
-				}
-				add = 0
-			}
-			else = {
-				add = 50
-			}
-		}
+		gender_female_chance = skolderbroda_male_only_chance
 		rite = root.location.rite
 		location = root.location
 		save_scope_as = stewardship_1
@@ -3339,18 +3407,7 @@ scripted_effect ep3_laamps_1001_generate_stewardship_char_effect = {
 		faith = root.location.faith
 		rite = root.location.rite
 		location = root.location
-		gender_female_chance = {
-			if = {
-				limit = { 
-					exists = title:d_laamp_skold
-					root.primary_title = title:d_laamp_skold 
-				}
-				add = 0
-			}
-			else = {
-				add = 50
-			}
-		}
+		gender_female_chance = skolderbroda_male_only_chance
 		save_scope_as = stewardship_2
 		diplomacy = {
 			min_template_average_skill
@@ -3385,18 +3442,7 @@ scripted_effect ep3_laamps_1001_generate_intrigue_char_effect = {
 		dynasty = none
 		culture = root.location.culture
 		faith = root.location.faith
-		gender_female_chance = {
-			if = {
-				limit = { 
-					exists = title:d_laamp_skold
-					root.primary_title = title:d_laamp_skold 
-				}
-				add = 0
-			}
-			else = {
-				add = 50
-			}
-		}
+		gender_female_chance = skolderbroda_male_only_chance
 		rite = root.location.rite
 		location = root.location
 		save_scope_as = intrigue_1
@@ -3431,18 +3477,7 @@ scripted_effect ep3_laamps_1001_generate_intrigue_char_effect = {
 		dynasty = none
 		culture = root.location.culture
 		faith = root.location.faith
-		gender_female_chance = {
-			if = {
-				limit = { 
-					exists = title:d_laamp_skold
-					root.primary_title = title:d_laamp_skold 
-				}
-				add = 0
-			}
-			else = {
-				add = 50
-			}
-		}
+		gender_female_chance = skolderbroda_male_only_chance
 		rite = root.location.rite
 		location = root.location
 		save_scope_as = intrigue_2
@@ -3479,18 +3514,7 @@ scripted_effect ep3_laamps_1001_generate_learning_char_effect = {
 		dynasty = none
 		culture = root.location.culture
 		faith = root.location.faith
-		gender_female_chance = {
-			if = {
-				limit = { 
-					exists = title:d_laamp_skold
-					root.primary_title = title:d_laamp_skold 
-				}
-				add = 0
-			}
-			else = {
-				add = 50
-			}
-		}
+		gender_female_chance = skolderbroda_male_only_chance
 		rite = root.location.rite
 		location = root.location
 		save_scope_as = learning_1
@@ -3525,18 +3549,7 @@ scripted_effect ep3_laamps_1001_generate_learning_char_effect = {
 		dynasty = none
 		culture = root.location.culture
 		faith = root.location.faith
-		gender_female_chance = {
-			if = {
-				limit = { 
-					exists = title:d_laamp_skold
-					root.primary_title = title:d_laamp_skold 
-				}
-				add = 0
-			}
-			else = {
-				add = 50
-			}
-		}
+		gender_female_chance = skolderbroda_male_only_chance
 		rite = root.location.rite
 		location = root.location
 		save_scope_as = learning_2
@@ -3575,18 +3588,7 @@ scripted_effect ep3_laamps_1001_generate_prowess_char_effect = {
 		faith = root.location.faith
 		rite = root.location.rite
 		location = root.location
-		gender_female_chance = {
-			if = {
-				limit = { 
-					exists = title:d_laamp_skold
-					root.primary_title = title:d_laamp_skold 
-				}
-				add = 0
-			}
-			else = {
-				add = 50
-			}
-		}
+		gender_female_chance = skolderbroda_male_only_chance
 		save_scope_as = prowess_1
 		diplomacy = {
 			min_template_average_skill
@@ -3621,18 +3623,7 @@ scripted_effect ep3_laamps_1001_generate_prowess_char_effect = {
 		faith = root.location.faith
 		rite = root.location.rite
 		location = root.location
-		gender_female_chance = {
-			if = {
-				limit = { 
-					exists = title:d_laamp_skold
-					root.primary_title = title:d_laamp_skold 
-				}
-				add = 0
-			}
-			else = {
-				add = 50
-			}
-		}
+		gender_female_chance = skolderbroda_male_only_chance
 		save_scope_as = prowess_2
 		diplomacy = {
 			min_template_average_skill
@@ -4231,6 +4222,7 @@ ep3_laamps.1011 = {
 #	Destroy any inappropriate buildings and upgrades.
 ep3_laamps.1021 = {
 	hidden = yes
+	trigger = { exists = domicile } # Fired with a delay, by which the camp can be gone
 
 	immediate = {
 		if = {
@@ -4553,7 +4545,7 @@ ep3_laamps.5000 = {
 
 	trigger = {
 		#Standard checks
-		has_ep3_dlc_trigger = yes
+		has_playable_adventurer_dlc_trigger = yes
 		has_government = landless_adventurer_government
 		is_available = yes
 
@@ -4871,7 +4863,7 @@ ep3_laamps.5005 = {
 
 	trigger = {
 		#Standard checks
-		has_ep3_dlc_trigger = yes
+		has_playable_adventurer_dlc_trigger = yes
 		has_government = landless_adventurer_government
 		is_available_allow_travelling = yes
 		is_location_valid_for_travel_event_on_land = yes
@@ -5125,7 +5117,7 @@ ep3_laamps.5010 = {
 
 	trigger = {
 		#Standard checks
-		has_ep3_dlc_trigger = yes
+		has_playable_adventurer_dlc_trigger = yes
 		has_government = landless_adventurer_government
 		age < 65 #Just for loc tonality
 		is_available_allow_travelling = yes
@@ -5240,6 +5232,7 @@ ep3_laamps.5010 = {
 			NOT = {
 				domicile = { has_domicile_building = camp_main_04 }
 			}
+			domicile = { has_ongoing_domicile_construction = no }
 			gold >= scope:gold_cost
 		}
 		show_as_unavailable = {
@@ -5369,7 +5362,7 @@ ep3_laamps.5015 = {
 
 	trigger = {
 		#Standard checks
-		has_ep3_dlc_trigger = yes
+		has_playable_adventurer_dlc_trigger = yes
 		has_government = landless_adventurer_government
 		is_available_allow_travelling = yes
 		is_location_valid_for_travel_event_on_land = yes
@@ -5379,14 +5372,14 @@ ep3_laamps.5015 = {
 		base = 1
 		modifier = {
 			factor = 2
-			domicile = {
+			domicile ?= {
 				provisions > provisions_threshold_good_value
 			}
 		}
 		modifier = {
 			factor = 2
 			location.county = {
-				county_control < full_county_control
+				county_control < county_control_baseline
 			}
 		}
 	}
@@ -5652,7 +5645,7 @@ ep3_laamps.5020 = {
 
 	trigger = {
 		#Standard checks
-		has_ep3_dlc_trigger = yes
+		has_playable_adventurer_dlc_trigger = yes
 		has_government = landless_adventurer_government
 		is_available_allow_travelling = yes
 		is_location_valid_for_travel_event_on_land = yes
@@ -5939,7 +5932,7 @@ ep3_laamps.5025 = {
 
 	trigger = {
 		#Standard checks
-		has_ep3_dlc_trigger = yes
+		has_playable_adventurer_dlc_trigger = yes
 		has_government = landless_adventurer_government
 		is_available_allow_travelling = yes
 	}
@@ -6131,7 +6124,7 @@ ep3_laamps.5030 = {
 
 	trigger = {
 		#Standard checks
-		has_ep3_dlc_trigger = yes
+		has_playable_adventurer_dlc_trigger = yes
 		has_government = landless_adventurer_government
 		is_available_allow_travelling = yes
 		is_location_valid_for_travel_event_on_land = yes
@@ -6141,7 +6134,7 @@ ep3_laamps.5030 = {
 		base = 1
 		modifier = {
 			factor = 2
-			domicile = {
+			domicile ?= {
 				provisions < provisions_threshold_good_value
 			}
 		}
@@ -6515,7 +6508,7 @@ ep3_laamps.5035 = {
 			match = 0.75
 		}
 		#Standard checks
-		has_ep3_dlc_trigger = yes
+		has_playable_adventurer_dlc_trigger = yes
 		has_government = landless_adventurer_government
 		is_available_allow_travelling = yes
 		is_location_valid_for_travel_event_on_land = yes
@@ -6824,7 +6817,7 @@ ep3_laamps.5040 = {
 
 	trigger = {
 		#Standard checks
-		has_ep3_dlc_trigger = yes
+		has_playable_adventurer_dlc_trigger = yes
 		has_government = landless_adventurer_government
 		is_available_allow_travelling = yes
 		is_location_valid_for_travel_event_on_land = yes
@@ -6987,7 +6980,7 @@ ep3_laamps.5045 = {
 
 	trigger = {
 		#Standard checks
-		has_ep3_dlc_trigger = yes
+		has_playable_adventurer_dlc_trigger = yes
 		has_government = landless_adventurer_government
 		is_available_allow_travelling = yes
 		is_location_valid_for_travel_event_on_land = yes
