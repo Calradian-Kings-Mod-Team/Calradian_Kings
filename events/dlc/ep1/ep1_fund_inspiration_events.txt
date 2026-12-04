@@ -2928,7 +2928,7 @@ fund_inspiration.0041 = {
 		hidden_effect = {
 			random_list = {
 				33 = {
-					trigger = {	NOT = { faith = { has_doctrine_parameter = pacifist } } }
+					trigger = {	NOT = { rite = { rite_has_parameter = pacifist } } } #Unop: Check rite, not faith (main rite only)
 					modifier = {
 						has_trait = lifestyle_hunter
 						factor = 4 # 66% chance if hunter, 33% chance otherwise
@@ -2941,7 +2941,7 @@ fund_inspiration.0041 = {
 					}
 				}
 				33 = {
-					trigger = {	NOT = { faith = { has_doctrine_parameter = pacifist } } }
+					trigger = {	NOT = { rite = { rite_has_parameter = pacifist } } } #Unop: Check rite, not faith (main rite only)
 					scope:inspiration_owner = {
 						set_variable = {
 							name = artifact_tapestry_scene
@@ -6471,11 +6471,40 @@ fund_inspiration.1031 = {
 				set_artifact_description = artifact_dedication_written_h
 			}
 		}
+		if = {
+			limit = {
+				has_royal_court = no
+				government_has_flag = government_is_merchant
+				scope:newly_created_artifact = { artifact_slot_type = book }
+			}
+			scope:newly_created_artifact = {
+				reforge_artifact = { type = library_item }
+			}
+		}
 	}
 
 	option = {
 		name = fund_inspiration.1031.a
 		custom_tooltip = create_artifact_book_tooltip
+	}
+
+	option = {
+		name = fund_inspiration.1001.c
+		trigger = {
+			government_has_flag = government_is_merchant
+			NOT = {
+				scope:newly_created_artifact = { artifact_slot_type = library }
+			}
+		}
+		scope:newly_created_artifact = {
+			custom_tooltip = {
+				text = reforge_artifact_library_item_tt
+				reforge_artifact = { type = library_item }
+			}
+		}
+	}
+
+	after = {
 		if = { #If you wrote about your soulmate they'll love it!
 			limit = {
 				exists = scope:portrait_2_soulmate
@@ -6510,9 +6539,6 @@ fund_inspiration.1031 = {
 				trigger_event = fund_inspiration.1033
 			}
 		}
-	}
-
-	after = {
 		inspiration_completion_effect = yes
 	}
 }
@@ -6751,6 +6777,17 @@ fund_inspiration.1041 = {
 	option = {
 		name = fund_inspiration.1001.a
 		custom_tooltip = create_artifact_tapestry_tooltip
+	}
+
+	option = {
+		name = fund_inspiration.1001.c
+		trigger = { government_has_flag = government_is_merchant }
+		scope:newly_created_artifact = {
+			custom_tooltip = {
+				text = reforge_artifact_curio_tt
+				reforge_artifact = { type = curio }
+			}
+		}
 	}
 
 	after = {
@@ -7580,6 +7617,17 @@ fund_inspiration.1061 = {
 		name = fund_inspiration.1001.a
 		custom_tooltip = create_artifact_artisan_tooltip
 	}
+
+	option = {
+		name = fund_inspiration.1001.c
+		trigger = { government_has_flag = government_is_merchant }
+		scope:newly_created_artifact = {
+			custom_tooltip = {
+				text = reforge_artifact_curio_tt
+				reforge_artifact = { type = curio }
+			}
+		}
+	}
 }
 
 #Let's not make icons for aniconic religions
@@ -7920,12 +7968,35 @@ fund_inspiration.1071 = {
 				set_artifact_description = artifact_motto_inscribed
 			}
 		}
+		if = {
+			limit = {
+				has_royal_court = no
+				government_has_flag = government_is_merchant
+				scope:newly_created_artifact = {
+					OR = {
+						artifact_slot_type = throne
+						artifact_slot_type = wall_big
+						artifact_slot_type = wall_small
+						artifact_slot_type = sculpture
+						artifact_slot_type = pedestal
+					}
+				}
+			}
+			scope:newly_created_artifact = {
+				reforge_artifact = { type = curio }
+			}
+		}
 	}
 
 	#
 	option = {
 		name = fund_inspiration.1001.a
-		trigger = { NOT = { has_character_flag = waiting_for_a_crown can_host_activity = activity_coronation } }
+		trigger = {
+			NOT = {
+				has_character_flag = waiting_for_a_crown
+				can_host_activity = activity_coronation
+			}
+		}
 		custom_tooltip = create_artifact_smith_tooltip
 	}
 
@@ -7943,6 +8014,26 @@ fund_inspiration.1071 = {
 			view = activity_list_detail_host_window
 			data = activity_type:activity_coronation
 			player = root
+		}
+	}
+
+	option = {
+		name = fund_inspiration.1001.c
+		trigger = {
+			NOT = {
+				has_character_flag = waiting_for_a_crown
+				can_host_activity = activity_coronation
+			}
+			government_has_flag = government_is_merchant
+			NOT = {
+				scope:newly_created_artifact = { artifact_slot_type = curio }
+			}
+		}
+		scope:newly_created_artifact = {
+			custom_tooltip = {
+				text = reforge_artifact_curio_tt
+				reforge_artifact = { type = curio }
+			}
 		}
 	}
 }
@@ -9486,8 +9577,8 @@ fund_inspiration.2002 = {
 			}
 			modifier = {
 				add = 25
-				faith = {
- 					has_doctrine_parameter = pacifist
+				rite = { #Unop: Check rite, not faith (main rite only)
+ 					rite_has_parameter = pacifist #Unop: Rite check
  				}
 			}
 		}
@@ -12897,7 +12988,6 @@ fund_inspiration.2120 = {
 				has_trait = chaste
 				is_consort_of = root
 				has_relation_lover = root
-				has_relation_soulmate = root
 				is_close_family_of = root
 				has_any_bad_relationship_with_character_trigger = { CHARACTER = root }
 				has_trait = celibate
@@ -15015,14 +15105,14 @@ fund_inspiration.3014 = {
 		}
 	}
 
-	#change_prosperity_progress
+	#Prosperity
 	option = {
 		name = fund_inspiration.3014.b
 		custom_tooltip = fund_inspiration.3014.b.tt
 		scope:inspiration_owner = {
 			set_variable = {
 				name = book_topic_category
-				value = flag:stewardship_change_prosperity_progress
+				value = flag:stewardship_prosperity
 			}
 		}
 	}
@@ -17232,6 +17322,9 @@ fund_inspiration.6102 = {
 					factor = root.learning
 				}
 				wound_treatment_results_effect = { TREATMENT = safe OUTCOME = success }
+				scope:tiny_sculpture_trinket = {
+					set_owner = root
+				}
 				hidden_effect = {
 					send_interface_toast = {
 						left_icon = root
@@ -17239,9 +17332,6 @@ fund_inspiration.6102 = {
 
 						show_as_tooltip = {
 							wound_treatment_results_effect = { TREATMENT = safe OUTCOME = success }
-						}
-						scope:tiny_sculpture_trinket = {
-							set_owner = root
 						}
 					}
 				}
@@ -18504,12 +18594,12 @@ scripted_trigger sisyphus_nickname_trigger = {
 		has_title = title:k_nempire_k_1
 		has_title = title:k_nempire_k_2
 		has_title = title:k_nempire_k_3
-		has_title = title:e_calradian_empire
-		capital_province = {
+		is_roman_emperor_trigger = yes
+		capital_province ?= { # was missing OR, just keep first region
 			geographical_region = region_vlandia
-			geographical_region = region_imperial_calradia
+			# geographical_region = region_imperial_calradia
 		}
-		culture = { has_cultural_pillar = heritage_calradian }
+		character_is_calradian = yes
 	}
 }
 
@@ -19359,14 +19449,22 @@ fund_inspiration.6505 = {
 			text = fund_inspiration.6505.a_blind
 		}
 		name = fund_inspiration.6505.a
-		destroy_artifact = scope:naked_tapestry
+		destroy_artifact_aniconist_effect = {
+			ARTIFACT = scope:naked_tapestry
+			DESTROYER = root
+			GIVE_GOLD = no
+			PIETY_BY_DEFAULT = no
+		}
+		# destroy_artifact = scope:naked_tapestry
 		reverse_add_opinion = {
 			target = scope:inspiration_owner
 			opinion = -20
 			modifier = insulted_opinion
 		}
 		if = {
-			limit = { NOT = { has_faith = faith:adenmites } }
+			limit = { 
+				rite ?= { NOT = { rite_has_parameter = sanctify_artifacts_natural } }
+			}
 			add_piety = medium_piety_gain
 		}
 		ai_chance = {
@@ -19406,7 +19504,12 @@ fund_inspiration.6505 = {
 	option = { # flex the naked tapestry in front of your whole court
 		name = fund_inspiration.6505.c
 		trigger = {
-			NOT = { has_faith = faith:adenmites }
+			rite = {
+				NOR = {
+					rite_has_parameter = naked_adherents_active
+					rite_has_parameter = naked_priests_active
+				}
+			}
 		}
 		scope:naked_tapestry = {
 			set_owner = root
@@ -19444,7 +19547,12 @@ fund_inspiration.6505 = {
 	option = { #adenmites find it sacred
 		name = fund_inspiration.6505.d
 		trigger = {
-			has_faith = faith:adenmites
+			trigger_if = {
+				limit = {
+					natural_primitivism_supports_naturism_trigger = yes
+				}
+				NOT = { has_character_flag = is_naked }
+			}
 		}
 		scope:naked_tapestry = {
 			set_owner = root
@@ -20309,10 +20417,11 @@ fund_inspiration.6509 = {
 		trigger = {
 			any_sub_realm_county = {
 				title_province ?= {
-					OR = {
-						geographical_region = custom_roman_aegyptus
-						geographical_region = region_far_southwest_nahasa
-					}
+					hunt_animal_crocodile_trigger = yes
+					# OR = {
+					# 	geographical_region = custom_roman_aegyptus
+					# 	geographical_region = region_far_southwest_nahasa
+					# }
 				}
 			}
 		}
@@ -21171,7 +21280,7 @@ fund_inspiration.8012 = {
 			NOT = {  has_character_flag = had_event_fund_inspiration_8012 }
 			has_no_inspiration_event_cooldown = yes
 		}
-		faith = { has_doctrine = special_doctrine_darusian }
+		is_a_darusan_rite = yes
 		exists = cp:councillor_court_chaplain
 		cp:councillor_court_chaplain = { is_physically_able_adult = yes }
 	}
@@ -21973,9 +22082,8 @@ fund_inspiration.7001 = {
 		if = {
 			limit = {
 				primary_spouse ?= {
-					NOR = {
+					NOT = {
 						has_relation_rival = root
-						has_relation_nemesis = root
 					}
 				}
 			}
