@@ -1298,27 +1298,27 @@ common_faction_modifiers = {
 		any_home_court_hostage = { warden = $FACTION_TARGET$ }
 	}
 
-	modifier = {
-		desc = "FACTION_REASON_DETRACTORS_STICK_TOGETHER"
-		add = -50
-		has_trait = fp3_struggle_detractor
-		OR = {
-			culture = { has_same_culture_heritage = $FACTION_TARGET$.culture }
-			faith = $FACTION_TARGET$.faith
-		}
-		$FACTION_TARGET$ = {
-			has_trait = fp3_struggle_detractor
-		}
-	}
+	# modifier = {
+	# 	desc = "FACTION_REASON_DETRACTORS_STICK_TOGETHER"
+	# 	add = -50
+	# 	has_trait = fp3_struggle_detractor
+	# 	OR = {
+	# 		culture = { has_same_culture_heritage = $FACTION_TARGET$.culture }
+	# 		faith = $FACTION_TARGET$.faith
+	# 	}
+	# 	$FACTION_TARGET$ = {
+	# 		has_trait = fp3_struggle_detractor
+	# 	}
+	# }
 
-	#FP3 Strengthern Caliphate
-	modifier = {
-		desc = "FACTION_REASON_FP3_SUPPORTER"
-		add = -50
-		global_var:fp3_struggle_ending ?= flag:fp3_struggle_strengthen_caliphate_ending
-		has_trait = fp3_struggle_supporter
-		$FACTION_TARGET$ = { has_title = title:d_sunni }
-	}
+	# #FP3 Strengthern Caliphate
+	# modifier = {
+	# 	desc = "FACTION_REASON_FP3_SUPPORTER"
+	# 	add = -50
+	# 	global_var:fp3_struggle_ending ?= flag:fp3_struggle_strengthen_caliphate_ending
+	# 	has_trait = fp3_struggle_supporter
+	# 	$FACTION_TARGET$ = { has_title = title:d_sunni }
+	# }
 	modifier = {
 		add = 500
 		trigger_if = {
@@ -1386,18 +1386,18 @@ independence_faction_create_blockers = {
 			has_title_law = confederation_elective_succession_law
 	  	}
 	}
-	modifier = {
-		add = -2000
-		government_has_flag = government_is_nomadic
-		$FACTION_TARGET$ = {
-			any_owned_story = {
-				OR = {
-					story_type = story_greatest_of_khans
-					story_type = story_mongol_invasion
-				}
-			}
-	  	}
-	}
+	# modifier = {
+	# 	add = -2000
+	# 	government_has_flag = government_is_nomadic
+	# 	$FACTION_TARGET$ = {
+	# 		any_owned_story = {
+	# 			OR = {
+	# 				type = story_greatest_of_khans
+	# 				type = story_mongol_invasion
+	# 			}
+	# 		}
+	#   	}
+	# }
 	modifier = {
 		add = -2000
 		government_has_flag = government_is_merchant
@@ -1412,9 +1412,8 @@ independence_faction_modifiers = {
 			value = -150
 			if = {
 				limit = {
-					exists = title:e_hre
 					$FACTION_TARGET$ = {
-						has_primary_title = title:e_hre
+						is_roman_emperor_trigger = yes
 					}
 				}
 				add = -150
@@ -1574,62 +1573,133 @@ independence_faction_modifiers = {
 		}
 	}
 
-	# If in struggle, rather go for Dissolution faction
-	modifier = {
-		desc = "FACTION_REASON_PREFER_DISSOLUTION_FACTION"
-		add = {
-			value = 0
-			# Some phases give a low chance...
-			if = {
-				limit = {
-					$FACTION_TARGET$ = {
-						any_character_struggle = {
-							is_struggle_type = iberian_struggle
-							involvement = involved
-							OR = {
-								is_struggle_phase = struggle_iberia_phase_hostility
-								is_struggle_phase = struggle_iberia_phase_opportunity
-							}
-						}
-					}
-				}
-				add = -100
-			}
-		}
-		$FACTION_TARGET$ = {
-			any_character_struggle = {
-				is_struggle_type = iberian_struggle
-				involvement = involved
-			}
-		}
-		OR = {
-			is_powerful_vassal_of = $FACTION_TARGET$
-			$FACTION_TARGET$ = {
-				any_targeting_faction = {
-					faction_type = nation_fracturing_faction
-				}
-			}
-		}
-	}
+	# # If in struggle, rather go for Dissolution faction
+	# modifier = {
+	# 	desc = "FACTION_REASON_PREFER_DISSOLUTION_FACTION"
+	# 	add = {
+	# 		value = 0
+	# 		# Some phases give a low chance...
+	# 		if = {
+	# 			limit = {
+	# 				$FACTION_TARGET$ = {
+	# 					any_character_struggle = {
+	# 						is_struggle_type = iberian_struggle
+	# 						involvement = involved
+	# 						OR = {
+	# 							is_struggle_phase = struggle_iberia_phase_hostility
+	# 							is_struggle_phase = struggle_iberia_phase_opportunity
+	# 						}
+	# 					}
+	# 				}
+	# 			}
+	# 			add = -100
+	# 		}
+	# 	}
+	# 	$FACTION_TARGET$ = {
+	# 		any_character_struggle = {
+	# 			is_struggle_type = iberian_struggle
+	# 			involvement = involved
+	# 		}
+	# 	}
+	# 	OR = {
+	# 		is_powerful_vassal_of = $FACTION_TARGET$
+	# 		$FACTION_TARGET$ = {
+	# 			any_targeting_faction = {
+	# 				faction_type = nation_fracturing_faction
+	# 			}
+	# 		}
+	# 	}
+	# }
 
 	# Less likely for Anglosaxons to want to destroy England
 	modifier = {
-		desc = "FACTION_REASON_ANGLOSAXON"
+		desc = "FACTION_REASON_VLANDIAN"
 		add = -200
 		culture = {
-			has_cultural_pillar = heritage_west_germanic
+			has_cultural_pillar = heritage_balian
 		}
-	 	$FACTION_TARGET$.primary_title = title:k_england
+	 	$FACTION_TARGET$.primary_title = title:k_vlandia
+	}
+	# Stop Khuzaits from shattering so badly
+	modifier = {
+		desc = "FACTION_REASON_KHUZAIT"
+		add = -200
+		current_year <= 1110
+		culture = {
+			has_cultural_pillar = heritage_khuzic
+		}
+	 	$FACTION_TARGET$.primary_title = title:e_khuzait_khanate
+	}
+	# Stop Independence for Rhodoks so soon after rebellion
+	modifier = {
+		desc = "FACTION_REASON_RHODOK_REBELLION"
+		add = -100
+		exists = global_var:rhodok_rebellion_faction_cooldown
+	 	$FACTION_TARGET$.primary_title = title:k_rhodok
 	}
 
-	# Less likely for French vassals
+	# CALRADIAN KINGS - EMPIRE FACTIONALISM #
 	modifier = {
-		desc = "FACTION_REASON_FRENCH_VASSAL"
-		add = -200
-		culture = {
-			has_cultural_pillar = heritage_frankish
+		desc = "FACTION_REASON_FACTIONALISM"
+		add = -75
+		OR = {
+			AND = {
+				has_trait = ck_oligarch
+				$FACTION_TARGET$ = { has_trait = ck_oligarch }
+			}
+			AND = {
+				has_trait = ck_populist
+				$FACTION_TARGET$ = { has_trait = ck_populist }
+			}
+			AND = {
+				has_trait = ck_militarist
+				$FACTION_TARGET$ = { has_trait = ck_militarist }
+			}
+			AND = {
+				has_trait = ck_royalist
+				$FACTION_TARGET$ = { has_trait = ck_royalist }
+			}
 		}
-	 	$FACTION_TARGET$.primary_title = title:k_france
+	 	$FACTION_TARGET$.primary_title.tier = tier_empire
+	}
+	modifier = {
+		desc = "FACTION_REASON_FACTIONALISM"
+		add = 50
+		OR = {
+			AND = {
+				has_trait = ck_oligarch
+				$FACTION_TARGET$ = { 
+					NOT = { 
+						has_trait = ck_oligarch 
+					} 
+				}
+			}
+			AND = {
+				has_trait = ck_populist
+				$FACTION_TARGET$ = { 
+					NOT = { 
+						has_trait = ck_populist 
+					} 
+				}
+			}
+			AND = {
+				has_trait = ck_militarist
+				$FACTION_TARGET$ = { 
+					NOT = { 
+						has_trait = ck_militarist 
+					} 
+				}
+			}
+			AND = {
+				has_trait = ck_royalist
+				$FACTION_TARGET$ = { 
+					NOT = { 
+						has_trait = ck_royalist 
+					} 
+				}
+			}
+		}
+	 	$FACTION_TARGET$.primary_title.tier = tier_empire
 	}
 
 	# New vassals do not want to join independence factions
@@ -1906,43 +1976,43 @@ nation_fracturing_faction_modifiers = {
 	}
 
 	# motivated if the target is involved in various struggle phases.
-	modifier = {
-		add = {
-			value = 0
-			# Some phases give a low chance...
-			if = {
-				limit = {
-					$FACTION_TARGET$ = {
-						any_character_struggle = {
-							is_struggle_type = iberian_struggle
-							involvement = involved
-							is_struggle_phase = struggle_iberia_phase_hostility
-						}
-					}
-				}
-				add = 50
-			}
-			# ... & some phases give a high chance.
-			else_if = {
-				limit = {
-					$FACTION_TARGET$ = {
-						any_character_struggle = {
-							is_struggle_type = iberian_struggle
-							involvement = involved
-							is_struggle_phase = struggle_iberia_phase_opportunity
-						}
-					}
-				}
-				add = 100 # High chance in opportunity
-			}
-		}
-		$FACTION_TARGET$ = {
-			any_character_struggle = {
-				is_struggle_type = iberian_struggle
-				involvement = involved
-			}
-		}
-	}
+	# modifier = {
+	# 	add = {
+	# 		value = 0
+	# 		# Some phases give a low chance...
+	# 		if = {
+	# 			limit = {
+	# 				$FACTION_TARGET$ = {
+	# 					any_character_struggle = {
+	# 						is_struggle_type = iberian_struggle
+	# 						involvement = involved
+	# 						is_struggle_phase = struggle_iberia_phase_hostility
+	# 					}
+	# 				}
+	# 			}
+	# 			add = 50
+	# 		}
+	# 		# ... & some phases give a high chance.
+	# 		else_if = {
+	# 			limit = {
+	# 				$FACTION_TARGET$ = {
+	# 					any_character_struggle = {
+	# 						is_struggle_type = iberian_struggle
+	# 						involvement = involved
+	# 						is_struggle_phase = struggle_iberia_phase_opportunity
+	# 					}
+	# 				}
+	# 			}
+	# 			add = 100 # High chance in opportunity
+	# 		}
+	# 	}
+	# 	$FACTION_TARGET$ = {
+	# 		any_character_struggle = {
+	# 			is_struggle_type = iberian_struggle
+	# 			involvement = involved
+	# 		}
+	# 	}
+	# }
 
 	# Less likely for elective title
 	modifier = {
@@ -1966,44 +2036,44 @@ nation_fracturing_faction_modifiers = {
 	}
 
 	# Less likely for French vassals
-	modifier = {
-		desc = "FACTION_REASON_FRENCH_VASSAL"
-		add = -200
-		culture = {
-			has_cultural_pillar = heritage_frankish
-		}
-	 	$FACTION_TARGET$.primary_title = title:k_france
-	}
+	# modifier = {
+	# 	desc = "FACTION_REASON_FRENCH_VASSAL"
+	# 	add = -200
+	# 	culture = {
+	# 		has_cultural_pillar = heritage_frankish
+	# 	}
+	#  	$FACTION_TARGET$.primary_title = title:k_france
+	# }
 
 	# Less likely for Anglosaxons to want to destroy England
 	modifier = {
-		desc = "FACTION_REASON_ANGLOSAXON"
+		desc = "FACTION_REASON_VLANDIAN"
 		add = -200
 		culture = {
-			has_cultural_pillar = heritage_west_germanic
+			has_cultural_pillar = heritage_balian
 		}
-	 	$FACTION_TARGET$.primary_title = title:k_england
+	 	$FACTION_TARGET$.primary_title = title:k_vlandia
 	}
 
 	# Less likely for Normans to want to destroy England
-	modifier = {
-		desc = "FACTION_REASON_NORMAN"
-		add = -200
-		culture = {
-			has_cultural_pillar = heritage_frankish
-		}
-	 	$FACTION_TARGET$.primary_title = title:k_england
-	}
-
+	# modifier = {
+	# 	desc = "FACTION_REASON_NORMAN"
+	# 	add = -200
+	# 	culture = {
+	# 		has_cultural_pillar = heritage_frankish
+	# 	}
+	#  	$FACTION_TARGET$.primary_title = title:k_england
+	# }
+	
 	# Less likely for Brythonic to want to destroy England
-	modifier = {
-		desc = "FACTION_REASON_BRYTHONIC"
-		add = -200
-		culture = {
-			has_cultural_pillar = heritage_brythonic
-		}
-	 	$FACTION_TARGET$.primary_title = title:k_england
-	}
+	# modifier = {
+	# 	desc = "FACTION_REASON_BRYTHONIC"
+	# 	add = -200
+	# 	culture = {
+	# 		has_cultural_pillar = heritage_brythonic
+	# 	}
+	#  	$FACTION_TARGET$.primary_title = title:k_england
+	# }
 
 	# Less likely for vassals with Byzantine Traditions
 	modifier = {
@@ -2013,7 +2083,7 @@ nation_fracturing_faction_modifiers = {
 			has_cultural_parameter = byzantine_faction_differences
 		}
 	 	$FACTION_TARGET$ = {
-			has_title = title:e_byzantium
+			has_title = title:e_calradian_empire
 		}
 	}
 
@@ -2022,7 +2092,7 @@ nation_fracturing_faction_modifiers = {
 		add = -200
 		religion = liege.religion
 	 	$FACTION_TARGET$ = {
-			has_title = title:e_byzantium
+			has_title = title:e_calradian_empire
 		}
 	}
 
@@ -2035,13 +2105,13 @@ nation_fracturing_faction_modifiers = {
 		}
 	}
 
-	modifier = {
-		desc = "FACTION_REASON_PERSIAN_STRUGGLE"
-		add = -100
-		any_character_struggle = {
-			is_struggle_type = persian_struggle
-		}
-	}
+	# modifier = {
+	# 	desc = "FACTION_REASON_PERSIAN_STRUGGLE"
+	# 	add = -100
+	# 	any_character_struggle = {
+	# 		is_struggle_type = persian_struggle
+	# 	}
+	# }
 }
 
 nation_fracturing_faction_blockers = {
@@ -2071,43 +2141,53 @@ nation_fracturing_faction_blockers = {
 	  	}
 	}
 
-	modifier = {
-		add = -2000
-		government_has_flag = government_is_nomadic
-		$FACTION_TARGET$ = {
-			any_owned_story = {
-				OR = {
-					story_type = story_greatest_of_khans
-					story_type = story_mongol_invasion
-				}
-			}
-	  	}
-	}
+	# modifier = {
+	# 	add = -2000
+	# 	government_has_flag = government_is_nomadic
+	# 	$FACTION_TARGET$ = {
+	# 		any_owned_story = {
+	# 			OR = {
+	# 				type = story_greatest_of_khans
+	# 				type = story_mongol_invasion
+	# 			}
+	# 		}
+	#   	}
+	# }
 
 	## Game ruler specifics
-
-	# Keep it while the Caliph is alive
 	modifier = {
-		add = -1000
-		$FACTION_TARGET$ = {
-			this = character:73683
-			any_held_title = {
-				this = title:k_andalusia
-			}
+		desc = "FACTION_REASON_KHUZAIT"
+		add = -200
+		current_year <= 1110
+		culture = {
+			has_cultural_pillar = heritage_khuzic
 		}
-		has_game_rule = dissolution_after_caliph_death
+	 	$FACTION_TARGET$.primary_title = title:e_khuzait_khanate
 	}
-
-	# Historical time blocker
+	
+	# CALRADIAN KINGS - EMPIRE FACTIONALISM #
 	modifier = {
-		add = -1000
-		current_date < 1020.1.1
-		$FACTION_TARGET$ = {
-			any_held_title = {
-				this = title:k_andalusia
+		desc = "FACTION_REASON_FACTIONALISM"
+		add = -75
+		OR = {
+			AND = {
+				has_trait = ck_oligarch
+				$FACTION_TARGET$ = { has_trait = ck_oligarch }
+			}
+			AND = {
+				has_trait = ck_populist
+				$FACTION_TARGET$ = { has_trait = ck_populist }
+			}
+			AND = {
+				has_trait = ck_militarist
+				$FACTION_TARGET$ = { has_trait = ck_militarist }
+			}
+			AND = {
+				has_trait = ck_royalist
+				$FACTION_TARGET$ = { has_trait = ck_royalist }
 			}
 		}
-		has_game_rule = dissolution_historical_date
+	 	$FACTION_TARGET$.primary_title.tier = tier_empire
 	}
 }
 
@@ -2164,14 +2244,14 @@ claimant_faction_blockers = {
 		}
 	}
 	#Do not replace Mongol emperors with claimants, it ruins the story cycle
-	modifier = {
-		add = -1000
-		$FACTION_TARGET$ = {
-			any_owned_story = {
-				story_type = story_mongol_invasion
-			}
-		}
-	}
+	# modifier = {
+	# 	add = -1000
+	# 	$FACTION_TARGET$ = {
+	# 		any_owned_story = {
+	# 			type = story_mongol_invasion
+	# 		}
+	# 	}
+	# }
 }
 
 claimant_faction_modifiers = {
@@ -2513,12 +2593,12 @@ claimant_faction_modifiers = {
 				}
 				multiply = 0.5
 			}
-			if = { # Cultural reasons matter less in the HRE
-				limit = {
-					$FACTION_TITLE$ = { has_title_law = princely_elective_succession_law }
-				}
-				multiply = 0.25
-			}
+			# if = { # Cultural reasons matter less in the HRE
+			# 	limit = {
+			# 		$FACTION_TITLE$ = { has_title_law = princely_elective_succession_law }
+			# 	}
+			# 	multiply = 0.25
+			# }
 		}
 	}
 
@@ -2690,11 +2770,11 @@ claimant_faction_modifiers = {
 		house = { has_house_unity_parameter = unity_significantly_more_likely_claimant_factions }
 	}
 
-	modifier = {
-		desc = "FACTION_REASON_PERSIAN_STRUGGLE"
-		factor = 1.2
-		any_character_struggle = { is_struggle_type = persian_struggle }
-	}
+	# modifier = {
+	# 	desc = "FACTION_REASON_PERSIAN_STRUGGLE"
+	# 	factor = 1.2
+	# 	any_character_struggle = { is_struggle_type = persian_struggle }
+	# }
 
 	# LOW LEGITIMACY
 	modifier = {
@@ -2748,140 +2828,144 @@ claimant_faction_modifiers = {
 
 	### HARRYING OF THE NORTH
 	# Increases Claimant faction likelihood if Resistance is high
-	modifier = {
-		desc = "FACTION_REASON_HARRYING_RESISTANCE"
-		$FACTION_TARGET$ = {
-			any_owned_story = {
-				type = story_cycle_harrying_of_the_north
-				var:resistance > 7
-				var:resistance > var:pacification
-			}
-		}
-		add = {
-			value = 0
-			if = {
-				limit = {
-					$FACTION_TARGET$ = {
-						any_owned_story = {
-							type = story_cycle_harrying_of_the_north
-							var:resistance > 7
-						}
-					}
-				}
-				add = 15
-			}
-			else_if = {
-				limit = {
-					$FACTION_TARGET$ = {
-						any_owned_story = {
-							type = story_cycle_harrying_of_the_north
-							var:resistance > 10
-						}
-					}
-				}
-				add = 30
-			}
-			else_if = {
-				limit = {
-					$FACTION_TARGET$ = {
-						any_owned_story = {
-							type = story_cycle_harrying_of_the_north
-							var:resistance > 13
-						}
-					}
-				}
-				add = 50
-			}
-			else_if = {
-				limit = {
-					$FACTION_TARGET$ = {
-						any_owned_story = {
-							type = story_cycle_harrying_of_the_north
-							var:resistance > 16
-						}
-					}
-				}
-				add = 80
-			}
-		}
-	}
+	# modifier = {
+	# 	desc = "FACTION_REASON_HARRYING_RESISTANCE"
+	# 	$FACTION_TARGET$ = {
+	# 		AND = {
+	# 			any_owned_story = {
+	# 				type = story_cycle_harrying_of_the_north
+	# 				var:resistance > 7
+	# 				var:resistance > var:pacification
+	# 			}
+	# 		}
+	# 	}
+	# 	add = {
+	# 		value = 0
+	# 		if = {
+	# 			limit = { 
+	# 				$FACTION_TARGET$ = { 
+	# 					any_owned_story = {
+	# 						type = story_cycle_harrying_of_the_north
+	# 						var:resistance > 7
+	# 					}
+	# 				} 
+	# 			}
+	# 			add = 15
+	# 		}
+	# 		else_if = {
+	# 			limit = { 
+	# 				$FACTION_TARGET$ = { 
+	# 					any_owned_story = {
+	# 						type = story_cycle_harrying_of_the_north
+	# 						var:resistance > 10
+	# 					}
+	# 				} 
+	# 			}
+	# 			add = 30
+	# 		}
+	# 		else_if = {
+	# 			limit = { 
+	# 				$FACTION_TARGET$ = { 
+	# 					any_owned_story = {
+	# 						type = story_cycle_harrying_of_the_north
+	# 						var:resistance > 13
+	# 					}
+	# 				} 
+	# 			}
+	# 			add = 50
+	# 		}
+	# 		else_if = {
+	# 			limit = { 
+	# 				$FACTION_TARGET$ = { 
+	# 					any_owned_story = {
+	# 						type = story_cycle_harrying_of_the_north
+	# 						var:resistance > 16
+	# 					}
+	# 				} 
+	# 			}
+	# 			add = 80
+	# 		}
+	# 	}
+	# }
 
 	# Decreases Claimant faction likelihood if Pacification is high
 	# This has lower thresholds but also lower rewards
-	modifier = {
-		desc = "FACTION_REASON_HARRYING_PACIFICATION"
-		$FACTION_TARGET$ = {
-			any_owned_story = {
-				type = story_cycle_harrying_of_the_north
-				var:pacification > 5
-				var:pacification > var:resistance
-			}
-		}
-		add = {
-			value = 0
-			if = {
-				limit = {
-					$FACTION_TARGET$ = {
-						any_owned_story = {
-							type = story_cycle_harrying_of_the_north
-							var:pacification > 5
-						}
-					}
-				}
-				add = -5
-			}
-			else_if = {
-				limit = {
-					$FACTION_TARGET$ = {
-						any_owned_story = {
-							type = story_cycle_harrying_of_the_north
-							var:pacification > 8
-						}
-					}
-				}
-				add = -10
-			}
-			else_if = {
-				limit = {
-					$FACTION_TARGET$ = {
-						any_owned_story = {
-							type = story_cycle_harrying_of_the_north
-							var:pacification > 11
-						}
-					}
-				}
-				add = -15
-			}
-			else_if = {
-				limit = {
-					$FACTION_TARGET$ = {
-						any_owned_story = {
-							type = story_cycle_harrying_of_the_north
-							var:pacification > 14
-						}
-					}
-				}
-				add = -20
-			}
-		}
-	}
+	# modifier = {
+	# 	desc = "FACTION_REASON_HARRYING_PACIFICATION"
+	# 	$FACTION_TARGET$ = {
+	# 		AND = {
+	# 			any_owned_story = {
+	# 				type = story_cycle_harrying_of_the_north
+	# 				var:pacification > 5
+	# 				var:pacification > var:resistance
+	# 			}
+	# 		}
+	# 	}
+	# 	add = {
+	# 		value = 0
+	# 		if = {
+	# 			limit = { 
+	# 				$FACTION_TARGET$ = { 
+	# 					any_owned_story = {
+	# 						type = story_cycle_harrying_of_the_north
+	# 						var:pacification > 5
+	# 					}
+	# 				} 
+	# 			}
+	# 			add = -5
+	# 		}
+	# 		else_if = {
+	# 			limit = { 
+	# 				$FACTION_TARGET$ = { 
+	# 					any_owned_story = {
+	# 						type = story_cycle_harrying_of_the_north
+	# 						var:pacification > 8
+	# 					}
+	# 				} 
+	# 			}
+	# 			add = -10
+	# 		}
+	# 		else_if = {
+	# 			limit = { 
+	# 				$FACTION_TARGET$ = { 
+	# 					any_owned_story = {
+	# 						type = story_cycle_harrying_of_the_north
+	# 						var:pacification > 11
+	# 					}
+	# 				} 
+	# 			}
+	# 			add = -15
+	# 		}
+	# 		else_if = {
+	# 			limit = { 
+	# 				$FACTION_TARGET$ = { 
+	# 					any_owned_story = {
+	# 						type = story_cycle_harrying_of_the_north
+	# 						var:pacification > 14
+	# 					}
+	# 				} 
+	# 			}
+	# 			add = -20
+	# 		}
+	# 	}
+	# }
 
 	# Finally, multiplicative modifier for if they're Anglo-Saxon and you're Norman
-	modifier = {
-		desc = "FACTION_REASON_HARRYING_ANGLO_SAXON"
-		$FACTION_TARGET$ = {
-			AND = {
-				any_owned_story = {
-					type = story_cycle_harrying_of_the_north
-				}
-				culture = culture:norman
-			}
-		}
-		$FACTION_CLAIMANT$ = {
-			culture = culture:anglo_saxon
-		}
-		factor = 1.5
-	}
+	# modifier = {
+	# 	desc = "FACTION_REASON_HARRYING_ANGLO_SAXON"
+	# 	$FACTION_TARGET$ = {
+	# 		AND = {
+	# 			any_owned_story = {
+	# 				type = story_cycle_harrying_of_the_north
+	# 			}
+	# 			culture = culture:norman
+	# 		}
+	# 	}
+	# 	$FACTION_CLAIMANT$ = {
+	# 		culture = culture:anglo_saxon
+	# 	}
+	# 	factor = 1.5
+	# }
 
 	# Nomads choose a claimant per chaotic kurultai succession that they want, otherwise they go for other factions
 	modifier = {
@@ -2992,52 +3076,61 @@ claimant_faction_modifiers = {
 		add = -50
 		$FACTION_TARGET$.dynasty ?= { has_dynasty_perk = ep3_administrative_legacy_5 }
 	}
+
+	## Calradian Kings
+	# Stop Claimants to Rhodoks so soon after rebellion
+	modifier = {
+		desc = "FACTION_REASON_RHODOK_REBELLION"
+		add = -100
+		exists = global_var:rhodok_rebellion_faction_cooldown
+	 	$FACTION_TARGET$.primary_title = title:k_rhodok
+	}
 }
 
 struggle_faction_modifiers = {
 	# Struggle Modifiers.
 	## Weight up in general sometimes.
-	modifier = {
-		desc = FACTION_FP3_STRUGGLE_FRICTION
-		has_trait = fp3_struggle_detractor
-		scope:faction = {
-			# Don't weight up dissolution factions unduly.
-			NOT = { faction_is_type = nation_fracturing_faction }
-			# Targeting the caliph uses different logic.
-			faction_target = { fp3_struggle_scoped_is_the_arabian_caliph_trigger = no }
-		}
-		add = {
-			value = 25
-			# Weight up independence factions a little more.
-			if = {
-				limit = {
-					scope:faction = { faction_is_type = independence_faction }
-				}
-				add = 25
-			}
-		}
-	}
-	## Weight up further against specific targets.
-	modifier = {
-		desc = FACTION_FP3_STRUGGLE_FRICTION_CALIPHAL
-		has_trait = fp3_struggle_detractor
-		scope:faction = {
-			# Don't weight up dissolution factions unduly.
-			NOT = { faction_is_type = nation_fracturing_faction }
-			# Targeting the caliph uses different logic.
-			faction_target = { fp3_struggle_scoped_is_the_arabian_caliph_trigger = yes }
-		}
-		add = {
-			value = 35
-			# Weight up independence factions a little more.
-			if = {
-				limit = {
-					scope:faction = { faction_is_type = independence_faction }
-				}
-				add = 35
-			}
-		}
-	}
+	# modifier = {
+	# 	desc = FACTION_FP3_STRUGGLE_FRICTION
+	# 	has_trait = fp3_struggle_detractor
+	# 	scope:faction = {
+	# 		# Don't weight up dissolution factions unduly.
+	# 		NOT = { faction_is_type = nation_fracturing_faction }
+	# 		# Targeting the caliph uses different logic.
+	# 		faction_target = { fp3_struggle_scoped_is_the_arabian_caliph_trigger = no }
+	# 	}
+	# 	add = {
+	# 		value = 25
+	# 		# Weight up independence factions a little more.
+	# 		if = {
+	# 			limit = {
+	# 				scope:faction = { faction_is_type = independence_faction }
+	# 			}
+	# 			add = 25
+	# 		}
+	# 	}
+	# }
+	# ## Weight up further against specific targets.
+	# modifier = {
+	# 	desc = FACTION_FP3_STRUGGLE_FRICTION_CALIPHAL
+	# 	has_trait = fp3_struggle_detractor
+	# 	scope:faction = {
+	# 		# Don't weight up dissolution factions unduly.
+	# 		NOT = { faction_is_type = nation_fracturing_faction }
+	# 		# Targeting the caliph uses different logic.
+	# 		faction_target = { fp3_struggle_scoped_is_the_arabian_caliph_trigger = yes }
+	# 	}
+	# 	add = {
+	# 		value = 35
+	# 		# Weight up independence factions a little more.
+	# 		if = {
+	# 			limit = {
+	# 				scope:faction = { faction_is_type = independence_faction }
+	# 			}
+	# 			add = 35
+	# 		}
+	# 	}
+	# }
 }
 
 join_faction_stacking_modifiers = {
@@ -4129,12 +4222,12 @@ ceremonial_claimant_faction_modifiers = {
 				}
 				multiply = 0.5
 			}
-			if = { # Cultural reasons matter less in the HRE
-				limit = {
-					$FACTION_TITLE$ = { has_title_law = princely_elective_succession_law }
-				}
-				multiply = 0.25
-			}
+			# if = { # Cultural reasons matter less in the HRE
+			# 	limit = {
+			# 		$FACTION_TITLE$ = { has_title_law = princely_elective_succession_law }
+			# 	}
+			# 	multiply = 0.25
+			# }
 		}
 	}
 
@@ -4307,11 +4400,11 @@ ceremonial_claimant_faction_modifiers = {
 		house = { has_house_unity_parameter = unity_significantly_more_likely_claimant_factions }
 	}
 
-	modifier = {
-		desc = "FACTION_REASON_PERSIAN_STRUGGLE"
-		factor = 1.2
-		any_character_struggle = { is_struggle_type = persian_struggle }
-	}
+	# modifier = {
+	# 	desc = "FACTION_REASON_PERSIAN_STRUGGLE"
+	# 	factor = 1.2
+	# 	any_character_struggle = { is_struggle_type = persian_struggle }
+	# }
 
 	# LOW LEGITIMACY
 	modifier = {
@@ -4365,138 +4458,138 @@ ceremonial_claimant_faction_modifiers = {
 
 	### HARRYING OF THE NORTH
 	# Increases Claimant faction likelihood if Resistance is high
-	modifier = {
-		desc = "FACTION_REASON_HARRYING_RESISTANCE"
-		$FACTION_TARGET$ ?= {
-			any_owned_story = {
-				type = story_cycle_harrying_of_the_north
-				var:resistance > 7
-				var:resistance > var:pacification
-			}
-		}
-		add = {
-			value = 0
-			if = {
-				limit = {
-					$FACTION_TARGET$ = {
-						any_owned_story = {
-							type = story_cycle_harrying_of_the_north
-							var:resistance > 7
-						}
-					}
-				}
-				add = 15
-			}
-			else_if = {
-				limit = {
-					$FACTION_TARGET$ = {
-						any_owned_story = {
-							type = story_cycle_harrying_of_the_north
-							var:resistance > 10
-						}
-					}
-				}
-				add = 30
-			}
-			else_if = {
-				limit = {
-					$FACTION_TARGET$ = {
-						any_owned_story = {
-							type = story_cycle_harrying_of_the_north
-							var:resistance > 13
-						}
-					}
-				}
-				add = 50
-			}
-			else_if = {
-				limit = {
-					$FACTION_TARGET$ = {
-						any_owned_story = {
-							type = story_cycle_harrying_of_the_north
-							var:resistance > 16
-						}
-					}
-				}
-				add = 80
-			}
-		}
-	}
+	# modifier = {
+	# 	desc = "FACTION_REASON_HARRYING_RESISTANCE"
+	# 	$FACTION_TARGET$ ?= {
+	# 		any_owned_story = {
+	# 			type = story_cycle_harrying_of_the_north
+	# 			var:resistance > 7
+	# 			var:resistance > var:pacification
+	# 		}
+	# 	}
+	# 	add = {
+	# 		value = 0
+	# 		if = {
+	# 			limit = { 
+	# 				$FACTION_TARGET$ = { 
+	# 					any_owned_story = {
+	# 						type = story_cycle_harrying_of_the_north
+	# 						var:resistance > 7
+	# 					}
+	# 				} 
+	# 			}
+	# 			add = 15
+	# 		}
+	# 		else_if = {
+	# 			limit = { 
+	# 				$FACTION_TARGET$ = { 
+	# 					any_owned_story = {
+	# 						type = story_cycle_harrying_of_the_north
+	# 						var:resistance > 10
+	# 					}
+	# 				} 
+	# 			}
+	# 			add = 30
+	# 		}
+	# 		else_if = {
+	# 			limit = { 
+	# 				$FACTION_TARGET$ = { 
+	# 					any_owned_story = {
+	# 						type = story_cycle_harrying_of_the_north
+	# 						var:resistance > 13
+	# 					}
+	# 				} 
+	# 			}
+	# 			add = 50
+	# 		}
+	# 		else_if = {
+	# 			limit = { 
+	# 				$FACTION_TARGET$ = { 
+	# 					any_owned_story = {
+	# 						type = story_cycle_harrying_of_the_north
+	# 						var:resistance > 16
+	# 					}
+	# 				} 
+	# 			}
+	# 			add = 80
+	# 		}
+	# 	}
+	# }
 
 	# Decreases Claimant faction likelihood if Pacification is high
 	# This has lower thresholds but also lower rewards
-	modifier = {
-		desc = "FACTION_REASON_HARRYING_PACIFICATION"
-		$FACTION_TARGET$ ?= {
-			any_owned_story = {
-				type = story_cycle_harrying_of_the_north
-				var:pacification > 5
-				var:pacification > var:resistance
-			}
-		}
-		add = {
-			value = 0
-			if = {
-				limit = {
-					$FACTION_TARGET$ = {
-						any_owned_story = {
-							type = story_cycle_harrying_of_the_north
-							var:pacification > 5
-						}
-					}
-				}
-				add = -5
-			}
-			else_if = {
-				limit = {
-					$FACTION_TARGET$ = {
-						any_owned_story = {
-							type = story_cycle_harrying_of_the_north
-							var:pacification > 8
-						}
-					}
-				}
-				add = -10
-			}
-			else_if = {
-				limit = {
-					$FACTION_TARGET$ = {
-						any_owned_story = {
-							type = story_cycle_harrying_of_the_north
-							var:pacification > 11
-						}
-					}
-				}
-				add = -15
-			}
-			else_if = {
-				limit = {
-					$FACTION_TARGET$ = {
-						any_owned_story = {
-							type = story_cycle_harrying_of_the_north
-							var:pacification > 14
-						}
-					}
-				}
-				add = -20
-			}
-		}
-	}
+	# modifier = {
+	# 	desc = "FACTION_REASON_HARRYING_PACIFICATION"
+	# 	$FACTION_TARGET$ ?= {
+	# 		any_owned_story = {
+	# 			type = story_cycle_harrying_of_the_north
+	# 			var:pacification > 5
+	# 			var:pacification > var:resistance
+	# 		}
+	# 	}
+	# 	add = {
+	# 		value = 0
+	# 		if = {
+	# 			limit = { 
+	# 				$FACTION_TARGET$ = { 
+	# 					any_owned_story = {
+	# 						type = story_cycle_harrying_of_the_north
+	# 						var:pacification > 5
+	# 					}
+	# 				} 
+	# 			}
+	# 			add = -5
+	# 		}
+	# 		else_if = {
+	# 			limit = { 
+	# 				$FACTION_TARGET$ = { 
+	# 					any_owned_story = {
+	# 						type = story_cycle_harrying_of_the_north
+	# 						var:pacification > 8
+	# 					}
+	# 				} 
+	# 			}
+	# 			add = -10
+	# 		}
+	# 		else_if = {
+	# 			limit = { 
+	# 				$FACTION_TARGET$ = { 
+	# 					any_owned_story = {
+	# 						type = story_cycle_harrying_of_the_north
+	# 						var:pacification > 11
+	# 					}
+	# 				} 
+	# 			}
+	# 			add = -15
+	# 		}
+	# 		else_if = {
+	# 			limit = { 
+	# 				$FACTION_TARGET$ = { 
+	# 					any_owned_story = {
+	# 						type = story_cycle_harrying_of_the_north
+	# 						var:pacification > 14
+	# 					}
+	# 				} 
+	# 			}
+	# 			add = -20
+	# 		}
+	# 	}
+	# }
 
 	# Finally, multiplicative modifier for if they're Anglo-Saxon and you're Norman
-	modifier = {
-		desc = "FACTION_REASON_HARRYING_ANGLO_SAXON"
-		$FACTION_TARGET$ ?= {
-			AND = {
-				any_owned_story = {
-					type = story_cycle_harrying_of_the_north
-				}
-				culture = culture:norman
-			}
-		}
-		$FACTION_CLAIMANT$.culture ?= culture:anglo_saxon
-		factor = 1.5
-	}
+	# modifier = {
+	# 	desc = "FACTION_REASON_HARRYING_ANGLO_SAXON"
+	# 	$FACTION_TARGET$ ?= {
+	# 		AND = {
+	# 			any_owned_story = {
+	# 				type = story_cycle_harrying_of_the_north
+	# 			}
+	# 			culture = culture:norman
+	# 		}
+	# 	}
+	# 	$FACTION_CLAIMANT$.culture ?= culture:anglo_saxon
+	# 	factor = 1.5
+	# }
 
 	# Nomads choose a claimant per chaotic kurultai succession that they want, otherwise they go for other factions
 	modifier = {
