@@ -4161,7 +4161,18 @@ container = {
 	using = BuildingTypeTooltip
 
 	blockoverride "building_description_text" {
-		text = "BUILDING_TOOLTIP_TEXT"
+		text = "[BuildingType.GetEffectDescriptionWithoutNeedsOrMarketEffect( GetPlayer.Self )]"
+	}
+	blockoverride "building_market_effects" {
+		text_building_market_effects = {
+			margin_top = 8
+			fonttintcolor = "[TooltipInfo.GetTintColor]"
+
+			blockoverride "market_effects_source" {
+				visible = "[Not( StringIsEmpty( BuildingType.GetMarketEffectDescription( GetPlayer.Self ) ) )]"
+				tooltip = "BUILDING_TYPE_MARKET_EFFECTS_TOOLTIP"
+			}
+		}
 	}
 	blockoverride "building_needs" {
 		visible = "[Not( IsDataModelEmpty( BuildingType.GetNeeds ) )]"
@@ -4212,12 +4223,20 @@ template BuildingTypeTooltip {
 					using = DefaultTooltipText
 					max_width = 400
 					block "building_description_text" {
-						text = "BUILDING_HOLDING_TOOLTIP_TEXT"
+						text = "[BuildingType.GetEffectDescriptionAtProvinceWithoutNeedsOrMarketEffect( GetPlayer.Self, Holding.GetProvince )]"
 					}
 					fonttintcolor = "[TooltipInfo.GetTintColor]"
 				}
 
 				expand = {}
+			}
+
+			block "building_market_effects" {
+				text_building_market_effects = {
+					datacontext = "[Holding.GetProvince]"
+					margin_top = 8
+					fonttintcolor = "[TooltipInfo.GetTintColor]"
+				}
 			}
 
 			vbox = {
@@ -4253,8 +4272,28 @@ template DistrictTypeTooltip {
 			text = "[district|E]"
 		}
 		blockoverride "main_description" {
-			vbox_district_type_info = {}
+			vbox = {
+				layoutpolicy_horizontal = expanding
+				spacing = 16
+
+				cooltip_paragraph = {
+					visible = "[DistrictType.HasGameplayDescription]"
+					text = "[DistrictType.GetGameplayDescription]"
+				}
+
+				cooltip_paragraph = {
+					visible = "[DistrictType.HasFlavorDescription]"
+					text = "[DistrictType.GetFlavorDescription]"
+					margin = { 16 8 }
+					default_format = "#F"
+
+					background = {
+						using = Background_Area
+						alpha = 0.8
+			}
 		}
+	}
+}
 		blockoverride "header_additions" {
 			hbox = {
 				margin_right = 10
@@ -4269,33 +4308,6 @@ template DistrictTypeTooltip {
 		}
 	}
 }
-
-types DistrictTypeCooltip {
-	type vbox_district_type_info = vbox  {
-		# needs a DistrictType datacontext	
-		layoutpolicy_horizontal = expanding
-		spacing = 16
-
-		cooltip_paragraph = {
-			visible = "[DistrictType.HasGameplayDescription]"
-			text = "[DistrictType.GetGameplayDescription]"
-				}
-		cooltip_paragraph = {
-			
-			visible = "[DistrictType.HasFlavorDescription]"
-			text = "[DistrictType.GetFlavorDescription]"
-			margin = { 16 8 }
-			default_format = "#F"
-
-			background = {
-				using = Background_Area
-				alpha = 0.8
-			}
-		}
-	}
-}
-
-
 
 container = {
 	name = "ArmyTooltip"

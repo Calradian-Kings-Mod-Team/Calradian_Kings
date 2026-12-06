@@ -465,8 +465,17 @@ laamp_base_contract_schemes.0003 = {
 
 	# Acknowledge.
 	option = {
-		name = laamp_base_contract_schemes.0003.a
-		flavor = laamp_base_contract_schemes.0000.f.contract_concluded
+		name = {
+			text = {
+				first_valid = {
+					triggered_desc = {
+						trigger = { government_has_flag = government_is_merchant }
+						desc = laamp_base_contract_schemes.0003.a.merchant
+					}
+					desc = laamp_base_contract_schemes.0003.a
+				}
+			}
+		}
 
 		laamp_base_contract_schemes_acknowledge_failure_stress_effect = yes
 	}
@@ -1715,7 +1724,7 @@ laamp_base_contract_schemes.0043 = {
 ##################################################
 
 scripted_effect laamp_base_contract_schemes_0301_apply_rewards_effect = {
-	add_prestige = scope:prestige_gain
+	add_prestige = medium_prestige_value
 	reverse_add_opinion = {
 		target = scope:target
 		modifier = impressed_opinion
@@ -1724,13 +1733,9 @@ scripted_effect laamp_base_contract_schemes_0301_apply_rewards_effect = {
 }
 
 scripted_effect laamp_base_contract_schemes_0301_apply_penalties_effect = {
+	add_stress = medium_stress_gain
 	scope:scheme = {
 		add_scheme_modifier = { type = laamp_base_contract_schemes_0301_doubtful_stories_modifier }
-	}
-	reverse_add_opinion = {
-		target = scope:target
-		modifier = liar_opinion
-		opinion = -20
 	}
 }
 
@@ -1738,7 +1743,15 @@ scripted_effect laamp_base_contract_schemes_0301_apply_penalties_effect = {
 laamp_base_contract_schemes.0301 = {
 	type = character_event
 	title = laamp_base_contract_schemes.0301.t
-	desc = laamp_base_contract_schemes.0301.desc
+	desc = {
+		first_valid = {
+			triggered_desc = {
+				trigger = { government_has_flag = government_is_merchant }
+				desc = laamp_base_contract_schemes.0301.merchant
+			}
+			desc = laamp_base_contract_schemes.0301.desc
+		}
+	}
 	theme = diplomacy
 	left_portrait = {
 		character = root
@@ -1755,7 +1768,7 @@ laamp_base_contract_schemes.0301 = {
 
 	trigger = {
 		# DLC check.
-		has_ep3_dlc_trigger = yes
+		has_playable_adventurer_dlc_trigger = yes
 		# Standard checks.
 		scope:scheme = {
 			NOR = {
@@ -1777,54 +1790,6 @@ laamp_base_contract_schemes.0301 = {
 		}
 	}
 
-	# Diplo-duel for a good result.
-	option = {
-		name = laamp_base_contract_schemes.0301.a
-		
-		duel = {
-			skill = diplomacy
-			value = scope:duel_diff
-			# Your stories impress.
-			50 = {
-				compare_modifier = {
-					value = scope:duel_value
-					multiplier = 3.5
-					min = -49
-				}
-				min = 5
-				desc = laamp_base_contract_schemes.0301.a.tt.success
-				send_interface_toast = {
-					type = event_generic_good
-					title = laamp_base_contract_schemes.0301.a.tt.success
-					left_icon = scope:target
-					laamp_base_contract_schemes_0301_apply_rewards_effect = yes
-				}
-			}
-			# Your stories are lame.
-			50 = {
-				compare_modifier = {
-					value = scope:duel_value
-					multiplier = -3.5
-					min = -49
-				}
-				min = 5
-				desc = laamp_base_contract_schemes.0301.a.tt.failure
-				send_interface_toast = {
-					type = event_generic_bad
-					title = laamp_base_contract_schemes.0301.a.tt.failure
-					left_icon = scope:target
-					laamp_base_contract_schemes_0301_apply_penalties_effect = yes
-				}
-			}
-		}
-
-		# No stress here.
-		ai_chance = {
-			base = 1
-			ai_value_modifier = { ai_boldness = 1 }
-		}
-	}
-	
 	# Random roll it, with the odds going up or down according to your prestige level.
 	option = {
 		name = laamp_base_contract_schemes.0301.b
@@ -1907,14 +1872,14 @@ laamp_base_contract_schemes.0301 = {
 		}
 	}
 	
-	# Intrigue duel for a good result.
+	# Diplo-duel for a good result.
 	option = {
-		name = laamp_base_contract_schemes.0301.c
+		name = laamp_base_contract_schemes.0301.a
 		
 		duel = {
-			skill = intrigue
+			skill = diplomacy
 			value = scope:duel_diff
-			# Your lies deceive.
+			# Your stories impress.
 			50 = {
 				compare_modifier = {
 					value = scope:duel_value
@@ -1922,15 +1887,15 @@ laamp_base_contract_schemes.0301 = {
 					min = -49
 				}
 				min = 5
-				desc = laamp_base_contract_schemes.0301.c.tt.success
+				desc = laamp_base_contract_schemes.0301.a.tt.success
 				send_interface_toast = {
 					type = event_generic_good
-					title = laamp_base_contract_schemes.0301.c.tt.success
+					title = laamp_base_contract_schemes.0301.a.tt.success
 					left_icon = scope:target
 					laamp_base_contract_schemes_0301_apply_rewards_effect = yes
 				}
 			}
-			# They see right through you.
+			# Your stories are lame.
 			50 = {
 				compare_modifier = {
 					value = scope:duel_value
@@ -1938,23 +1903,20 @@ laamp_base_contract_schemes.0301 = {
 					min = -49
 				}
 				min = 5
-				desc = laamp_base_contract_schemes.0301.c.tt.failure
+				desc = laamp_base_contract_schemes.0301.a.tt.failure
 				send_interface_toast = {
 					type = event_generic_bad
-					title = laamp_base_contract_schemes.0301.c.tt.failure
+					title = laamp_base_contract_schemes.0301.a.tt.failure
 					left_icon = scope:target
 					laamp_base_contract_schemes_0301_apply_penalties_effect = yes
 				}
 			}
 		}
 
-		stress_and_fulfillment_impact = {
-			deceitful = miniscule_stress_impact_loss
-			honest = minor_stress_impact_gain
-		}
+		# No stress here.
 		ai_chance = {
 			base = 1
-			ai_value_modifier = { ai_honor = -1 }
+			ai_value_modifier = { ai_boldness = 1 }
 		}
 	}
 	
@@ -2100,7 +2062,7 @@ laamp_base_contract_schemes.0311 = {
 
 	trigger = {
 		# DLC check.
-		has_ep3_dlc_trigger = yes
+		has_playable_adventurer_dlc_trigger = yes
 		# Standard checks.
 		NOT = {
 			scope:scheme = { has_variable = had_event_laamp_base_contract_schemes_0311 }
@@ -2148,6 +2110,7 @@ laamp_base_contract_schemes.0311 = {
 	option = {
 		name = laamp_base_contract_schemes.0311.a
 		trigger = { exists = scope:exotic_culture }
+		reason = culture
 
 		duel = {
 			skill = diplomacy
@@ -2200,11 +2163,6 @@ laamp_base_contract_schemes.0311 = {
 							desc = laamp_base_contract_schemes.0311.a.tt.failure.cultural_acceptance
 						}
 					}
-					reverse_add_opinion = {
-						target = scope:target
-						modifier = liar_opinion
-						opinion = -20
-					}
 				}
 			}
 		}
@@ -2223,6 +2181,7 @@ laamp_base_contract_schemes.0311 = {
 	option = {
 		name = laamp_base_contract_schemes.0311.b
 		trigger = { exists = scope:exotic_faith }
+		reason = faith
 
 		duel = {
 			skill = learning
@@ -2288,9 +2247,16 @@ laamp_base_contract_schemes.0311 = {
 		}
 	}
 
-	# Intrigue duel to just fabricate stuff.
+	# Fallback
+	# Intrigue duel to just fabricate something
 	option = {
 		name = laamp_base_contract_schemes.0311.c
+		trigger = {
+			NOT = {
+				exists = scope:exotic_faith
+				exists = scope:exotic_culture
+			}
+		}
 
 		duel = {
 			skill = intrigue
@@ -2308,11 +2274,7 @@ laamp_base_contract_schemes.0311 = {
 					type = event_generic_good
 					title = laamp_base_contract_schemes.0311.c.tt.success
 					left_icon = scope:target
-					add_prestige = {
-						value = scope:prestige_gain
-						multiply = 0.5
-						ceiling = yes
-					}
+					add_prestige = medium_prestige_gain
 					reverse_add_opinion = {
 						target = scope:target
 						modifier = impressed_opinion
@@ -2334,11 +2296,6 @@ laamp_base_contract_schemes.0311 = {
 					title = laamp_base_contract_schemes.0311.c.tt.failure
 					left_icon = scope:target
 					add_stress = @laamp_base_contract_schemes_duel_stress_wager_value
-					reverse_add_opinion = {
-						target = scope:target
-						modifier = liar_opinion
-						opinion = -20
-					}
 				}
 			}
 		}
@@ -2357,14 +2314,9 @@ laamp_base_contract_schemes.0311 = {
 	option = {
 		name = laamp_base_contract_schemes.0311.d
 		
-		reverse_add_opinion = {
-			target = scope:target
-			modifier = insult_opinion
-			opinion = -10
-		}
+		add_stress = minor_stress_gain
 		add_prestige = minor_prestige_gain
 
-		# No stress here.
 		ai_chance = {
 			base = 1
 			ai_value_modifier = { ai_sociability = -1 }
@@ -2479,7 +2431,7 @@ laamp_base_contract_schemes.0321 = {
 
 	trigger = {
 		# DLC check.
-		has_ep3_dlc_trigger = yes
+		has_playable_adventurer_dlc_trigger = yes
 		# Standard checks.
 		NOT = {
 			scope:scheme = { has_variable = had_event_laamp_base_contract_schemes_0321 }
@@ -2797,7 +2749,7 @@ laamp_base_contract_schemes.0331 = {
 
 	trigger = {
 		# DLC check.
-		has_ep3_dlc_trigger = yes
+		has_playable_adventurer_dlc_trigger = yes
 		# Standard checks.
 		NOT = {
 			scope:scheme = { has_variable = had_event_laamp_base_contract_schemes_0331 }
@@ -3301,10 +3253,12 @@ laamp_base_contract_schemes.0541 = {
 
 	trigger = {
 		# DLC check.
-		has_ep3_dlc_trigger = yes
+		has_playable_adventurer_dlc_trigger = yes
 		# Standard checks.
-		NOT = {
+		NOR = {
 			scope:scheme = { has_variable = had_event_laamp_base_contract_schemes_0541 }
+			# Gives too much Prestige to Merchants
+			government_has_flag = government_is_merchant
 		}
 	}
 
@@ -3885,7 +3839,7 @@ laamp_base_contract_schemes.0551 = {
 
 	trigger = {
 		# DLC check.
-		has_ep3_dlc_trigger = yes
+		has_playable_adventurer_dlc_trigger = yes
 		# Standard checks.
 		NOT = {
 			scope:scheme = { has_variable = had_event_laamp_base_contract_schemes_0551 }
@@ -3898,7 +3852,10 @@ laamp_base_contract_schemes.0551 = {
 			}
 		}
 		scope:target = {
-			any_courtier_or_guest = { laamp_base_contract_schemes_0551_suitable_courtier_to_challenge_trigger = yes }
+			any_courtier_or_guest = {
+				count >= 2
+				laamp_base_contract_schemes_0551_suitable_courtier_to_challenge_trigger = yes
+			}
 		}
 	}
 
@@ -4204,9 +4161,8 @@ laamp_base_contract_schemes.0551 = {
 	option = {
 		name = laamp_base_contract_schemes.0551.g
 
-		add_prestige = miniscule_prestige_loss
-
 		stress_and_fulfillment_impact = {
+			base = minor_stress_impact_loss
 			shy = miniscule_stress_impact_loss
 			gregarious = minor_stress_impact_gain
 		}
@@ -4256,7 +4212,7 @@ laamp_base_contract_schemes.0561 = {
 
 	trigger = {
 		# DLC check.
-		has_ep3_dlc_trigger = yes
+		has_playable_adventurer_dlc_trigger = yes
 		# Standard checks.
 		NOT = {
 			scope:scheme = { has_variable = had_event_laamp_base_contract_schemes_0561 }
@@ -4468,11 +4424,7 @@ laamp_base_contract_schemes.0561 = {
 						modifier = annoyed_opinion
 						opinion = -50
 					}
-					reverse_add_opinion = {
-						target = scope:target
-						modifier = annoyed_opinion
-						opinion = -30
-					}
+					add_stress = medium_stress_gain
 				}
 			}
 		}
@@ -4543,11 +4495,7 @@ laamp_base_contract_schemes.0561 = {
 						modifier = annoyed_opinion
 						opinion = -50
 					}
-					reverse_add_opinion = {
-						target = scope:target
-						modifier = annoyed_opinion
-						opinion = -30
-					}
+					add_stress = medium_stress_gain
 				}
 			}
 		}
@@ -4673,7 +4621,7 @@ laamp_base_contract_schemes.0571 = {
 
 	trigger = {
 		# DLC check.
-		has_ep3_dlc_trigger = yes
+		has_playable_adventurer_dlc_trigger = yes
 		# Standard checks.
 		NOT = {
 			scope:scheme = { has_variable = had_event_laamp_base_contract_schemes_0571 }
@@ -6122,7 +6070,7 @@ laamp_base_contract_schemes.0781 = {
 
 	trigger = {
 		# DLC check.
-		has_ep3_dlc_trigger = yes
+		has_playable_adventurer_dlc_trigger = yes
 		# Standard checks.
 		NOT = {
 			scope:scheme = { has_variable = had_event_laamp_base_contract_schemes_0781 }
@@ -6494,7 +6442,7 @@ laamp_base_contract_schemes.0791 = {
 
 	trigger = {
 		# DLC check.
-		has_ep3_dlc_trigger = yes
+		has_playable_adventurer_dlc_trigger = yes
 		# Standard checks.
 		NOT = {
 			scope:scheme = { has_variable = had_event_laamp_base_contract_schemes_0791 }
@@ -7758,7 +7706,7 @@ laamp_base_contract_schemes.0801 = {
 
 	trigger = {
 		# DLC check.
-		has_ep3_dlc_trigger = yes
+		has_playable_adventurer_dlc_trigger = yes
 		# Standard checks.
 		NOT = {
 			scope:scheme = { has_variable = had_event_laamp_base_contract_schemes_0801 }
@@ -7990,7 +7938,7 @@ laamp_base_contract_schemes.0811 = {
 
 	trigger = {
 		# DLC check.
-		has_ep3_dlc_trigger = yes
+		has_playable_adventurer_dlc_trigger = yes
 		# Standard checks.
 		NOT = {
 			scope:scheme = { has_variable = had_event_laamp_base_contract_schemes_0801 }
@@ -8410,7 +8358,7 @@ laamp_base_contract_schemes.1002 = {
 		scope:employer.capital_county = {
 			# If we have less than full control in the capital, then boost that.
 			if = {
-				limit = { county_control < full_county_control }
+				limit = { county_control < county_control_baseline }
 				change_county_control = major_county_control_gain
 			}
 			# Else try to boost a neighbouring county.
@@ -10743,8 +10691,8 @@ laamp_base_contract_schemes.1302 = {
 		animation = steward
 	}
 	right_portrait = {
-		character = scope:recidivist
-		animation = map_fear
+		character = scope:employer
+		animation = admiration
 	}
 	override_background = { reference = throne_room }
 
@@ -11236,7 +11184,7 @@ laamp_base_contract_schemes.1782 = {
 				variable = laamps_tally
 				limit = {
 					holder ?= {
-						domicile = {
+						domicile ?= {
 							domicile_location.duchy = root.location.duchy
 							# Laamps with defences can't be ambushed — partially for verisimilitude, partially just to keep loc variants down.
 							NOT = { has_domicile_building_or_higher = camp_perimeter_01 }
@@ -12960,6 +12908,7 @@ laamp_base_contract_schemes.2033 = {
 			if = {
 				limit = { contract_employer_can_apply_county_modifier_trigger = yes }
 				capital_county = {
+					add_popular_opinion = -5
 					add_county_modifier = {
 						modifier = laamp_base_2031_failure_employer_modifier
 						years = 10
@@ -13533,16 +13482,17 @@ scripted_trigger laamp_base_contract_schemes_2301_would_lie_about_cash_trigger =
 	}
 }
 
-scripted_effect laamp_base_contract_schemes_2301_nab_quartermaster_effect = {
-	# Clean the quartermaster if they exist (in case they die between events).
-	clear_saved_scope = quartermaster
-	# Now nab 'em afresh.
+scripted_trigger has_available_quartermaster_trigger = {
 	court_position:quartermaster_camp_officer ?= {
-		if = {
-			limit = {
 				is_available_allow_travelling = yes
 				location = root.location
 			}
+}
+
+scripted_effect laamp_base_contract_schemes_2301_nab_quartermaster_effect = {
+	if = {
+		limit = { has_available_quartermaster_trigger = yes }
+		court_position:quartermaster_camp_officer ?= {
 			save_scope_as = quartermaster
 		}
 	}
@@ -13556,7 +13506,7 @@ laamp_base_contract_schemes.2301 = {
 	desc = {
 		desc = laamp_base_contract_schemes.2301.desc.intro
 		triggered_desc = {
-			trigger = { exists = scope:quartermaster }
+			trigger = { has_available_quartermaster_trigger = yes }
 			desc = laamp_base_contract_schemes.2301.desc.intro.has_quartermaster
 		}
 		desc = laamp_base_contract_schemes.2301.desc.midtro
@@ -14199,14 +14149,13 @@ laamp_base_contract_schemes.2311 = {
 		}
 		## Otherwise, we're looking at one of the others and need to roll for it.
 		else = {
+			scope:char_current = {
 			# Select a business for them to run.
 			random_list = {
 				100 = {
 					trigger = {
-						scope:char_current = {
 							NOT = { has_trait = compassionate }
 						}
-					}
 					save_scope_value_as = {
 						name = business
 						value = flag:armory
@@ -14219,10 +14168,8 @@ laamp_base_contract_schemes.2311 = {
 				}
 				100 = {
 					trigger = {
-						scope:char_current = {
 							NOT = { has_trait = cynical }
 						}
-					}
 					save_scope_value_as = {
 						name = business
 						value = flag:temple
@@ -14235,10 +14182,8 @@ laamp_base_contract_schemes.2311 = {
 				}
 				100 = {
 					trigger = {
-						scope:char_current = {
 							NOT = { has_trait = compassionate }
 						}
-					}
 					save_scope_value_as = {
 						name = business
 						value = flag:dungeon
@@ -14287,10 +14232,8 @@ laamp_base_contract_schemes.2311 = {
 				}
 				100 = {
 					trigger = {
-						scope:char_current = {
 							NOT = { has_trait = temperate }
 						}
-					}
 					save_scope_value_as = {
 						name = business
 						value = flag:tavern
@@ -14303,10 +14246,8 @@ laamp_base_contract_schemes.2311 = {
 				}
 				100 = {
 					trigger = {
-						scope:char_current = {
 							NOT = { has_trait = temperate }
 						}
-					}
 					save_scope_value_as = {
 						name = business
 						value = flag:bp1_kitchen_western
@@ -14319,10 +14260,8 @@ laamp_base_contract_schemes.2311 = {
 				}
 				100 = {
 					trigger = {
-						scope:char_current = {
 							NOT = { has_trait = generous }
 						}
-					}
 					save_scope_value_as = {
 						name = business
 						value = flag:market
@@ -14465,6 +14404,7 @@ laamp_base_contract_schemes.2311 = {
 				}
 			}
 		}
+		}
 		## Organise our portraits.
 		switch = {
 			trigger = scope:char_current
@@ -14491,6 +14431,88 @@ laamp_base_contract_schemes.2311 = {
 		}
 		# Note that we've seen this character.
 		scope:char_current = { add_to_list = investigated_persons_list }
+	}
+
+	# Huck quartermaster at the problem.
+	option = {
+		name = {
+			text = {
+				first_valid = {
+					triggered_desc = {
+						trigger = { has_available_quartermaster_trigger = yes }
+						desc = laamp_base_contract_schemes.2311.f.quartermaster_exists
+					}
+					desc = laamp_base_contract_schemes.2311.f.quartermaster_dnae_exist
+				}
+			}
+		}
+		trigger = { employs_court_position = quartermaster_camp_officer }
+		show_as_unavailable = { always = yes }
+		reason = have_quartermaster
+
+		save_scope_value_as = {
+			name = method
+			value = flag:quartermaster
+		}
+		scope:quartermaster ?= {
+			stress_and_fulfillment_impact = {
+				base = medium_stress_gain
+				greedy = minor_stress_impact_loss
+				diligent = minor_stress_impact_loss
+				generous = minor_stress_impact_gain
+				lazy = medium_stress_impact_gain
+			}
+		}
+		custom_tooltip = option_boilerplate.tt.officer_aptitude
+		# Extra exists check because otherwise show_as_unavailable'll cause errors.
+		if = {
+			limit = { has_available_quartermaster_trigger = yes }
+			random_list = {
+				0 = {
+					desc = option_boilerplate.tt.officer_aptitude.success
+					laamp_base_contract_schemes_2311_duel_success_effect = yes
+					# Raw aptitude.
+					modifier = {
+						add = {
+							scope:quartermaster ?= { add = "aptitude(quartermaster_camp_officer)" }
+							multiply = 20
+							min = 5
+							max = 95
+						}
+						always = yes
+					}
+				}
+				0 = {
+					desc = option_boilerplate.tt.officer_aptitude.failure
+					laamp_base_contract_schemes_2311_duel_failure_effect = yes
+					# Raw aptitude.
+					modifier = {
+						add = {
+							scope:quartermaster ?= { add = "aptitude(quartermaster_camp_officer)" }
+							multiply = -20
+							min = 5
+							max = 95
+						}
+						always = yes
+					}
+				}
+			}
+		}
+
+		stress_and_fulfillment_impact = {
+			lazy = minor_stress_impact_loss
+			diligent = minor_stress_impact_gain
+		}
+		ai_chance = {
+			base = 1
+			modifier = {
+				add = {
+					scope:quartermaster = { add = "aptitude(quartermaster_camp_officer)" }
+					multiply = 20
+				}
+				has_available_quartermaster_trigger = yes
+			}
+		}
 	}
 
 	# Stewardship to investigate.
@@ -14675,88 +14697,6 @@ laamp_base_contract_schemes.2311 = {
 		}
 	}
 	
-	# Huck quartermaster at the problem.
-	option = {
-		name = {
-			text = {
-				first_valid = {
-					triggered_desc = {
-						trigger = { exists = scope:quartermaster }
-						desc = laamp_base_contract_schemes.2311.f.quartermaster_exists
-					}
-					desc = laamp_base_contract_schemes.2311.f.quartermaster_dnae_exist
-				}
-			}
-		}
-		trigger = { employs_court_position = quartermaster_camp_officer }
-		show_as_unavailable = { always = yes }
-		reason = have_quartermaster
-
-		save_scope_value_as = {
-			name = method
-			value = flag:quartermaster
-		}
-		scope:quartermaster ?= {
-			stress_and_fulfillment_impact = {
-				base = medium_stress_gain
-				greedy = minor_stress_impact_loss
-				diligent = minor_stress_impact_loss
-				generous = minor_stress_impact_gain
-				lazy = medium_stress_impact_gain
-			}
-		}
-		custom_tooltip = option_boilerplate.tt.officer_aptitude
-		# Extra exists check because otherwise show_as_unavailable'll cause errors.
-		if = {
-			limit = { exists = scope:quartermaster }
-			random_list = {
-				0 = {
-					desc = option_boilerplate.tt.officer_aptitude.success
-					laamp_base_contract_schemes_2311_duel_success_effect = yes
-					# Raw aptitude.
-					modifier = {
-						add = {
-							scope:quartermaster ?= { add = "aptitude(quartermaster_camp_officer)" }
-							multiply = 20
-							min = 5
-							max = 95
-						}
-						always = yes
-					}
-				}
-				0 = {
-					desc = option_boilerplate.tt.officer_aptitude.failure
-					laamp_base_contract_schemes_2311_duel_failure_effect = yes
-					# Raw aptitude.
-					modifier = {
-						add = {
-							scope:quartermaster ?= { add = "aptitude(quartermaster_camp_officer)" }
-							multiply = -20
-							min = 5
-							max = 95
-						}
-						always = yes
-					}
-				}
-			}
-		}
-
-		stress_and_fulfillment_impact = {
-			lazy = minor_stress_impact_loss
-			diligent = minor_stress_impact_gain
-		}
-		ai_chance = {
-			base = 1
-			modifier = {
-				add = {
-					scope:quartermaster = { add = "aptitude(quartermaster_camp_officer)" }
-					multiply = 20
-				}
-				exists = scope:quartermaster
-			}
-		}
-	}
-
 	# Trigger our follow-up.
 	after = { trigger_event = laamp_base_contract_schemes.2312 }
 }
@@ -15822,9 +15762,11 @@ laamp_base_contract_schemes.2324 = {
 			save_scope_as = hopeful
 			random = {
 				chance = 50
-				trigger_event = {
-					id = laamp_base_contract_schemes.2331
-					years = { 3 6 }
+				root = {
+					trigger_event = {
+						id = laamp_base_contract_schemes.2331
+						years = { 3 6 }
+					}
 				}
 			}
 		}
@@ -16478,7 +16420,7 @@ laamp_base_contract_schemes.2541 = {
 					}
 					scope:location.county = {
 						if = {
-							limit = { county_control < 100 }
+							limit = { county_control < county_control_baseline }
 							change_county_control = medium_county_control_gain
 						}
 					}
@@ -16724,7 +16666,7 @@ laamp_base_contract_schemes.2541 = {
 					}
 					scope:location.county = {
 						if = {
-							limit = { county_control < 100 }
+							limit = { county_control < county_control_baseline }
 							change_county_control = medium_county_control_gain
 						}
 					}
@@ -17501,7 +17443,7 @@ scripted_effect laamp_base_contract_schemes_2661_standard_duel_win_effect = {
 				years = laamp_base_contract_schemes_2661_modifier_duration_value
 			}
 			if = {
-				limit = { county_control < 100 }
+				limit = { county_control < county_control_baseline }
 				change_county_control = medium_county_control_gain
 			}
 		}
@@ -17513,6 +17455,7 @@ scripted_effect laamp_base_contract_schemes_2661_standard_duel_loss_effect = {
 	if = {
 		limit = { laamp_base_contract_schemes_2661_apply_effects_unless_against_poor_innocent_player_trigger = yes }
 		scope:employer.primary_title.county = {
+			add_popular_opinion = -5
 			add_county_modifier = {
 				modifier = laamp_base_2031_failure_employer_modifier
 				years = laamp_base_contract_schemes_2661_modifier_duration_value
@@ -17532,7 +17475,7 @@ scripted_effect laamp_base_contract_schemes_2661_purpose_win_effect = {
 				years = laamp_base_contract_schemes_2661_modifier_duration_value
 			}
 			if = {
-				limit = { county_control < 100 }
+				limit = { county_control < county_control_baseline }
 				change_county_control = major_county_control_gain
 			}
 		}
@@ -17967,7 +17910,7 @@ scripted_effect laamp_base_contract_schemes_2666_standard_duel_win_effect = {
 				years = laamp_base_contract_schemes_2661_modifier_duration_value
 			}
 			if = {
-				limit = { county_control < 100 }
+				limit = { county_control < county_control_baseline }
 				change_county_control = medium_county_control_gain
 			}
 		}
@@ -17979,6 +17922,7 @@ scripted_effect laamp_base_contract_schemes_2666_standard_duel_loss_effect = {
 	if = {
 		limit = { laamp_base_contract_schemes_2661_apply_effects_unless_against_poor_innocent_player_trigger = yes }
 		scope:employer.primary_title.county = {
+			add_popular_opinion = -5
 			add_county_modifier = {
 				modifier = laamp_base_2031_failure_employer_modifier
 				years = laamp_base_contract_schemes_2661_modifier_duration_value
@@ -17998,7 +17942,7 @@ scripted_effect laamp_base_contract_schemes_2666_purpose_win_effect = {
 				years = laamp_base_contract_schemes_2661_modifier_duration_value
 			}
 			if = {
-				limit = { county_control < 100 }
+				limit = { county_control < county_control_baseline }
 				change_county_control = major_county_control_gain
 			}
 		}
@@ -18389,7 +18333,7 @@ scripted_effect laamp_base_contract_schemes_2671_standard_duel_win_effect = {
 				years = laamp_base_contract_schemes_2661_modifier_duration_value
 			}
 			if = {
-				limit = { county_control < 100 }
+				limit = { county_control < county_control_baseline }
 				change_county_control = medium_county_control_gain
 			}
 		}
@@ -18401,6 +18345,7 @@ scripted_effect laamp_base_contract_schemes_2671_standard_duel_loss_effect = {
 	if = {
 		limit = { laamp_base_contract_schemes_2661_apply_effects_unless_against_poor_innocent_player_trigger = yes }
 		scope:employer.primary_title.county = {
+			add_popular_opinion = -5
 			add_county_modifier = {
 				modifier = laamp_base_2071_failure_employer_modifier
 				years = laamp_base_contract_schemes_2661_modifier_duration_value
@@ -18845,7 +18790,7 @@ scripted_effect laamp_base_contract_schemes_2676_standard_duel_win_effect = {
 			}
 			county = {
 				if = {
-					limit = { county_control < 100 }
+					limit = { county_control < county_control_baseline }
 					change_county_control = medium_county_control_gain
 				}
 			}
@@ -18865,6 +18810,7 @@ scripted_effect laamp_base_contract_schemes_2676_standard_duel_loss_effect = {
 				}
 			}
 			county = {
+				add_popular_opinion = -5
 				if = {
 					limit = { county_control < 100 }
 					change_county_control = medium_county_control_loss
@@ -18887,7 +18833,7 @@ scripted_effect laamp_base_contract_schemes_2676_purpose_win_effect = {
 			}
 			county = {
 				if = {
-					limit = { county_control < 100 }
+					limit = { county_control < county_control_baseline }
 					change_county_control = major_county_control_gain
 				}
 			}
@@ -19346,7 +19292,7 @@ scripted_effect laamp_base_contract_schemes_2681_standard_duel_win_effect = {
 				years = laamp_base_contract_schemes_2661_modifier_duration_value
 			}
 			if = {
-				limit = { county_control < 100 }
+				limit = { county_control < county_control_baseline }
 				change_county_control = medium_county_control_gain
 			}
 		}
@@ -19358,6 +19304,7 @@ scripted_effect laamp_base_contract_schemes_2681_standard_duel_loss_effect = {
 	if = {
 		limit = { laamp_base_contract_schemes_2661_apply_effects_unless_against_poor_innocent_player_trigger = yes }
 		scope:employer.primary_title.county = {
+			add_popular_opinion = -5
 			add_county_modifier = {
 				modifier = laamp_base_2031_failure_employer_modifier
 				years = laamp_base_contract_schemes_2661_modifier_duration_value
@@ -19377,7 +19324,7 @@ scripted_effect laamp_base_contract_schemes_2681_purpose_win_effect = {
 				years = laamp_base_contract_schemes_2661_modifier_duration_value
 			}
 			if = {
-				limit = { county_control < 100 }
+				limit = { county_control < county_control_baseline }
 				change_county_control = major_county_control_gain
 			}
 		}
@@ -22689,12 +22636,12 @@ scripted_effect laamp_base_contract_schemes_3661_duel_success_effect = {
 					trigger = scope:business_type
 					flag:fallback = {
 						if = {
-							limit = { has_building_or_higher = workshops_01 }
-							destroy_or_downgrade_building_effect = { BUILDING = workshops }
+							limit = { has_building_or_higher = blacksmiths_forge_1 }
+							destroy_or_downgrade_district_building_effect = { BUILDING = blacksmiths_forge }
 						}
 						else_if = {
-							limit = { has_building_or_higher = blacksmiths_01 }
-							destroy_or_downgrade_ducal_building_effect = { BUILDING = blacksmiths }
+							limit = { has_building_or_higher = burgage_plots_1 }
+							destroy_or_downgrade_district_building_effect = { BUILDING = burgage_plots }
 						}
 						else = {
 							scope:destination_1 = { change_county_control = massive_county_control_loss }
@@ -22702,12 +22649,12 @@ scripted_effect laamp_base_contract_schemes_3661_duel_success_effect = {
 					}
 					flag:inn_exterior = {
 						if = {
-							limit = { has_building_or_higher = longhouses_01 }
-							destroy_or_downgrade_tribal_building_effect = { BUILDING = longhouses }
+							limit = { has_building_or_higher = travellers_inns_1 }
+							destroy_or_downgrade_district_building_effect = { BUILDING = travellers_inns }
 						}
 						else_if = {
-							limit = { has_building_or_higher = caravanserai_01 }
-							destroy_or_downgrade_building_effect = { BUILDING = caravanserai }
+							limit = { has_building_or_higher = roadside_inns_1 }
+							destroy_or_downgrade_district_building_effect = { BUILDING = roadside_inns }
 						}
 						else = {
 							scope:destination_1 = { change_county_control = massive_county_control_loss }
@@ -22715,12 +22662,12 @@ scripted_effect laamp_base_contract_schemes_3661_duel_success_effect = {
 					}
 					flag:relaxing_room = {
 						if = {
-							limit = { has_building_or_higher = leisure_palace_01 }
-							destroy_or_downgrade_ducal_building_effect = { BUILDING = leisure_palace }
+							limit = { has_building_or_higher = noble_townhouses_1 }
+							destroy_or_downgrade_district_building_effect = { BUILDING = noble_townhouses }
 						}
 						else_if = {
-							limit = { has_building_or_higher = royal_garden_01 }
-							destroy_or_downgrade_ducal_building_effect = { BUILDING = royal_garden }
+							limit = { has_building_or_higher = herbal_gardens_1 }
+							destroy_or_downgrade_district_building_effect = { BUILDING = herbal_gardens }
 						}
 						else = {
 							scope:destination_1 = { change_county_control = massive_county_control_loss }
@@ -22731,12 +22678,12 @@ scripted_effect laamp_base_contract_schemes_3661_duel_success_effect = {
 					}
 					flag:tavern = {
 						if = {
-							limit = { has_building_or_higher = longhouses_01 }
-							destroy_or_downgrade_tribal_building_effect = { BUILDING = longhouses }
+							limit = { has_building_or_higher = travellers_inns_1 }
+							destroy_or_downgrade_district_building_effect = { BUILDING = travellers_inns }
 						}
 						else_if = {
-							limit = { has_building_or_higher = caravanserai_01 }
-							destroy_or_downgrade_building_effect = { BUILDING = caravanserai }
+							limit = { has_building_or_higher = roadside_inns_1 }
+							destroy_or_downgrade_district_building_effect = { BUILDING = roadside_inns }
 						}
 						else = {
 							scope:destination_1 = { change_county_control = massive_county_control_loss }
@@ -22744,8 +22691,12 @@ scripted_effect laamp_base_contract_schemes_3661_duel_success_effect = {
 					}
 					flag:docks = {
 						if = {
-							limit = { has_building_or_higher = common_tradeport_01 }
-							destroy_or_downgrade_building_effect = { BUILDING = common_tradeport }
+							limit = { has_building_or_higher = wharf_1 }
+							destroy_or_downgrade_district_building_effect = { BUILDING = wharf }
+						}
+						else_if = {
+							limit = { has_building_or_higher = shipyards_1 }
+							destroy_or_downgrade_district_building_effect = { BUILDING = shipyards }
 						}
 						else = {
 							scope:destination_1 = { change_county_control = massive_county_control_loss }
@@ -22753,12 +22704,12 @@ scripted_effect laamp_base_contract_schemes_3661_duel_success_effect = {
 					}
 					flag:kennels = {
 						if = {
-							limit = { has_building_or_higher = farm_estates_01 }
-							destroy_or_downgrade_building_effect = { BUILDING = farm_estates }
+							limit = { has_building_or_higher = hunters_lodges_1 }
+							destroy_or_downgrade_district_building_effect = { BUILDING = hunters_lodges }
 						}
 						else_if = {
-							limit = { has_building_or_higher = hunting_grounds_01 }
-							destroy_or_downgrade_building_effect = { BUILDING = hunting_grounds }
+							limit = { has_building_or_higher = meadowlands_pastures_1 }
+							destroy_or_downgrade_district_building_effect = { BUILDING = meadowlands_pastures }
 						}
 						else = {
 							scope:destination_1 = { change_county_control = massive_county_control_loss }
@@ -22766,12 +22717,12 @@ scripted_effect laamp_base_contract_schemes_3661_duel_success_effect = {
 					}
 					flag:shrine = {
 						if = {
-							limit = { has_building_or_higher = monastic_schools_01 }
-							destroy_or_downgrade_building_effect = { BUILDING = monastic_schools }
+							limit = { has_building_or_higher = religious_school_1 }
+							destroy_or_downgrade_district_building_effect = { BUILDING = religious_school }
 						}
 						else_if = {
-							limit = { has_building_or_higher = outposts_01 }
-							destroy_or_downgrade_building_effect = { BUILDING = outposts }
+							limit = { has_building_or_higher = spiritual_endowment_1 }
+							destroy_or_downgrade_district_building_effect = { BUILDING = spiritual_endowment }
 						}
 						else = {
 							scope:destination_1 = { change_county_control = massive_county_control_loss }
@@ -22779,12 +22730,12 @@ scripted_effect laamp_base_contract_schemes_3661_duel_success_effect = {
 					}
 					flag:mews = {
 						if = {
-							limit = { has_building_or_higher = farm_estates_01 }
-							destroy_or_downgrade_building_effect = { BUILDING = farm_estates }
+							limit = { has_building_or_higher = hunters_lodges_1 }
+							destroy_or_downgrade_district_building_effect = { BUILDING = hunters_lodges }
 						}
 						else_if = {
-							limit = { has_building_or_higher = hunting_grounds_01 }
-							destroy_or_downgrade_building_effect = { BUILDING = hunting_grounds }
+							limit = { has_building_or_higher = meadowlands_pastures_1 }
+							destroy_or_downgrade_district_building_effect = { BUILDING = meadowlands_pastures }
 						}
 						else = {
 							scope:destination_1 = { change_county_control = massive_county_control_loss }
@@ -22792,8 +22743,12 @@ scripted_effect laamp_base_contract_schemes_3661_duel_success_effect = {
 					}
 					flag:bridge = {
 						if = {
-							limit = { has_building_or_higher = tax_assessor_01 }
-							destroy_or_downgrade_ducal_building_effect = { BUILDING = tax_assessor }
+							limit = { has_building_or_higher = local_bailiffs_1 }
+							destroy_or_downgrade_district_building_effect = { BUILDING = local_bailiffs }
+						}
+						else_if = {
+							limit = { has_building_or_higher = moneychangers_1 }
+							destroy_or_downgrade_district_building_effect = { BUILDING = moneychangers }
 						}
 						else = {
 							scope:destination_1 = { change_county_control = massive_county_control_loss }
@@ -22801,16 +22756,16 @@ scripted_effect laamp_base_contract_schemes_3661_duel_success_effect = {
 					}
 					flag:market = {
 						if = {
-							limit = { has_building_or_higher = market_villages_01 }
-							destroy_or_downgrade_tribal_building_effect = { BUILDING = market_villages }
+							limit = { has_building_or_higher = day_market_1 }
+							destroy_or_downgrade_district_building_effect = { BUILDING = day_market }
 						}
 						else_if = {
-							limit = { has_building_or_higher = guild_halls_01 }
-							destroy_or_downgrade_building_effect = { BUILDING = guild_halls }
+							limit = { has_building_or_higher = market_fairs_1 }
+							destroy_or_downgrade_district_building_effect = { BUILDING = market_fairs }
 						}
 						else_if = {
-							limit = { has_building_or_higher = workshops_01 }
-							destroy_or_downgrade_building_effect = { BUILDING = workshops }
+							limit = { has_building_or_higher = wholesale_market_1 }
+							destroy_or_downgrade_district_building_effect = { BUILDING = wholesale_market }
 						}
 						else = {
 							scope:destination_1 = { change_county_control = massive_county_control_loss }
@@ -24617,8 +24572,6 @@ laamp_base_contract_schemes.3781 = {
 		## Remove scope:rollee, so that they're not hanging around inappropriately.
 		### Which means first flagging them for loc.
 		scope:rollee ?= { save_scope_as = old_rollee }
-		### Then voiding them to remove their portrait.
-		clear_saved_scope = rollee
 		## Now roll.
 		random_list = {
 			# Prowess.
@@ -25093,9 +25046,12 @@ laamp_base_contract_schemes.3781 = {
 		# Only apply stress if we've not got our money's worth by this point.
 		if = {
 			limit = {
-				var:haul_actual <= {
-					value = var:haul_possible
-					multiply = 0.75
+				OR = {
+					NOT = { exists = var:haul_actual } # Coming back with nothing also counts as a bad haul
+					var:haul_actual <= {
+						value = var:haul_possible
+						multiply = 0.75
+					}
 				}
 			}
 			stress_and_fulfillment_impact = {
@@ -26720,6 +26676,7 @@ laamp_base_contract_schemes.5013 = {
 			if = {
 				limit = { contract_employer_can_apply_county_modifier_trigger = yes }
 				capital_county = {
+					add_popular_opinion = -5
 					add_county_modifier = {
 						modifier = laamp_base_5011_failure_employer_modifier
 						years = 10
@@ -28848,8 +28805,6 @@ laamp_base_contract_schemes.5901 = {
 			}
 		}
 		# Grab a tertiary rollee.
-		## Remove any old one we might have.
-		clear_saved_scope = rollee
 		## Try to nab a new one.
 		random_list = {
 			100 = {
@@ -29745,10 +29700,7 @@ laamp_base_contract_schemes.6022 = {
 			if = {
 				limit = { contract_employer_can_apply_county_modifier_trigger = yes }
 				capital_county = {
-					add_county_modifier = {
-						modifier = laamp_base_6021_success_employer_modifier
-						years = 10
-					}
+					add_popular_opinion = 10
 				}
 			}
 		}
