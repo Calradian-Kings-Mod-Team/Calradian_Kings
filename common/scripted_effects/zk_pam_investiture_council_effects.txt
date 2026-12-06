@@ -41,3 +41,50 @@ pam_investiture_update_vote_estimate_effect = {
 		}
 	}
 }
+
+# Tally and fallback both use this on the faith
+pam_resolve_investiture_crisis_effect = {
+	if = {
+		limit = {
+			religious_head_title ?= title:k_darusan
+			has_doctrine = doctrine_clerical_succession_conditional
+			situation:guelph_ghibelline ?= {
+				situation_top_has_catalyst = catalyst_gg_investiture_council_settled
+				NOT = { has_variable = gg_investiture_settled }
+			}
+		}
+		situation:guelph_ghibelline = { set_variable = gg_investiture_settled }
+		gg_untargeted_reconciliation_catalyst_effect = { CATALYST = catalyst_gg_investiture_council_settled }
+	}
+	# Swap hidden so the conclusion "Effects from ..." readout shows only the "Replaced X with Y" tooltip below.
+	hidden_effect = {
+		if = { limit = { has_doctrine = doctrine_clerical_succession_conditional } remove_doctrine = doctrine_clerical_succession_conditional }
+		add_doctrine = $DOCTRINE$
+		# add_doctrine hits only the main rite
+		every_faith_rite = {
+			limit = { rite_has_doctrine = doctrine_clerical_succession_conditional }
+			change_rite_doctrine = $DOCTRINE$
+		}
+	}
+	custom_tooltip = pam_investiture_resolution_$WINNER$_tt
+
+	# Bookkeeping hidden too, so the conclusion readout shows only the ruling above, not the faith-wide cleanup.
+	hidden_effect = {
+		# Clear committed stances (kowtow / CB) and the kowtow modifier across the faith.
+		every_faith_character = {
+			limit = {
+				OR = {
+					has_variable = investiture_stance
+					has_character_modifier = pam_kowtowed_to_pope_modifier
+				}
+			}
+			if = { limit = { has_variable = investiture_stance } remove_variable = investiture_stance }
+			if = { limit = { has_character_modifier = pam_kowtowed_to_pope_modifier } remove_character_modifier = pam_kowtowed_to_pope_modifier }
+		}
+
+		# Clear the pending-council signal so the situation no longer nudges a host.
+		if = { limit = { has_variable = investiture_council_pending } remove_variable = investiture_council_pending }
+	}
+
+	# Does not move the situation phase (only the tally does) so the fallback cannot change the chapter
+}

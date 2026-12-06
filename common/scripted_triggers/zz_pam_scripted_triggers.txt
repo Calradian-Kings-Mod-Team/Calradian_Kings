@@ -314,6 +314,28 @@ pam_the_christian_church_ruler_died_in_battle_against_non_christian_catalyst_tri
 		situation_top_has_catalyst = catalyst_the_christian_church_ruler_died_in_battle_against_non_christian
 	}
 }
+# Rite scope. $NEW$ and $DROPPED$ are tenet scopes.
+# can_pick still sees $DROPPED$. This is that check once $DROPPED$ is set aside.
+pam_rite_can_swap_exclusive_ascetic_tenet_trigger = {
+	$NEW$ = { pam_tenet_is_exclusive_ascetic_tenet_trigger = yes }
+	$DROPPED$ = {
+		pam_tenet_is_exclusive_ascetic_tenet_trigger = yes
+		NOT = { this = $NEW$ }
+	}
+	rite_has_tenet = $DROPPED$
+	# any_rite_tenet already walks this rite's core tenets. status would filter by the main rite instead.
+	NOT = {
+		any_rite_tenet = {
+			count >= 2
+			pam_tenet_is_exclusive_ascetic_tenet_trigger = yes
+		}
+	}
+	trigger_if = {
+		limit = { $NEW$ = { pam_tenet_is_christian_exclusive_ascetic_tenet_trigger = yes } }
+		faith = { religion = religion:calradian_religion }
+		has_pam_dlc_trigger = yes
+	}
+}
 
 # Holder of the Byzantine Empire (or Eastern Roman hegemony) with a non-Christian religion
 pam_byzantine_emperor_non_christian_trigger = {
@@ -346,6 +368,14 @@ pam_is_western_christian_trigger = {
 	faith.religion = religion:calradian_religion
 	rite = {
 		rite_has_doctrine = special_doctrine_is_western_christian_faith
+	}
+}
+# Character scope. The College is a faith-locked doctrine (Catholicism).
+pam_can_hold_cardinalate_trigger = {
+	faith ?= { has_doctrine_parameter = has_clerical_electors }
+	trigger_if = {
+		limit = { NOT = { has_global_variable = pam_great_schism_decision_taken } }
+		NOT = { has_title = title:d_et_lycaron }
 	}
 }
 
@@ -545,7 +575,7 @@ pam_can_expand_clerical_region_after_war_trigger = {
 								this = scope:target
 								NOT = {
 									holder = {
-										faith = scope:puppet_or_actor.faith
+										faith = scope:archbishop_temp.faith #Unop Use the cleric this runs in, as puppet_or_actor is not set on holy war victory
 									}
 								}
 							}
@@ -573,7 +603,7 @@ pam_can_expand_clerical_region_after_war_trigger = {
 							OR = {
 								this = $HEATHEN$
 								target_is_liege_or_above = $HEATHEN$
-								faith = scope:puppet_or_actor.faith
+								faith = scope:archbishop_temp.faith #Unop Use the cleric this runs in, as puppet_or_actor is not set on holy war victory
 							}
 						}
 					}
@@ -598,7 +628,7 @@ pam_can_expand_clerical_region_after_war_trigger = {
 								OR = {
 									this = $HEATHEN$
 									target_is_liege_or_above = $HEATHEN$
-									faith = scope:puppet_or_actor.faith
+									faith = scope:archbishop_temp.faith #Unop Use the cleric this runs in, as puppet_or_actor is not set on holy war victory
 								}
 							}
 						}
@@ -777,19 +807,6 @@ valid_holy_war_incited_attacker_trigger = {
 	# 	}
 	# 	are_holy_wars_disabled_in_struggle_phase_trigger = yes
 	# }
-}
-actor_incite_holy_war_shown_trigger = {
-	is_ruler = yes
-	OR = {
-		government_has_flag = government_is_ecclesiastical
-		this = religious_head_or_challenger
-	}
-	rite = { #Unop: Check rite, not faith (main rite only)
-		NOR = {
-			rite_has_parameter = holy_wars_forbidden #Unop: Rite check
-			rite_has_parameter = unreformed #Unop: Rite check
-		}
-	}
 }
 
 pam_request_white_peace_enemy_trigger = {
@@ -1088,6 +1105,19 @@ pam_valid_excommunication_target_trigger = {
 		}
 	}
 }
+actor_incite_holy_war_shown_trigger = {
+	OR = {
+		government_has_flag = government_is_ecclesiastical
+		this = religious_head_or_challenger
+	}
+	is_ruler = yes
+	rite = { #Unop: Check rite, not faith (main rite only)
+		NOR = {
+			rite_has_parameter = holy_wars_forbidden #Unop: Rite check
+			rite_has_parameter = unreformed #Unop: Rite check
+		}
+	}
+}
 
 pam_college_of_cardinals_election_active_trigger = {
 	exists = title:k_darusan
@@ -1146,7 +1176,7 @@ pam_college_election_title_has_electors_trigger = {
 	}
 	trigger_else = {
 		# A higher tier primary title takes over the realm election from the Papacy
-		title:k_papal_state = {
+		title:k_darusan = {
 			OR = {
 				any_elector = {}
 				holder ?= { primary_title = { any_elector = {} } }
