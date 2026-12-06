@@ -3584,3 +3584,158 @@ clerical_hesitation_sub_value = {
 		add = 1
 	}
 }
+
+# Chance of adding one more regular district. Used when starting from a bookmark. Done before filling building slots.
+# root = province
+# scope:county = county
+# scope:holder = holder
+fill_district_slot_chance = {
+	value = 15
+	if = {
+		limit = {
+			current_date < 976.1.1
+		}
+		subtract = 10
+	}
+	if = {
+		limit = {
+			has_building_or_higher = tribe_01
+		}
+		subtract = 10000
+	}
+	if = {
+		limit = {
+			num_districts >= province_regular_district_slot_limit
+		}
+		subtract = 10000
+	}
+	multiply = {
+		value = county.prosperity_rate_modifier
+		max = 1.5
+		min = 0.85
+	}
+}
+
+# Chance of filling one more building slot. Used when starting from a bookmark
+# root = province
+# scope:county = county
+# scope:holder = holder
+fill_building_slot_chance = {
+	value = 60
+	if = {
+		limit = {
+			current_date < 1066.1.1
+		}
+		subtract = 30
+	}
+	if = {
+		limit = {
+			has_building_or_higher = tribe_01
+		}
+		subtract = 10000
+	}
+	if = {
+		limit = {
+			has_special_district = yes
+			NOT = {
+				# has_building_or_higher = hadrians_wall_01
+				# has_building_or_higher = offas_dyke_01
+				# has_building_or_higher = stonehenge_01
+				has_building_or_higher = the_pyramids_01
+				# has_building_or_higher = the_colosseum_01
+			}
+			num_buildings <= 1
+		}
+		add = 35
+	}
+	add = {
+		value = county.prosperity_level
+		multiply = 1.5
+		max = 35
+	}
+	multiply = {
+		value = county.prosperity_rate_modifier
+		max = 1.5
+		min = 0.85
+	}
+	if = {
+		limit = {
+			province_size > 100
+		}
+		add = { #0.5 - 50
+			value = province_size
+			divide = 20
+		}
+	}
+	if = {
+		limit = {
+			num_buildings >= 5
+		}
+		subtract = {
+			value = 50
+			multiply = num_buildings
+		}
+	}
+	if = {
+		limit = {
+			any_built_regular_district = {
+				count = district_slots
+			}
+			any_built_regular_district = {
+				count > 1
+				free_building_slots < 1
+			}
+		}
+		subtract = 10000
+	}
+}
+
+# Chance of upgrading one more building. Used when starting from a bookmark. Done after filling out building slots
+upgrade_building_chance = {
+	value = 850
+	if = { # Very few upgraded buildings in 867
+		limit = {
+			current_date < 1066.1.1
+		}
+		subtract = 145
+	}
+	if = {
+		limit = {
+			has_building_or_higher = tribe_01
+		}
+		subtract = 10000
+	}
+
+	if = {
+		limit = {
+			has_building_with_flag = food_district_building
+		}
+		add = 50
+	}
+
+	#More upgrades for higher prosperity
+
+	add = {
+		value = county.prosperity_level
+		multiply = 1.5
+		max = 35
+	}
+	multiply = {
+		value = county.prosperity_rate_modifier
+		max = 1.5
+		min = 0.85
+	}
+	if = {
+		limit = {
+			current_date < 976.1.1
+			combined_building_level >= 6
+		}
+		subtract = 10000
+	}
+	if = {
+		limit = {
+			combined_building_level >= 8
+		}
+		subtract = 10000
+	}
+}
