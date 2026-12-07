@@ -559,9 +559,9 @@ ep3_governor_yearly.3001 = {
 scripted_trigger ep3_governor_yearly_3002_tax_farmer_trigger = {
 	age >= 18
 	is_available = yes
-	save_temporary_scope_as = tax_farmer
+	save_temporary_scope_as = tax_farmer_candidate
 	root.faith = {
-		has_dominant_ruling_gender = scope:tax_farmer
+		has_dominant_ruling_gender = scope:tax_farmer_candidate
 	}
 	NOT = {
 		this = root.cp:councillor_court_chaplain
@@ -580,6 +580,15 @@ ep3_governor_yearly.3002 = {
 					scope:tax_farmer.culture = { has_cultural_pillar = language_calradic }
 				}
 				desc = ep3_governor_yearly.3002_insult_greek
+			}
+			triggered_desc = {
+				trigger = {
+					scope:tax_farmer.culture = { has_cultural_pillar = language_kohayak }
+					scope:landlord = {
+						is_female = no
+					}
+				}
+				desc = ep3_governor_yearly.3002_insult_armenian
 			}
 			desc = ep3_governor_yearly.3002_insult_generic
 		}
@@ -939,11 +948,10 @@ ep3_governor_yearly.3002 = {
 					has_character_flag = vast_lands_stolen
 				}
 			}
-			add_character_flag = {
-				flag = ep3_governor_yearly_3002_landlord_wins
+			add_character_modifier = {
+				modifier = ep3_governor_yearly_3002_landlord_wins_modifier
 				years = 10
 			}
-			custom_tooltip = ep3_governor_yearly.3000_governance_loss
 			show_as_tooltip = {
 				scope:landlord.house = {
 					add_house_modifier = {
@@ -954,11 +962,10 @@ ep3_governor_yearly.3002 = {
 			}
 		}
 		else = {
-			add_character_flag = {
-				flag = ep3_governor_yearly_3002_landlord_fight
+			add_character_modifier = {
+				modifier = ep3_governor_yearly_3002_landlord_fight_modifier
 				years = 10
 			}
-			custom_tooltip = ep3_governor_yearly.3000_miniscule_governance_loss
 			show_as_tooltip = {
 				scope:landlord.house = {
 					add_house_modifier = {
@@ -1016,11 +1023,10 @@ ep3_governor_yearly.3002 = {
 					has_character_flag = vast_lands_stolen
 				}
 			}
-			add_character_flag = {
-				flag = ep3_governor_yearly_3002_landlord_dominates
+			add_character_modifier = {
+				modifier = ep3_governor_yearly_3002_landlord_dominates_modifier
 				years = 10
 			}
-			custom_tooltip = ep3_governor_yearly.3000_major_governance_loss
 			show_as_tooltip = {
 				scope:landlord.house = {
 					add_house_modifier = {
@@ -1031,11 +1037,10 @@ ep3_governor_yearly.3002 = {
 			}
 		}
 		else = {
-			add_character_flag = {
-				flag = ep3_governor_yearly_3002_landlord_wins
+			add_character_modifier = {
+				modifier = ep3_governor_yearly_3002_landlord_wins_modifier
 				years = 10
 			}
-			custom_tooltip = ep3_governor_yearly.3000_governance_loss
 			show_as_tooltip = {
 				scope:landlord.house = {
 					add_house_modifier = {
@@ -1195,9 +1200,9 @@ ep3_governor_yearly.3003 = {
 						scope:governor = { has_character_flag = governor_becomes_rival }
 					}
 					scope:governor = {
-						set_relation_rival = {
-							target = root
-							reason = rival_accused_of_stealing_land
+						set_relation_rival_effect = {
+						    TARGET = root
+						    REASON = rival_accused_of_stealing_land
 						}
 					}
 				}
@@ -2976,7 +2981,7 @@ ep3_governor_yearly.3030 = {
 		is_at_war = no
 		age >= 12
 		capital_county = {
-			county_control >= 100
+			county_control >= county_control_baseline
 		}
 		primary_title = {
 			NOT = {
@@ -2991,7 +2996,7 @@ ep3_governor_yearly.3030 = {
 				}
 			}
 			capital_county = {
-				county_control >= 100
+				county_control >= county_control_baseline
 			}
 		}
 		OR = {
@@ -3007,7 +3012,7 @@ ep3_governor_yearly.3030 = {
 		}
 		NOT = {
 			any_sub_realm_county = {
-				any_province = {
+				any_county_province = {
 					any_province_epidemic = { }
 				}
 			}
@@ -5068,13 +5073,12 @@ ep3_governor_yearly.3050 = {
 		if = {
 			limit = {
 				is_governor = yes
-				NOT = { has_character_flag = ep3_governor_yearly_3050_neglect_duties }
+				NOT = { has_character_modifier = ep3_governor_yearly_3050_neglect_duties_modifier }
 			}
 			change_influence = medium_influence_gain
 			#Lose governor efficiency
-			custom_tooltip = ep3_governor_yearly_3050_neglect_duties_tooltip
-			add_character_flag = {
-				flag = ep3_governor_yearly_3050_neglect_duties
+			add_character_modifier = {
+				modifier = ep3_governor_yearly_3050_neglect_duties_modifier
 				years = 10
 			}
 		}
@@ -5432,9 +5436,7 @@ ep3_governor_yearly.3060 = {
 						is_in_army = yes
 					}
 					#Is not at sea
-					location.county = {
-						exists = holder
-					}
+					exists = location.county.holder
 				}
 			}
 			scope:emperor = {
@@ -5467,7 +5469,6 @@ ep3_governor_yearly.3060 = {
 				has_relation_friend = scope:emperor
 				has_relation_potential_friend = scope:emperor
 				has_relation_lover = scope:emperor
-				has_relation_soulmate = scope:emperor
 				is_allied_to = scope:emperor
 				is_close_family_of = scope:emperor
 				house = scope:emperor.house
@@ -5488,7 +5489,13 @@ ep3_governor_yearly.3060 = {
 				}
 			}
 			add_gold = medium_gold_value
-			change_influence = medium_influence_gain
+			if = {
+				limit = { government_has_flag = government_has_influence }
+				change_influence = medium_influence_gain
+			}
+			else = {
+				add_piety = medium_piety_gain
+			}
 			custom_tooltip = ep3_succession_high_legitimacy_tooltip
 		}
 		else_if = {
@@ -5498,7 +5505,13 @@ ep3_governor_yearly.3060 = {
 				}
 			}
 			add_gold = medium_gold_value
-			change_influence = minor_influence_gain
+			if = {
+				limit = { government_has_flag = government_has_influence }
+				change_influence = minor_influence_gain
+			}
+			else = {
+				add_piety = minor_piety_gain
+			}
 			custom_tooltip = ep3_succession_high_legitimacy_tooltip
 		}
 		else_if = {
@@ -5554,7 +5567,13 @@ ep3_governor_yearly.3060 = {
 				}
 			}
 			add_gold = tiny_gold_value
-			change_influence = miniscule_influence_loss
+			if = {
+				limit = { government_has_flag = government_has_influence }
+				change_influence = miniscule_influence_loss
+			}
+			else = {
+				add_piety = miniscule_piety_loss
+			}
 			custom_tooltip = ep3_succession_low_legitimacy_tooltip
 		}
 		hidden_effect = {
@@ -5734,7 +5753,13 @@ ep3_governor_yearly.3060 = {
 					}
 				}
 			}
-			change_influence = major_influence_loss
+			if = {
+				limit = { government_has_flag = government_has_influence }
+				change_influence = major_influence_loss
+			}
+			else = {
+				add_piety = major_piety_loss
+			}
 			scope:emperor = {
 				add_opinion = {
 					modifier = opposition_opinion
@@ -5797,7 +5822,13 @@ ep3_governor_yearly.3060 = {
 					}
 				}
 			}
-			change_influence = medium_influence_loss
+			if = {
+				limit = { government_has_flag = government_has_influence }
+				change_influence = medium_influence_loss
+			}
+			else = {
+				add_piety = medium_piety_loss
+			}
 			scope:emperor = {
 				add_opinion = {
 					modifier = opposition_opinion
@@ -5858,7 +5889,13 @@ ep3_governor_yearly.3060 = {
 				}
 			}
 			add_prestige = medium_prestige_gain
-			change_influence = miniscule_influence_gain
+			if = {
+				limit = { government_has_flag = government_has_influence }
+				change_influence = miniscule_influence_gain
+			}
+			else = {
+				add_piety = miniscule_piety_gain
+			}
 			scope:emperor = {
 				add_opinion = {
 					modifier = opposition_opinion
@@ -5892,7 +5929,13 @@ ep3_governor_yearly.3060 = {
 				}
 			}
 			add_prestige = minor_prestige_gain
-			change_influence = minor_influence_gain
+			if = {
+				limit = { government_has_flag = government_has_influence }
+				change_influence = minor_influence_gain
+			}
+			else = {
+				add_piety = minor_piety_gain
+			}
 			scope:emperor = {
 				add_opinion = {
 					modifier = opposition_opinion
@@ -5926,7 +5969,13 @@ ep3_governor_yearly.3060 = {
 				}
 			}
 			add_prestige = miniscule_prestige_gain
-			change_influence = medium_influence_gain
+			if = {
+				limit = { government_has_flag = government_has_influence }
+				change_influence = medium_influence_gain
+			}
+			else = {
+				add_piety = medium_piety_gain
+			}
 			scope:emperor = {
 				add_opinion = {
 					modifier = opposition_opinion
@@ -5937,7 +5986,13 @@ ep3_governor_yearly.3060 = {
 			custom_tooltip = ep3_succession_low_legitimacy_tooltip
 		}
 		else = {
-			change_influence = medium_influence_gain
+			if = {
+				limit = { government_has_flag = government_has_influence }
+				change_influence = medium_influence_gain
+			}
+			else = {
+				add_piety = medium_piety_gain
+			}
 			scope:emperor = {
 				add_opinion = {
 					modifier = opposition_opinion
@@ -6143,7 +6198,13 @@ ep3_governor_yearly.3060 = {
 					legitimacy_level >= 5
 				}
 			}
-			change_influence = medium_influence_gain
+			if = {
+				limit = { government_has_flag = government_has_influence }
+				change_influence = medium_influence_gain
+			}
+			else = {
+				add_piety = medium_piety_gain
+			}
 			custom_tooltip = ep3_succession_high_legitimacy_tooltip
 		}
 		else_if = {
@@ -6157,7 +6218,13 @@ ep3_governor_yearly.3060 = {
 				target = scope:emperor
 				opinion = 10
 			}
-			change_influence = minor_influence_gain
+			if = {
+				limit = { government_has_flag = government_has_influence }
+				change_influence = minor_influence_gain
+			}
+			else = {
+				add_piety = minor_piety_gain
+			}
 			custom_tooltip = ep3_succession_high_legitimacy_tooltip
 		}
 		else_if = {
@@ -6166,7 +6233,13 @@ ep3_governor_yearly.3060 = {
 					legitimacy_level >= 3
 				}
 			}
-			change_influence = miniscule_influence_loss
+			if = {
+				limit = { government_has_flag = government_has_influence }
+				change_influence = miniscule_influence_loss
+			}
+			else = {
+				add_piety = miniscule_piety_loss
+			}
 			reverse_add_opinion = {
 				modifier = support_opinion
 				target = scope:emperor
@@ -6179,7 +6252,13 @@ ep3_governor_yearly.3060 = {
 					legitimacy_level >= 2
 				}
 			}
-			change_influence = minor_influence_loss
+			if = {
+				limit = { government_has_flag = government_has_influence }
+				change_influence = minor_influence_loss
+			}
+			else = {
+				add_piety = minor_piety_loss
+			}
 			scope:emperor = {
 				add_opinion = {
 					modifier = support_opinion
@@ -6201,7 +6280,13 @@ ep3_governor_yearly.3060 = {
 					opinion = 30
 				}
 			}
-			change_influence = medium_influence_loss
+			if = {
+				limit = { government_has_flag = government_has_influence }
+				change_influence = medium_influence_loss
+			}
+			else = {
+				add_piety = medium_piety_loss
+			}
 			custom_tooltip = ep3_succession_low_legitimacy_tooltip
 		}
 		else = {
@@ -6212,7 +6297,13 @@ ep3_governor_yearly.3060 = {
 					opinion = 50
 				}
 			}
-			change_influence = major_influence_loss
+			if = {
+				limit = { government_has_flag = government_has_influence }
+				change_influence = major_influence_loss
+			}
+			else = {
+				add_piety = major_piety_loss
+			}
 			custom_tooltip = ep3_succession_low_legitimacy_tooltip
 		}
 		hidden_effect = {
@@ -7122,7 +7213,6 @@ ep3_governor_yearly.3070 = {
 			add_character_modifier = {
 				modifier = contented_governing_countrymen_modifier
 				years = 10
-				desc = contented_governing_countrymen_modifier_tooltip
 			}
 		}
 		change_influence = minor_influence_loss
@@ -7462,11 +7552,10 @@ ep3_governor_yearly.3080 = {
 			}
 		}
 		else = {
-			add_character_flag = {
-				flag = ep3_governor_ignored_isolation
+			add_character_modifier = {
+				modifier = ep3_governor_yearly_3080_ignored_isolation_modifier
 				years = 5
 			}
-			custom_tooltip = ep3_governor_ignored_isolation_tooltip
 		}
 	}
 	#Long-term improvements are needed or this will only happen again
@@ -7522,9 +7611,7 @@ ep3_governor_yearly.3080 = {
 		add_character_modifier = {
 			modifier = ep3_anxious_for_new_assignment_modifier
 			years = 5
-			desc = ep3_anxious_for_new_assignment_desc
 		}
-		custom_tooltip = ep3_anxious_for_new_assignment_tooltip
 		stress_and_fulfillment_impact = {
 			diligent = medium_stress_impact_gain
 			just = medium_stress_impact_gain
@@ -7701,8 +7788,10 @@ ep3_governor_yearly.3080 = {
 					type = event_toast_effect_good
 					title = ep3_governor_yearly.3080.d.success
 					increase_governance_effect = { VALUE = 10 }
-					remove_character_flag = ep3_governor_ignored_isolation
-					custom_tooltip = ep3_governor_ignored_isolation_removal_tooltip
+					if = {
+						limit = { has_character_modifier = ep3_governor_yearly_3080_ignored_isolation_modifier }
+						remove_character_modifier = ep3_governor_yearly_3080_ignored_isolation_modifier
+					}
 				}
 			}
 			35 = { #You find nothing
@@ -8999,9 +9088,7 @@ ep3_governor_yearly.3100 = {
 		add_character_modifier = {
 			modifier = ep3_ignoring_realm_decline_modifier
 			years = 10
-			desc = ep3_ignoring_realm_decline_tooltip
 		}
-		custom_tooltip = ep3_ignoring_realm_decline_years_tooltip
 		random_list = {
 			45 = {
 				add_stress = minor_stress_impact_loss
