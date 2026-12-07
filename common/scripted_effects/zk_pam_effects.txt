@@ -677,33 +677,6 @@ divorce_holy_order_lease_effect = {
 	}
 }
 
-# on_rite_created. scope:new_rite must exist; root is founder.
-pam_tenet_popularity_on_rite_created_effect = {
-	if = { #Unop: on_rite_created does not provide scope:new_rite
-		limit = { NOT = { exists = scope:new_rite } }
-		rite ?= { save_scope_as = new_rite }
-	}
-	if = {
-		limit = {
-			scope:new_rite.faith ?= { has_tenet_popularity_trigger = yes }
-		}
-		root = { save_scope_as = rite_founder }
-		scope:new_rite = {
-			save_scope_as = created_rite
-			every_rite_tenet = {
-				status = core
-				save_scope_as = tenet
-				scope:created_rite.faith = {
-					change_tenet_popularity = {
-						target = scope:tenet
-						change = scope:created_rite.tenet_popularity_rite_created_gain
-					}
-				}
-			}
-		}
-	}
-}
-
 pam_pope_core_tenet_popularity_catalyst_effect = {
 	if = {
 		limit = {
@@ -833,6 +806,34 @@ pam_react_to_new_archbishop_effect = {
 		}
 	}
 }
+
+# on_rite_created. scope:new_rite must exist; root is founder.
+pam_tenet_popularity_on_rite_created_effect = {
+	if = { #Unop: on_rite_created does not provide scope:new_rite
+		limit = { NOT = { exists = scope:new_rite } }
+		rite ?= { save_scope_as = new_rite }
+	}
+	if = {
+		limit = {
+			scope:new_rite.faith ?= { has_tenet_popularity_trigger = yes }
+		}
+		root = { save_scope_as = rite_founder }
+		scope:new_rite = {
+			save_scope_as = created_rite
+			every_rite_tenet = {
+				status = core
+				save_scope_as = tenet
+				scope:created_rite.faith = {
+					change_tenet_popularity = {
+						target = scope:tenet
+						change = scope:created_rite.tenet_popularity_rite_created_gain
+					}
+				}
+			}
+		}
+	}
+}
+
 # Bump one tenet across all Christian faiths with map presence.
 pam_tenet_popularity_christian_faiths_tenet_delta_effect = {
 	religion:calradian_religion = {
@@ -849,7 +850,58 @@ pam_tenet_popularity_christian_faiths_tenet_delta_effect = {
 	}
 }
 
-# At game start we leave prohibited tenets at zero
+# Without this, clerical courts fill from generic pool templates and feel secular
+pam_seed_monk_courtiers_effect = {
+	if = {
+		limit = {
+			OR = {
+				pam_court_wants_monk_courtiers_trigger = yes
+				# Without regional clergy to draw on, a clerical court's own clergy are its only Clerical Appointment candidates
+				AND = {
+					has_pam_dlc_trigger = yes
+					is_ruler = yes
+					highest_held_title_tier >= tier_county
+					NOT = { religion = religion:calradian_religion }
+					pam_government_is_religious_playable_trigger = yes
+					primary_title = {
+						is_mercenary_company = no
+						is_holy_order = no
+					}
+				}
+			}
+		}
+		save_temporary_scope_as = monk_employer
+		while = {
+			count = 4 # Hard bound matching the highest quota; the limit below is what actually ends the loop
+			limit = {
+				any_courtier = {
+					count < pam_monk_courtier_target_value
+					OR = {
+						has_trait = devoted
+						has_trait = cleric
+					}
+				}
+			}
+			random_list = {
+				50 = {
+					trigger = { faith = { faith_has_monasticism_trigger = yes } }
+					create_character = { # No location: create_character rejects location and employer together
+						employer = scope:monk_employer
+						template = pam_monk_courtier_template
+					}
+				}
+				50 = {
+					create_character = {
+						employer = scope:monk_employer
+						template = pam_cleric_courtier_template
+					}
+				}
+			}
+		}
+	}
+}
+
+# At game start prohibited tenets become deeply unpopular
 pam_tenet_popularity_on_game_start_effect = {
 	if = {
 		limit = { has_pam_dlc_trigger = yes }
@@ -865,6 +917,7 @@ pam_tenet_popularity_on_game_start_effect = {
 						pam_tenet_popularity_seed_status_effect = { RITE = scope:tp_rite FAITH = scope:tp_faith STATUS = core VALUE = massive_tenet_popularity_value }
 						pam_tenet_popularity_seed_status_effect = { RITE = scope:tp_rite FAITH = scope:tp_faith STATUS = permitted VALUE = major_tenet_popularity_value }
 						pam_tenet_popularity_seed_status_effect = { RITE = scope:tp_rite FAITH = scope:tp_faith STATUS = known VALUE = medium_tenet_popularity_value }
+						pam_tenet_popularity_lower_prohibited_effect = { RITE = scope:tp_rite FAITH = scope:tp_faith STEP = pam_tenet_popularity_gap_to_prohibited_ceiling_value }
 					}
 				}
 			}
