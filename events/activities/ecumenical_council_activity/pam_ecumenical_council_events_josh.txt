@@ -1975,20 +1975,30 @@ ecumenical_council_events_josh.0025 = {
 	cooldown = { years = 5 }
 	
 	trigger = {
-		religion = religion:christianity_religion
-		NOR = {
-			involved_activity.activity_host.faith = {
-				OR = {
-					this = faith:aren 
-					this = faith:qvelgmerti
-					has_tenet = tenet_miaphysitism
-				}
-			}
-			faith = {
-				OR = {
-					this = faith:aren 
-					this = faith:qvelgmerti
-					has_tenet = tenet_miaphysitism
+		religion = {
+			this = religion:calradian_religion
+			# TODO support faith_is_syncretic_with in other religions
+			any_faith = {
+				limit = {
+					is_dead_faith = no
+					trigger_if = {
+						limit = {
+							this != root.faith
+						}
+						faith_hostility_level = {
+							target = involved_activity.activity_host.faith
+							value >= faith_hostile_level
+						}
+					}
+					trigger_else_if = {
+						limit = {
+							this != involved_activity.activity_host.faith
+						}
+						faith_hostility_level = {
+							target = root
+							value >= faith_hostile_level
+						}
+					}
 				}
 			}
 		}
@@ -1996,17 +2006,51 @@ ecumenical_council_events_josh.0025 = {
 
 	
 	immediate = {
-		# Make a Theologian of a different Christian religion
-		# create_character = {
-		# 	template = virtuous_priest_character_template
-		# 	dynasty = none
-		# 	location = root.location
-		# 	culture = culture:ethiopian
-		# 	faith = faith:merechati_mandatist
-		# 	rite = faith:miaphysitism.main_rite
-		# 	trait = cleric
-		# 	save_scope_as = theologian
-		# }
+		# Make a Theologian of a different mandate hostile enough
+		religion:calradian_religion = {
+			random_faith = {
+				limit = {
+					is_dead_faith = no
+					trigger_if = {
+						limit = {
+							this != root.faith
+						}
+						faith_hostility_level = {
+							target = involved_activity.activity_host.faith
+							value >= faith_hostile_level
+						}
+					}
+					trigger_else_if = {
+						limit = {
+							this != involved_activity.activity_host.faith
+						}
+						faith_hostility_level = {
+							target = root
+							value >= faith_hostile_level
+						}
+					}
+					# any_faith_rite = { rite_has_doctrine = special_doctrine_anti_mandatist }
+				}
+				weight = this.num_county_followers
+				save_scope_as = faith_to_blame
+				random_faith_county = {
+					save_scope_as = county
+					rite ?= {
+						save_scope_as = rite
+					}
+				}
+			}
+		}
+		create_character = {
+			template = virtuous_priest_character_template
+			dynasty = none
+			location = root.location
+			culture = scope:county.culture
+			faith = scope:faith_to_blame
+			rite = scope:county.rite
+			trait = cleric
+			save_scope_as = theologian
+		}
 	}
 	
 	# Entrance will come at a cost...
