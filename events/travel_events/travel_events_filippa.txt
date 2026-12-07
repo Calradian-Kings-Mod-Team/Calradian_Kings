@@ -1197,11 +1197,7 @@ travel_events.2003 = {
 		is_playable_character = yes
 		is_location_valid_for_travel_event_on_land = yes
 		location = {
-			OR = {
-				has_building_or_higher = barracks_01
-				has_building_or_higher = regimental_grounds_01
-				has_building_or_higher = military_camps_01
-			}
+			province_has_district = military_district
 		}
 	}
 	immediate = {
@@ -1222,7 +1218,7 @@ travel_events.2003 = {
 					name = visiting_regiment
 				}
 				location  = {
-					has_building_or_higher = barracks_01
+					province_has_district = military_district
 				}
 			}
 			add_character_flag = {
@@ -1237,7 +1233,7 @@ travel_events.2003 = {
 					name = visiting_army_camp
 				}
 				location = {
-					has_building_or_higher = regimental_grounds_01
+					has_building_or_higher = royal_knights_hall_1
 				}
 			}
 			add_character_flag = {
@@ -1301,7 +1297,7 @@ travel_events.2003 = {
 			add_character_flag = wear_armor
 		}
 	}
-	#Sparr with the troops
+	#Spar with the troops
 	option = { 
 		name = travel_events.2003.a
 		#I don't want to move/I don't want to get hurt
@@ -1658,8 +1654,8 @@ travel_events.2004 = {
 		is_available_travelling_adult = yes
 		is_landed = yes
 		location = {
-			has_building_or_higher = pastures_01
-			county.holder = root
+			has_building_or_higher = meadowlands_pastures_1
+			county.holder ?= root
 		}
 		NOT = { has_character_flag = had_travel_pasture_event_recently }
 	}
@@ -1892,12 +1888,12 @@ travel_events.2005 = {
 		is_landed = yes
 		stewardship >= 12
 		location = { 
-			has_building_or_higher = pastures_01
-			county.holder != root
-		}
-		location.county.holder = {
+			has_building_or_higher = meadowlands_pastures_1 
+			county.holder ?= {
+				NOT = { this = root }
 			is_ai = yes
 			NOT = { has_relation_friend = root }
+		}
 		}
 		NOT = { has_character_flag = had_travel_pasture_event_recently }
 	}
@@ -2084,7 +2080,11 @@ travel_events.2006 = {
 		is_playable_character = yes
 		is_location_valid_for_travel_event_on_land = yes
 		location = { 
-			has_building_or_higher = camel_farms_01
+			OR = {
+				terrain = desert
+				terrain = drylands
+				terrain = oasis
+			}
 		}
 	}
 	immediate = {
@@ -2146,11 +2146,11 @@ travel_events.2006 = {
 			}
 		}
 		stress_and_fulfillment_impact = {
-			irritable = medium_stress_impact_gain
-			wrathful = medium_stress_impact_gain
-			arrogant = medium_stress_impact_gain
-			forgiving = medium_stress_impact_loss
-			compassionate = minor_stress_impact_loss
+			irritable = medium_stress_impact_loss
+			wrathful = medium_stress_impact_loss
+			arrogant = medium_stress_impact_loss
+			forgiving = medium_stress_impact_gain
+			compassionate = minor_stress_impact_gain
 		}
 		ai_chance = {
 			base = 100
@@ -2394,7 +2394,7 @@ travel_events.2007 = {
 		is_playable_character = yes
 		is_location_valid_for_travel_event_on_land = yes
 		location = { 
-			has_building_or_higher = elephant_pens_01
+			has_building_or_higher = military_elephant_compound_1
 		}
 		NOT = { has_character_flag = had_travel_elephant_pen_event_recently }
 	}
@@ -2590,7 +2590,7 @@ travel_events.2008 = {
 		}
 		is_location_valid_for_travel_event_on_land = yes
 		location = { 
-			has_building_or_higher = elephant_pens_01
+			has_building_or_higher = military_elephant_compound_1
 			county.holder = scope:relation_check
 		}
 		NOT = { has_character_flag = had_travel_elephant_pen_event_recently }
@@ -3050,7 +3050,7 @@ travel_events.2010 = {
 		is_playable_character = yes
 		is_location_valid_for_travel_event_on_land = yes
 		location = { 
-			has_building_or_higher = orchards_01
+			has_building_or_higher = communal_plantations_1
 			county = {
 				NOT = { has_variable = recently_burned_orchard }
 			}
@@ -3804,10 +3804,17 @@ travel_events.2012 = {
 		is_available_travelling = yes
 		is_playable_character = yes
 		location = { 
-			has_building_or_higher = plantations_01
+			has_building_or_higher = communal_plantations_1
 		}
 		exists = location.county.holder
 		is_location_valid_for_travel_event_on_land = yes
+		location.county = {
+			NOR = {
+				has_county_modifier = travel_rescued_workers_modifier
+				has_county_modifier = travel_pillaged_plantation_modifier
+				has_county_modifier = travel_burning_plantation_modifier
+			}
+		}
 	}
 	immediate = {
 		wayfarer_storyteller_fame_effect = { VALUE = roaming_reward_fame_small }
@@ -3953,6 +3960,7 @@ travel_events.2012 = {
 		#Otherwise county modifier
 		else = {
 			location.county = {
+				add_popular_opinion = 5
 				add_county_modifier = {
 					modifier = travel_rescued_workers_modifier
 					years = 15
