@@ -993,7 +993,11 @@ ep3_governor_yearly.8040 = {
 				base = 1
 				modifier = {
 					add = 1
-					government_has_flag = government_is_republic
+					OR = {
+						government_has_flag = government_is_republic
+						government_has_flag = government_is_merchant	
+					}
+					
 				}
 				modifier = {
 					add = -1
@@ -1325,12 +1329,9 @@ scripted_trigger ep3_governor_yearly_8060_complainant_trigger = {
 
 scripted_effect ep3_governor_yearly_8060_success_effect = {
 	add_short_term_gold = scope:gold
-	custom_tooltip = {
-		text = ep3_governor_yearly.8060.efficiency_tt
-		add_character_flag = {
-			flag = ep3_8060_efficiency_drop
-			years = 10
-		}
+	add_character_modifier = {
+		modifier = ep3_governor_yearly_8060_efficiency_drop_modifier
+		years = 10
 	}
 }
 
@@ -2132,9 +2133,9 @@ ep3_governor_yearly.8090 = {
 
 	option = { # Antagonize
 		name = ep3_governor_yearly.8090.a
-		set_relation_rival = {
-			target = scope:old_holder
-			reason = rival_ep3_province_claim
+		set_relation_rival_effect = {
+		    TARGET = scope:old_holder
+		    REASON = rival_ep3_province_claim
 		}
 		duel = {
 			skills = { stewardship intrigue }
@@ -2784,7 +2785,7 @@ ep3_governor_yearly.8110 = {
 #####################################
 
 scripted_trigger ep3_governor_yearly_8120_county_trigger = {
-	county_control >= 75
+	county_control >= county_control_relative_75
 	OR = {
 		ep3_governor_yearly_8120_earthquake_trigger = yes
 		ep3_governor_yearly_8120_storm_trigger = yes
@@ -2797,7 +2798,7 @@ scripted_trigger ep3_governor_yearly_8120_county_trigger = {
 
 scripted_trigger ep3_governor_yearly_8120_earthquake_trigger = {
 	any_county_province = {
-		geographical_region = region_calradia_southeast
+		geographical_region = world_asia_minor
 		OR = {
 			terrain = mountains
 			terrain = desert_mountains
@@ -3342,6 +3343,10 @@ scripted_trigger ep3_governor_yearly_8150_county_trigger = {
 
 scripted_trigger ep3_governor_yearly_8150_create_faction_chance_trigger = {
 	popular_opinion < -25
+	can_title_create_faction = {
+		type = $TYPE$_faction
+		target = root
+	}
 	title_create_faction_type_chance = {
 		type = $TYPE$_faction
 		target = root
