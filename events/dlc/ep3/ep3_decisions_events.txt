@@ -515,7 +515,7 @@ ep3_decisions_event.0003 = {
 	theme = emperor
 	override_background = { reference = ep3_hagia_sophia }
 	left_portrait = {
-		character = scope:actor
+		character = root #Unop: scope:actor does not exists here
 		triggered_animation = {
 			trigger = { religion = religion:calradian_religion }
 			animation = scepter # anim uses crucifix scepter
@@ -709,6 +709,7 @@ ep3_decisions_event.0004 = {
 	immediate = {
 		# needed in the blinding effects
 		save_scope_as = actor
+		save_scope_as = puppet_or_actor
 		scope:valid_prisoner = { save_scope_as = recipient }
 	}
 
@@ -2286,7 +2287,7 @@ ep3_decisions_event.2011 = {
 								learning < average_skill_rating
 							}
 							capital_county = {
-								county_control < 90
+								county_control < county_control_baseline
 							}
 							legitimacy_level < 2
 						}
@@ -2695,12 +2696,10 @@ ep3_decisions_event.3000 = {
 		name = ep3_decisions_event.3000.a
 		# Big influence gain
 		change_influence = massive_influence_gain
-		# Modifier to improve Stewardship, which in turn improves Governor Efficiency
+		# Modifier to improve Stewardship and Governor Efficiency
 		add_character_modifier = {
 			modifier = restored_greek_theme_modifier
 		}
-		# Let the player know that they are getting boosted governor efficiency
-		custom_tooltip = restored_greek_theme_gov_efficiency_tt
 		# Improve relationship with the emperor
 		reverse_add_opinion = {
 			target = liege
@@ -3950,31 +3949,18 @@ scripted_effect ask_help_crusade_setup_effect = {
 		}
 		scope:ghw_sponsor = {
 			random_courtier = {
-				alternative_limit = {
-					scope:the_faith = { main_rite = { rite_has_doctrine = doctrine_gender_male_dominated } }
-					is_male = yes
-					is_adult = yes
-					is_ai = yes
-					NOR = {
-						has_trait = excommunicated
-						has_trait = incapable
-						has_trait = devoted
-					}
-					faith = scope:the_faith
-				}
-				alternative_limit = {
-					scope:the_faith = { main_rite = { rite_has_doctrine = doctrine_gender_female_dominated } }
-					is_female = yes
-					is_adult = yes
-					is_ai = yes
-					NOR = {
-						has_trait = excommunicated
-						has_trait = incapable
-						has_trait = devoted
-					}
-					faith = scope:the_faith
-				}
 				limit = {
+					scope:the_faith.main_rite = { rite_has_dominant_ruling_gender = prev }
+					is_adult = yes
+					is_ai = yes
+					NOR = {
+						has_trait = excommunicated
+						has_trait = incapable
+						has_trait = devoted
+					}
+					faith = scope:the_faith
+				}
+				alternative_limit = {
 					is_adult = yes
 					is_ai = yes
 					NOR = {
@@ -4030,6 +4016,7 @@ scripted_effect ask_help_crusade_setup_effect = {
 			faith = scope:the_faith
 			highest_held_title_tier >= tier_county
 			this != scope:ghw_sponsor
+			NOT = { government_has_flag = government_is_merchant }
 		}
 		trigger_event = great_holy_war.0003 #Send event immediately for player, then delay it for all the AIs.
 	}
@@ -4447,7 +4434,12 @@ ep3_decisions_event.4022 = {
 			type = was_evangelized_memory
 			participants = { missionary = scope:evangelizer sender = scope:sender }
 		}
-		set_character_faith_with_conversion = scope:evangelizer.faith
+		set_character_faith = scope:evangelizer.faith
+		set_character_rite = scope:evangelizer.rite
+		capital_county ?= {
+			set_county_faith = scope:evangelizer.faith
+			set_county_rite = scope:evangelizer.rite
+		}
 		if = {
 			limit = {
 				scope:evangelizer.faith = { has_doctrine = doctrine_monotheist }
@@ -4607,7 +4599,12 @@ ep3_decisions_event.4023 = {
 						add = 10
 					}
 					scope:pagan = {
-						set_character_faith_with_conversion = scope:evangelizer.faith
+						set_character_faith = scope:evangelizer.faith
+						set_character_rite = scope:evangelizer.rite
+						capital_county ?= {
+							set_county_faith = scope:evangelizer.faith
+							set_county_rite = scope:evangelizer.rite
+						}
 						create_character_memory = {
 							type = was_evangelized_memory
 							participants = { missionary = scope:evangelizer sender = scope:sender }
@@ -4830,7 +4827,12 @@ ep3_decisions_event.4025 = {
 			}
 			show_as_tooltip = {
 				scope:pagan = {
-					set_character_faith_with_conversion = scope:evangelizer.faith
+					set_character_faith = scope:evangelizer.faith
+					set_character_rite = scope:evangelizer.rite
+					capital_county ?= {
+						set_county_faith = scope:evangelizer.faith
+						set_county_rite = scope:evangelizer.rite
+					}
 				}
 			}
 			custom_tooltip = ep3_decisions_event.4025.a.tt
@@ -4913,9 +4915,9 @@ ep3_decisions_event.4026 = {
 			limit = {
 				can_set_relation_rival_trigger = { CHARACTER = scope:pagan }
 			}
-			set_relation_rival = {
-				reason = rival_killed_religious_emissary
-				target = scope:pagan
+			set_relation_rival_effect = {
+			    TARGET = scope:pagan
+			    REASON = rival_killed_religious_emissary
 			}
 		}
 		if = {
@@ -5180,6 +5182,12 @@ ep3_decisions_event.4060 = {
 
 
 	immediate = {
+		hidden_effect = {
+			random_held_title = {
+				limit = { is_noble_family_title = yes }
+				save_scope_as = admin_noble_family_title
+			}
+		}
 		show_as_tooltip = {
 			change_government = government_type
 			if = {
@@ -5191,8 +5199,8 @@ ep3_decisions_event.4060 = {
 			}
 			# NF tooltip
 			if = {
-				limit = { exists = scope:new_title } # some gov types don't need to create a new title
-				get_title = scope:new_title
+				limit = { exists = scope:admin_noble_family_title } # some gov types don't need to create a new title
+				get_title = scope:admin_noble_family_title
 			}
 			# Adopting vassal tooltip
 			every_powerful_vassal = {
@@ -5209,6 +5217,7 @@ ep3_decisions_event.4060 = {
 						government_has_flag = government_is_landless_adventurer
 						government_has_flag = government_is_tribal
 						government_has_mechanic = administrative
+						government_has_flag = government_is_merchant
 					}
 					primary_title = {
 						target_is_de_jure_liege_or_above = scope:administrative_liege.primary_title #We only auto convert de jure vassals
@@ -5225,6 +5234,7 @@ ep3_decisions_event.4060 = {
 						government_has_flag = government_is_landless_adventurer
 						government_has_flag = government_is_tribal
 						government_has_mechanic = administrative
+						government_has_flag = government_is_merchant
 						primary_title = {
 							target_is_de_jure_liege_or_above = scope:administrative_liege.primary_title #We only auto convert de jure vassals
 						}
@@ -5243,6 +5253,7 @@ ep3_decisions_event.4060 = {
 						government_has_flag = government_is_landless_adventurer
 						government_has_flag = government_is_tribal
 						government_has_mechanic = administrative
+						government_has_flag = government_is_merchant
 						primary_title = {
 							target_is_de_jure_liege_or_above = scope:administrative_liege.primary_title #We only auto convert de jure vassals
 						}
@@ -6484,9 +6495,9 @@ ep3_decisions_event.5002 = {
 			limit = {
 				can_set_relation_rival_trigger = { CHARACTER = scope:my_rival }
 			}
-			set_relation_rival = {
-				target = scope:my_rival
-				reason = rival_called_me_a_disgrace
+			set_relation_rival_effect = {
+			    TARGET = scope:my_rival
+			    REASON = rival_called_me_a_disgrace
 			}
 		}
 		add_character_modifier = {
@@ -7460,9 +7471,9 @@ ep3_decisions_event.6001 = {
 					this != scope:new_liege
 					can_set_relation_rival_trigger = { CHARACTER = root }
 				}
-				set_relation_rival = {
-					target = root
-					reason = seized_my_realm_crime
+				set_relation_rival_effect = {
+				    TARGET = root
+				    REASON = seized_my_realm_crime
 				}
 			}
 		}
@@ -7884,7 +7895,7 @@ ep3_decisions_event.9010 = { # Fish Alone
 						base = miniscule_stress_impact_loss
 						ambitious = medium_stress_impact_loss
 					}
-					domicile = {
+					domicile ?= {
 						change_provisions = miniscule_provisions_value
 					}
 				}
@@ -7990,7 +8001,7 @@ ep3_decisions_event.9020 = { # Fish With Your potential_friend
 						base = miniscule_stress_impact_loss
 						ambitious = major_stress_impact_loss
 					}
-					domicile = {
+					domicile ?= {
 						change_provisions = miniscule_provisions_value
 					}
 				}
@@ -8037,7 +8048,7 @@ ep3_decisions_event.9020 = { # Fish With Your potential_friend
 						base = miniscule_stress_impact_loss
 						ambitious = major_stress_impact_loss
 					}
-					domicile = {
+					domicile ?= {
 						change_provisions = miniscule_provisions_value
 					}
 				}
@@ -8120,7 +8131,7 @@ ep3_decisions_event.9030 = { # Fish On A Boat, your potential friend will join y
 						base = minor_stress_impact_loss
 						ambitious = major_stress_impact_loss
 					}
-					domicile = {
+					domicile ?= {
 						change_provisions = minor_provisions_value
 					}
 				}
@@ -8160,7 +8171,7 @@ ep3_decisions_event.9030 = { # Fish On A Boat, your potential friend will join y
 					title = ep3_decisions_event.9030.a.fishfriend
 					left_icon = scope:potential_friend
 					add_stress = minor_stress_impact_loss
-					domicile = {
+					domicile ?= {
 						change_provisions = minor_provisions_value
 					}
 				}
