@@ -13,11 +13,6 @@
 # 		ck_game_start_after_lobby
 # 	}
 # }
-random_yearly_playable_pulse = {
-	on_actions = {
-		random_yearly_playable_pulse_ck
-	}
-}
 random_yearly_playable_pulse_ck = {
 	random_on_action = {
 		chance_of_no_event = {
@@ -958,107 +953,6 @@ ck_game_start_after_lobby = {
 				}
 			}
 		}
-		### CHINESE HERITAGE MERIT AND TREASURY
-		if = {
-			limit = {
-				title:h_china.holder ?= top_liege
-				this != top_liege
-			}
-			### TGP MERIT AND TREASURY HANDOUT ON GAME START ###
-			if = {
-				limit = {
-					culture = {
-						has_cultural_pillar = heritage_chinese_ck
-					}
-					NOR = {
-						AND = {
-							has_council_position = councillor_court_chaplain
-							NOT = { has_title = title:e_minister_of_rites }
-						}
-						has_trait = devoted
-					}
-					government_has_flag = government_is_celestial
-					is_faith_dominant_gender = yes
-				}
-				save_temporary_scope_as = exam_contender
-				hidden_effect = {
-					assign_completed_exams_based_on_merit_effect = yes
-				}
-				if = {
-					limit = {
-						any_parent = {
-							OR = {
-								has_trait = ambitious
-								has_trait = erudite
-								has_trait = diligent
-								has_trait = confucian_education
-							}
-						}
-						NOR = {
-							has_trait = lazy
-							has_trait = dull
-							has_trait = intellect_bad
-							location.county ?= {
-								prosperity_level <= bad_prosperity_level
-							}
-						}
-					}
-					add_character_flag = passed_child_exam
-				}
-				if = { # We adjust Merit depending on the dynastic cycle phase
-					limit = {
-						situation:dynastic_cycle ?= {
-							situation_current_phase = situation_dynastic_cycle_phase_stability_advancement
-						}
-					}
-					change_merit = {
-						value = merit
-						multiply = 0.1
-					}
-				}
-				if = {
-					limit = {
-						is_ai = no
-						is_governor_or_admin_count = yes
-					}
-					spawn_celestial_governance_contract_effect = yes
-				}
-			}
-			### Examination pass status and initial wave of governor candidates done after game start, in order to include generated families ###
-			every_courtier = {
-				limit = {
-					is_lowborn = no
-					culture = { has_cultural_pillar = heritage_chinese_ck }
-					NOR = {
-						has_council_position = councillor_court_chaplain
-						has_trait = devoted
-					}
-					government_has_flag = government_is_celestial # courtiers have governments, too!
-					is_faith_dominant_gender = yes
-					age >= 30
-					static_group_filter = {
-						group = ai_filter
-						match = 0.5
-					}
-				}
-				hidden_effect = {
-					add_character_flag = passed_provincial_exam
-					add_character_modifier = {
-						modifier = tgp_passed_provincial_exam_modifier
-					}
-					add_character_flag = passed_metropolitan_exam
-					add_character_modifier = {
-						modifier = tgp_passed_metropolitan_exam_modifier
-					}
-					change_merit = {
-						value = county_starting_merit_value
-						add = age
-						add = learning
-					}
-				}
-			}
-			save_scope_as = governor
-		}
 		### LANDLOCKED NOMADIC CULTURES
 		if = {
 			limit = {
@@ -1772,9 +1666,9 @@ ck_game_start_after_lobby = {
 					if = {
 						limit = {
 							is_from_ruler_designer = yes
-							exists = location.barony.trade_market.trade_market_owner.title_province
+							exists = location.barony.trade_market.trade_market_capital.title_province
 						}
-						location.barony.trade_market.trade_market_owner.title_province = { save_temporary_scope_as = merchant_market_capital }
+						location.barony.trade_market.trade_market_capital.title_province = { save_temporary_scope_as = merchant_market_capital }
 						random_held_title = {
 							limit = { is_noble_family_title = yes }
 							set_capital_county = scope:merchant_market_capital.county
@@ -2456,8 +2350,8 @@ ck_rhodok_events = {
 			}
 		}
 	}
+	# ck_rhodok.0002-0004 is for pre-war Grunwalder events
 	random_events = { 
-		# ck_rhodok.0002-0004 is for pre-war Grunwalder events
 		100 = ck_rhodok.0002
 		100 = ck_rhodok.0003
 		100 = ck_rhodok.0004
