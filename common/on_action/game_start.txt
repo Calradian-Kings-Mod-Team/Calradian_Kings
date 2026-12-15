@@ -239,9 +239,9 @@ on_game_start = {
 		# Pre-defined historic regencies setup.
 		## NOTE: we do these first to avoid feed messages getting weird due to regents being replaced immediately after getting their position.
 
+		every_ruler = { # PUT EVERY_RULER TYPE STUFF HERE FOR PERFORMANCE REASONS
 			# Set up anyone who should be in a regency at start whether we have sources or not.
 			## If you start as a child, incapable, or imprisoned, you get a regency.
-		every_ruler = {
 			if = {
 				limit = {
 					OR = {
@@ -283,6 +283,38 @@ on_game_start = {
 					}
 					change_government = tribal_government
 				}
+				if = {
+					limit = { has_realm_law = nomadic_authority_1 }
+					remove_realm_law = nomadic_authority_1
+				}
+				if = {
+					limit = { has_realm_law = nomadic_authority_2 }
+					remove_realm_law = nomadic_authority_2
+				}
+				if = {
+					limit = { has_realm_law = nomadic_authority_3 }
+					remove_realm_law = nomadic_authority_3
+				}
+				if = {
+					limit = { has_realm_law = nomadic_authority_4 }
+					remove_realm_law = nomadic_authority_4
+				}
+				if = {
+					limit = { has_realm_law = nomadic_authority_5 }
+					remove_realm_law = nomadic_authority_5
+				}
+				if = {
+					limit = {
+						government_has_flag = government_is_tribal
+						NOR = {
+							has_realm_law = tribal_authority_0
+							has_realm_law = tribal_authority_1
+							has_realm_law = tribal_authority_2
+							has_realm_law = tribal_authority_3
+						}
+					}
+					add_realm_law_skip_effects = tribal_authority_1
+				}
 			}
 
 			# Set Coronation laws for everyone
@@ -297,17 +329,17 @@ on_game_start = {
 					add_realm_law_skip_effects = crowned_king
 					set_variable = crowned_king_var
 				}
-				# else_if = {
-				# 	limit = {
-				# 		highest_held_title_tier > tier_kingdom
-				# 		trigger_if = { # Heinich IV crowned April 1st 1084 by Pope Clement III
-				# 			limit = { has_title = title:e_hre }
-				# 			NOT = { game_start_date = 1066.9.15 }
-				# 		}
-				# 	}
-				# 	add_realm_law_skip_effects = crowned_emperor
-				# 	set_variable = crowned_emperor_var
-				# }
+				else_if = {
+					limit = {
+						highest_held_title_tier > tier_kingdom
+						trigger_if = {
+							limit = { character_is_calradian = yes }
+							NOT = { has_trait = claimant_emperor }
+						}
+					}
+					add_realm_law_skip_effects = crowned_emperor
+					set_variable = crowned_emperor_var
+				}
 			}
 
 			# Admin - Let's give existing governors the Governor trait on game start
@@ -741,8 +773,10 @@ on_game_start = {
 			limit = { game_start_date >= 1169.7.16 }
 			set_global_variable = pam_great_schism_decision_taken
 			# other stuff from pam_apply_great_schism_creation_effect
+			faith:calradic = { save_scope_as = schism_mainline_faith }
 			faith:darusan = {
 				save_scope_as = darusan
+				save_scope_as = schism_competitor_faith
 			}
 			ck_apply_great_schism_merge_effect = yes
 		}
