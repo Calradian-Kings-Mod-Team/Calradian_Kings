@@ -312,6 +312,84 @@ window = {
 						layoutpolicy_horizontal = expanding
 						spacing = 2
 
+						hbox = {
+							spacing = 5
+							datacontext = "[FaithWindow.GetSelectedRite]"
+
+							icon = {
+								visible = "[And(Not( Faith.IsUnreformed ), Faith.GetDefaultTheocracyGovernmentType.HasGovernmentFlag( 'government_is_ecclesiastical' ) )]"
+								size = { 30 30 }
+								texture = "gfx/interface/icons/icon_religious_superior.dds" # mandate from heaven
+
+								text_single = {
+									size = { 100% 100% }
+									autoresize = no
+									alpha = 0
+									text = "[ecclesiastical|E]"
+								}
+							}
+							# icon = { # check theocratic_elective_succession_law
+							# 	visible = "[And(Not( Faith.IsUnreformed ), And(Faith.GetCollegeElectionTitle.IsValid, Faith.GetCollegeElectionTitle.HasHolder))]"
+							# 	size = { 30 30 }
+							# 	texture = "gfx/interface/icons/cardinal_ruler_map_icon.dds" # funny red hat
+
+							# 	text_single = {
+							# 		size = { 100% 100% }
+							# 		autoresize = no
+							# 		alpha = 0
+							# 		text = "[college_of_cardinals|E]"
+							# 	}
+							# }
+							icon = {
+								visible = "[Not( Faith.IsUnreformed )]"
+								size = { 30 30 }
+								texture = "gfx/interface/icons/icon_organized_faith.dds"
+
+								text_single = {
+									size = { 100% 100% }
+									autoresize = no
+									alpha = 0
+									text = "[organized|E]"
+								}
+							}
+
+							icon = {
+								visible = "[Rite.HasDoctrine(GetDoctrineType( 'unreformed_faith_doctrine' ))]"
+								size = { 30 30 }
+								texture = "gfx/interface/icons/icon_unreformed_faith.dds"
+
+								text_single = {
+									size = { 100% 100% }
+									autoresize = no
+									alpha = 0
+									text = "[GetDoctrineType('unreformed_faith_doctrine').GetName(Faith.Self)]"
+								}
+							}
+							icon = {
+								visible = "[Rite.HasDoctrine(GetDoctrineType( 'tenger_unreformed_faith_doctrine' ))]"
+								size = { 30 30 }
+								texture = "gfx/interface/icons/tributary_nomadic_map_icon.dds" # fork
+
+								text_single = {
+									size = { 100% 100% }
+									autoresize = no
+									alpha = 0
+									text = "[GetDoctrineType('tenger_unreformed_faith_doctrine').GetName(Faith.Self)]"
+								}
+							}
+							icon = {
+								visible = "[Rite.HasDoctrine(GetDoctrineType( 'sw_nahasan_unreformed_faith_doctrine' ))]"
+								size = { 30 30 }
+								texture = "gfx/interface/icons/icon_rite.dds" # branch
+
+								text_single = {
+									size = { 100% 100% }
+									autoresize = no
+									alpha = 0
+									text = "[GetDoctrineType('sw_nahasan_unreformed_faith_doctrine').GetName(Faith.Self)]"
+								}
+							}
+						}
 						widget = {
 							size = { 40 40 }
 
@@ -334,36 +412,7 @@ window = {
 									faith_tooltip = {}
 								}
 							}
-						}
-
-						hbox = {
-							spacing = 5
-
-							icon = {
-								visible = "[Not( Faith.IsUnreformed )]"
-								size = { 30 30 }
-								texture = "gfx/interface/icons/icon_organized_faith.dds"
-
-								text_single = {
-									size = { 100% 100% }
-									autoresize = no
-									alpha = 0
-									text = "[organized|E]"
-								}
-							}
-
-							icon = {
-								visible = "[Faith.IsUnreformed]"
-								size = { 30 30 }
-								texture = "gfx/interface/icons/icon_unreformed_faith.dds"
-
-								text_single = {
-									size = { 100% 100% }
-									autoresize = no
-									alpha = 0
-									text = "[GetDoctrineType('unreformed_faith_doctrine').GetBaseName]"
-								}
-							}
+							visible = "[Not(FaithWindow.GetSelectedRite.IsMain)]"
 						}
 
 						### Faith Name
@@ -574,6 +623,7 @@ window = {
 
 				### Divergence and opinion
 				hbox = {
+					visible = "[Not(IsCompactFaith)]"
 					layoutpolicy_horizontal = expanding
 					margin = { 15 10 }
 					margin_bottom = 10
@@ -1214,13 +1264,14 @@ window = {
 
 			spacer = {
 				size = { 0 6 }
+				visible = "[Not(IsCompactFaith)]"
 			}
 
 			### Core Tenets
 			vbox = {
 				layoutpolicy_horizontal = expanding
 				margin = { 15 0 }
-				margin_bottom = 15
+				# margin_bottom = 15
 
 				button_standard_hover = {
 					layoutpolicy_horizontal = expanding
@@ -1806,7 +1857,21 @@ types FaithWindow
 			position = { 0 -5 }
 			size = { 94 132 }
 			texture = "gfx/interface/window_faith/faith_window_header_bg.dds"
-			visible = "[Rite.IsEnabled]"
+			visible = "[And(Rite.IsEnabled, Not(Faith.IsDeadFaith))]"
+		}
+		icon = {
+			parentanchor = top|hcenter
+			position = { 0 -5 }
+			size = { 94 132 }
+			texture = "gfx/interface/window_the_christian_church/phase_icon_background_red.dds"
+			visible = "[Not(Rite.IsEnabled)]"
+		}
+		icon = {
+			parentanchor = top|hcenter
+			position = { 0 -5 }
+			size = { 94 132 }
+			texture = "gfx/interface/window_the_christian_church/phase_icon_background_grey.dds"
+			visible = "[Faith.IsDeadFaith]"
 		}
 
 		widget_rite_icon = {
@@ -3400,6 +3465,7 @@ types FaithWindow
 		vbox = {
 			visible = "[DoctrineCategoryType.HasTag( 'main' )]"
 			layoutpolicy_horizontal = expanding
+			margin_top = -10
 
 			button_standard_hover = {
 				layoutpolicy_horizontal = expanding
