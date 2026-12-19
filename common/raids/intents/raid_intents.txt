@@ -65,7 +65,7 @@ pillage_intent_tribal = {
 	is_shown = {
 		OR = {
 			government_has_flag = government_is_tribal
-			faith = { has_doctrine_parameter = faith_can_raid }
+			rite = { rite_has_parameter = faith_can_raid } #Unop: Check rite, not faith (main rite only)
 		}
 		NOT = { government_has_flag = government_is_nomadic }
 	}
@@ -96,9 +96,11 @@ pillage_intent = {
 		NOR = {
 			government_has_flag = government_is_nomadic
 			government_has_flag = government_is_tribal
-			faith = { has_doctrine_parameter = faith_can_raid }
+			rite = { rite_has_parameter = faith_can_raid } #Unop: Check rite, not faith (main rite only)
 			#Let vikings be vikings
 			culture = { has_innovation = innovation_longboats }
+			has_personal_tenet_flag = unlock_destruction_raid_intent_personal
+			rite = { rite_has_parameter = unlock_destruction_raid_intent }
 		}
 	}
 
@@ -106,9 +108,11 @@ pillage_intent = {
 		NOR = {
 			government_has_flag = government_is_nomadic
 			government_has_flag = government_is_tribal
-			faith = { has_doctrine_parameter = faith_can_raid }
+			rite = { rite_has_parameter = faith_can_raid } #Unop: Check rite, not faith (main rite only)
 			#Let vikings be vikings
 			culture = { has_innovation = innovation_longboats }
+			has_personal_tenet_flag = unlock_destruction_raid_intent_personal
+			rite = { rite_has_parameter = unlock_destruction_raid_intent }
 		}
 	}
 }
@@ -142,6 +146,7 @@ raze_intent = {
 		OR = {
 			government_has_flag = government_is_nomadic
 			government_has_flag = government_is_tribal
+			ck_is_sea_raider = yes
 		}
 		OR = {
 			has_mpo_dlc_trigger = yes
@@ -150,27 +155,34 @@ raze_intent = {
 	}
 	
 	is_valid = {
-		trigger_if = {
-			limit = {
-				has_mpo_dlc_trigger = yes
-				has_fp1_dlc_trigger = no
+		OR = {
+			ck_is_sea_raider = yes
+			trigger_if = {
+				limit = {
+					has_mpo_dlc_trigger = yes
+					has_fp1_dlc_trigger = no
+				}
+				dynasty ?= {
+					has_dynasty_perk = mpo_nomad_legacy_2
+				}
 			}
-			dynasty = { has_dynasty_perk = mpo_nomad_legacy_2 }
-		}
-		trigger_else_if = {
-			limit = {
-				has_mpo_dlc_trigger = no
-				has_fp1_dlc_trigger = yes
+			trigger_else_if = {
+				limit = {
+					has_mpo_dlc_trigger = no
+					has_fp1_dlc_trigger = yes
+				}
+				dynasty ?= {
+					has_dynasty_perk = fp1_pillage_legacy_5
+				}
 			}
-			dynasty = { has_dynasty_perk = fp1_pillage_legacy_5 }
-		}
-		trigger_else = {
-			custom_tooltip = {
-				text = raze_intent_tt
-				dynasty = {
-					OR = {
-						has_dynasty_perk = mpo_nomad_legacy_2
-						has_dynasty_perk = fp1_pillage_legacy_5
+			trigger_else = {
+				custom_tooltip = {
+					text = raze_intent_tt
+					dynasty ?= {
+						OR = {
+							has_dynasty_perk = mpo_nomad_legacy_2
+							has_dynasty_perk = fp1_pillage_legacy_5
+						}
 					}
 				}
 			}
