@@ -495,45 +495,126 @@ add_canon_buildings_effect = {
 
 	every_in_list = { ## Regular Cities
 		list = canon_settlement_city_list
-		change_province_size = province_owner.highest_held_title_tier
-		# add_province_modifier = {
-		# 	modifier = extra_building_slot
-		# }
-		holding_district = {
-			upgrade_building_effect = city_01
+		limit = { exists = province_owner }
+		change_province_size = province_owner.legitimacy_title_tier_value
+		county ?= { 
+			change_prosperity_level = {
+				value = holder.legitimacy_title_era_value
+				divide = 2
+			}
+		}
+		upgrade_holding_primary_building_effect = yes
+		province_buff_effect = {
+			TYPE = city_holding
+			TITLE = duchy
+			EFFECT = change_prosperity_progress_with_overflow
+			BUFF = diplomacy
+		}
+		province_buff_effect = {
+			TYPE = castle_holding
+			TITLE = county
+			EFFECT = add_popular_opinion
+			BUFF = learning
 		}
 		build_random_district_building = { district = holding_district }
 		if = {
 			limit = {
 				free_district_slots > 0
 			}
-			add_regular_district = urban_housing_district
+			if = {
+				limit = {
+					province_has_district = urban_housing_district
+				}
+				if = {
+					limit = { port_district_trigger = yes }
+					add_regular_district = urban_housing_district
+				}
+				else = {
+					build_random_district_building = { district = urban_housing_district }
+				}
+			}
+			else = {
+				add_regular_district = urban_housing_district
+			}
 			generate_building = yes
 		}
 	}
 	every_in_list = { ## Tribal Cities
 		list = canon_settlement_city_list_tribal
-		change_province_size = province_owner.highest_held_title_tier
+		limit = { exists = province_owner }
+		change_province_size = province_owner.legitimacy_era_value
 		# add_province_modifier = { # Adds an additional building slot for the cities
 		# 	modifier = extra_building_slot
 		# }
-		holding_district = {
-			upgrade_building_effect = tribe_01
+		county ?= {
+			change_prosperity_level = {
+				value = holder.legitimacy_title_era_value
+				divide = 2
+			}
+		}
+		province_buff_effect = {
+			TYPE = city_holding
+			TITLE = duchy
+			EFFECT = change_prosperity_progress_with_overflow
+			BUFF = stewardship
+		}
+		province_buff_effect = {
+			TYPE = tribal_holding
+			TITLE = duchy
+			EFFECT = change_prosperity_progress_with_overflow
+			BUFF = age
 		}
 		build_random_district_building = { district = holding_district }
 		if = {
 			limit = {
 				free_district_slots > 0
 			}
-			add_regular_district = tribal_economy_prestige_district
+			if = {
+				limit = { has_holding_type = tribal_holding }
+				add_regular_district = tribal_economy_prestige_district
+			}
+			else = {
+				add_regular_district = villages_district
+			}
+		}
+		if = {
+			limit = {
+				port_district_trigger = yes
+				free_district_slots > 0
+				trigger_if = {
+					limit = {
+						has_holding_type = tribal_holding
+					}
+					culture ?= {
+						has_cultural_parameter = port_district_enabled_for_tribals
+					}
+				}
+			}
+			add_regular_district = port_district
+		}
+		else_if = {
+			limit = {
+				free_building_slots > 0
+			}
 			generate_building = yes
 		}
 	}
 	every_in_list = { ## Regular Castles
 		list = canon_settlement_castle_list
-		change_province_size = province_owner.highest_held_title_tier_minus_one
-		holding_district = {
-			upgrade_building_effect = castle_01
+		limit = { exists = province_owner }
+		change_province_size = province_owner.legitimacy_title_tier_value
+		upgrade_holding_primary_building_effect = yes
+		province_buff_effect = {
+			TYPE = castle_holding
+			TITLE = duchy
+			EFFECT = change_county_control
+			BUFF = martial
+		}
+		province_buff_effect = {
+			TYPE = tribal_holding
+			TITLE = county
+			EFFECT = change_county_control
+			BUFF = prowess
 		}
 		if = {
 			limit = {
@@ -559,7 +640,27 @@ add_canon_buildings_effect = {
 	}
 	every_in_list = { ## Tribal Castles
 		list = canon_settlement_castle_list_tribal
-		change_province_size = province_owner.highest_held_title_tier_minus_one
+		limit = { exists = province_owner }
+		change_province_size = province_owner.legitimacy_title_tier_value
+		# upgrade_holding_primary_building_effect = yes
+		province_buff_effect = {
+			TYPE = castle_holding
+			TITLE = duchy
+			EFFECT = change_county_control
+			BUFF = martial
+		}
+		province_buff_effect = {
+			TYPE = tribal_holding
+			TITLE = duchy
+			EFFECT = change_county_control
+			BUFF = martial
+		}
+		province_buff_effect = {
+			TYPE = tribal_holding
+			TITLE = county
+			EFFECT = add_popular_opinion
+			BUFF = prowess
+		}
 		if = {
 			limit = {
 				free_district_slots > 0
@@ -574,50 +675,28 @@ add_canon_buildings_effect = {
 				add_regular_district = military_district
 			}
 			generate_building = yes
-			# if = {
-			# 	limit = {
-			# 		building_hill_forts_requirement_terrain = yes
-			# 	}
-			# 	add_building = hill_forts_02
-			# }
-			# if = {
-			# 	limit = {
-			# 		building_ramparts_requirement_terrain = yes
-			# 	}
-			# 	add_building = ramparts_02
-			# }
-			# if = {
-			# 	limit = {
-			# 		building_curtain_walls_requirement_terrain = yes
-			# 	}
-			# 	add_building = curtain_walls_02
-			# }
-			# if = {
-			# 	limit = {
-			# 		building_watchtowers_requirement_terrain = yes
-			# 	}
-			# 	add_building = watchtowers_02
-			# }
-			#random_list = {
-			#	5 = {
-			#		add_building = barracks_01
-			#	}
-			#	3 = {
-			#		add_building = stables_01
-			#	}
-			#	2 = {
-			#		add_building = military_camp_01
-			#	}
-			#}
 		}
 	}
 	every_in_list = {
 		list = canon_university_list
-		limit = {
-			has_special_district_slot = no
-			NOT = { has_building_with_flag = special_university }
+		limit = { exists = province_owner }
+		if = {
+			limit = {
+				has_special_district_slot = no
+				NOT = { has_building_with_flag = special_university }
+			}
+			add_special_district_slot = generic_university_district
 		}
-		add_special_district_slot = generic_university_district
+		county ?= {
+			change_prosperity_progress_with_overflow = holder.learning
+			change_county_control = culture.culture_number_of_counties
+		}
+		province_buff_effect = {
+			TYPE = castle_holding
+			TITLE = duchy
+			EFFECT = change_prosperity_progress_with_overflow
+			BUFF = culture.num_discovered_innovations
+		}
 	}
 	title:b_charas.title_province = { #around long enough to have one
 		set_great_district = great_project_cathedral_01_district
@@ -666,4 +745,30 @@ add_canon_buildings_effect = {
 	# 		}
 	# 	}
 	# }
+}
+province_buff_effect = {
+	if = {
+		limit = {
+			has_holding_type = $TYPE$
+		}
+		province_owner ?= { save_temporary_scope_as = owner }
+		$TITLE$ ?= { # the duchy might not be created, then we iterate through de-facto hierarchy upward?
+			holder ?= { save_temporary_scope_as = liege }
+			if = {
+				limit = {
+					NOT = { exists = scope:liege }
+					debug_log_scopes = yes
+					scope:owner.top_liege ?= {
+						save_temporary_scope_as = liege
+					}
+				}
+			}
+			if = {
+				limit = {
+					scope:liege.top_liege ?= scope:owner.top_liege
+				}
+				$EFFECT$ = scope:liege.$BUFF$
+			}
+		}
+	}
 }
