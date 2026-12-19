@@ -116,7 +116,7 @@ arrange_marriage_interaction = {
 					betrothed.matchmaker = scope:puppet_or_actor
 					is_adult = yes
 					betrothed = { is_adult = yes }
-					}
+				}
 				save_scope_as = secondary_recipient
 				matchmaker = { save_scope_as = recipient }
 				betrothed = { save_scope_as = secondary_actor }
@@ -540,6 +540,10 @@ arrange_marriage_interaction = {
 								target = scope:recipient
 							}
 						}
+						scope:actor = {
+							suzerain ?= scope:recipient
+							subject_contract_has_flag = marriage_supported
+						}
 						scope:recipient = {
 							is_betrothed = yes
 							betrothed = {
@@ -662,6 +666,9 @@ arrange_marriage_interaction = {
 					}
 				}
 			}
+		}
+		trigger_else = {
+			scope:secondary_actor = { can_marry_character_trigger = { CHARACTER = scope:secondary_recipient } }
 		}
 		#Diplomatic availability & prison
 		scope:recipient = {
@@ -973,8 +980,8 @@ arrange_marriage_interaction = {
 			scope:puppet_or_actor = { #Can organize a Grand Wedding
 				OR = {
 					AND = {					
-				highest_held_title_tier > tier_barony
-				is_landed_or_landless_administrative_or_theocratic = yes
+						highest_held_title_tier > tier_barony
+						is_landed_or_landless_administrative_or_theocratic = yes
 					}
 					government_has_flag = government_is_merchant
 				}
@@ -1528,17 +1535,17 @@ marry_off_interaction = {
 						}
 						add_to_list = characters
 					}
-				if = {
-					limit = { allowed_to_marry_same_sex_trigger = yes }
-					every_same_sex_spouse_candidate = {
-						limit = {
-							scope:secondary_actor != this
+					if = {
+						limit = { allowed_to_marry_same_sex_trigger = yes }
+						every_same_sex_spouse_candidate = {
+							limit = {
+								scope:secondary_actor != this
 								top_liege.culture = scope:secondary_actor.top_liege.culture
+							}
+							add_to_list = characters
 						}
-						add_to_list = characters
 					}
 				}
-			}
 				else = {
 					every_opposite_sex_spouse_candidate = {
 						add_to_list = characters
@@ -1730,6 +1737,10 @@ marry_off_interaction = {
 							target = scope:recipient
 						}
 					}
+					scope:puppet_or_actor = {
+						suzerain ?= scope:recipient
+						subject_contract_has_flag = marriage_supported
+					}
 					scope:recipient = {
 						is_betrothed = yes
 						betrothed = {
@@ -1831,12 +1842,12 @@ marry_off_interaction = {
 				scope:puppet_or_actor = { government_has_flag = government_uses_house_unity }
 			}
 			add_house_unity_interaction_effect = {
-			CHARACTER = scope:puppet_or_actor
-			TARGET = scope:recipient
-			VALUE = medium_unity_gain
-			DESC = clan_unity_marry_off.desc
-			REVERSE_NON_HOUSE_TARGET = no
-		}
+				CHARACTER = scope:puppet_or_actor
+				TARGET = scope:recipient
+				VALUE = medium_unity_gain
+				DESC = clan_unity_marry_off.desc
+				REVERSE_NON_HOUSE_TARGET = no
+			}
 		}
 
 		scope:puppet_or_actor = {
@@ -2257,17 +2268,17 @@ break_betrothal_interaction = {
 
 	populate_actor_list = {
 		scope:puppet_or_actor = {
-		# breaking your own betrothal to recipient or their courtier or unplayable child
-		if = {
-			limit = {
-				betrothed ?= {
-					break_betrothal_valid_target_trigger = { CHARACTER = scope:recipient }
+			# breaking your own betrothal to recipient or their courtier or unplayable child
+			if = {
+				limit = {
+					betrothed ?= {
+						break_betrothal_valid_target_trigger = { CHARACTER = scope:recipient }
+					}
 				}
+				add_to_list = characters
 			}
-			add_to_list = characters
 		}
-		}
-			scope:recipient = {
+		scope:recipient = {
 			if = {
 				limit = {
 					betrothed ?= {
@@ -2276,21 +2287,23 @@ break_betrothal_interaction = {
 					}
 				}
 				add_to_list = characters
-				}
 			}
-		every_courtier = {
-			limit = {
-				is_ai = yes
-				is_betrothed = yes
-				betrothed ?= {
-					break_betrothal_valid_target_trigger = { CHARACTER = scope:recipient }
+		}
+		scope:puppet_or_actor = { #Unop Interaction blocks have no root
+			every_courtier = {
+				limit = {
+					is_ai = yes
+					is_betrothed = yes
+					betrothed ?= {
+						break_betrothal_valid_target_trigger = { CHARACTER = scope:recipient }
+					}
+					OR = {
+						is_playable_character = no
+						any_parent = { this = scope:puppet_or_actor }
+					}
 				}
-				OR = {
-					is_playable_character = no
-					any_parent = { this = scope:puppet_or_actor }
-				}
+				add_to_list = characters
 			}
-			add_to_list = characters
 		}
 	}
 
@@ -2433,7 +2446,7 @@ break_betrothal_interaction = {
 		# rejected_betrothed NEVER actor
 		scope:secondary_actor = {
 			save_scope_as = rejecting_betrothed
-				betrothed = { save_scope_as = rejected_betrothed }
+			betrothed = { save_scope_as = rejected_betrothed }
 		}
 
 		# If it was a Grand Wedding, find the host
@@ -2495,7 +2508,7 @@ break_betrothal_interaction = {
 					OR = {
 						scope:rejected_betrothed = { highest_held_title_tier = tier_empire }
 						scope:rejected_betrothal_owner = { highest_held_title_tier = tier_empire }
-							}
+					}
 					#Only applied for relevant characters
 					cost_prestige_for_break_betrothal_trigger = yes
 				}
@@ -2576,6 +2589,11 @@ break_betrothal_interaction = {
 		######################################
 		#Personal opinion hit for the rejected_betrothed
 		else = {
+			hidden_effect = {
+				scope:promising_host ?= { clean_grand_wedding_betrothal_variables = yes }
+				scope:rejecting_betrothed = { remove_variable ?= promised_grand_wedding_by }
+				scope:rejected_betrothed = { remove_variable ?= promised_grand_wedding_by }
+			}
 			if = {
 				limit = {
 					has_proper_reason_to_break_betrothal_trigger = no
@@ -2593,7 +2611,7 @@ break_betrothal_interaction = {
 						scope:puppet_or_actor != scope:rejected_betrothal_owner
 						scope:rejected_betrothal_owner != scope:rejected_betrothed
 					}
-					scope:rejected_betrothal_owner = {
+					scope:rejected_betrothal_owner = { 
 						show_as_tooltip = {
 							add_opinion = {
 								target = scope:puppet_or_actor
@@ -2737,7 +2755,7 @@ break_betrothal_interaction = {
 		}
 
 		scope:puppet_or_actor = {
-		# Was the marriage of relevence to the player?
+			# Was the marriage of relevence to the player?
 			if = {
 				limit = {
 					scope:rejecting_betrothed = {
@@ -3318,7 +3336,7 @@ offer_concubine = {
 		#limit range for landless adventurers/merchants
 		exceptional_diplo_range_trigger = {
 			CHARACTER = scope:puppet_or_actor
-				TARGET = scope:recipient
+			TARGET = scope:recipient
 		}
 	}
 
@@ -3743,7 +3761,7 @@ offer_concubine = {
 		modifier = { # More likely if it's your friend and it's a nice concubine
 			add = 50
 			scope:recipient = {
-					has_relation_friend = scope:actor
+				has_relation_friend = scope:actor
 			}
 			scope:secondary_recipient = {
 				fertility > 0.2
@@ -3997,7 +4015,7 @@ dismiss_concubine_interaction = {
 divorce_character_interaction = {
 	category = interaction_category_diplomacy
 	use_diplomatic_range = no
-	icon = icon_marriage
+	icon = icon_divorce
 
 	desc = divorce_character_interaction_desc
 	cost = {
@@ -6849,44 +6867,44 @@ divorce_character_dynast_request_rel_head_interaction = {
 				}
 			}
 			scope:recipient = {
-				if = {
-					limit = {
-						learning > extremely_high_skill_rating
-						scope:actor = {
-							is_ai = yes
-						}
-						NOR = {
-							rite = {
-								trait_is_virtue_rite = lustful
-							}
-							rite = {
-								trait_is_sin_rite = chaste
-							}
-							scope:puppet_or_actor = {
-								has_trait = lustful
-							}
-						}
-					}
-					custom_tooltip = refuse_divorce_celibacy_tt
-				}
-				if = {
-					limit = {
-						scope:puppet_or_actor = {
-							is_imprisoned = no
-							is_incapable = no
-						}
-						scope:secondary_recipient = {
-							is_imprisoned = no
-							is_incapable = no
-						}
-					}
-					custom_tooltip = refuse_divorce_comfort_tt
-				}
-				custom_tooltip = refuse_divorce_condemn_tt
-				trigger_event = {
-					id = pam_interactions_events.0050
-					days = 1
-				}
+				# if = {
+				# 	limit = {
+				# 		learning > extremely_high_skill_rating
+				# 		scope:actor = {
+				# 			is_ai = yes
+				# 		}
+				# 		NOR = {
+				# 			rite = {
+				# 				trait_is_virtue_rite = lustful
+				# 			}
+				# 			rite = {
+				# 				trait_is_sin_rite = chaste
+				# 			}
+				# 			scope:puppet_or_actor = {
+				# 				has_trait = lustful
+				# 			}
+				# 		}
+				# 	}
+				# 	custom_tooltip = refuse_divorce_celibacy_tt
+				# }
+				# if = {
+				# 	limit = {
+				# 		scope:puppet_or_actor = {
+				# 			is_imprisoned = no
+				# 			is_incapable = no
+				# 		}
+				# 		scope:secondary_recipient = {
+				# 			is_imprisoned = no
+				# 			is_incapable = no
+				# 		}
+				# 	}
+				# 	custom_tooltip = refuse_divorce_comfort_tt
+				# }
+				# custom_tooltip = refuse_divorce_condemn_tt
+				# trigger_event = {
+				# 	id = pam_interactions_events.0050
+				# 	days = 1
+				# }
 				#Gain stress for ignoring threat from actor
 				if = {
 					limit = {
@@ -7044,7 +7062,7 @@ elope_interaction = {
 		#limit range for landless adventurers/merchants
 		exceptional_diplo_range_trigger = {
 			CHARACTER = scope:actor
-				TARGET = scope:recipient
+			TARGET = scope:recipient
 		}
 	}
 
