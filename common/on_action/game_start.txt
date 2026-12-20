@@ -821,9 +821,9 @@ on_game_start = {
 		}
 	}
 
-	on_actions = {
-		ck_game_start
-	}
+	# on_actions = {
+	# 	ck_game_start
+	# }
 }
 
 # Like on_game_start, except it is called once the host (or player, in single player) exits the lobby. Good for anything where you need to know who the players are, or what the game rules are
@@ -2531,6 +2531,1584 @@ on_game_start_after_lobby = {
 
 		enable_and_run_succession_calculation = yes
 		enable_rite_divergence = yes
+
+		## CALKING EFFECTS - WILL NOT WORK IN SOLO ON ACTION FOR SOME REASON
+		#### PULL FROM GAME_START.TXT
+		### Nomadic Setup Game Rule for Khuzaits
+		# Non-Canon Nomads Rule (region = khuzait_non_canon_nomads )
+		if = {
+			limit = {
+				has_mpo_dlc_trigger = yes
+				has_game_rule = ck_non_canon_nomads
+			}
+			every_county_in_region = {
+				region = khuzait_non_canon_nomads
+
+				if = {
+					limit = {
+						holder = {
+							capital_county = {
+								any_county_situation = {
+									# NOT = {
+										situation:the_great_steppe ?= this
+									# }
+								}
+							}
+							highest_held_title_tier = tier_county
+							government_has_flag = government_is_tribal
+							culture = {
+								OR = {
+									has_cultural_pillar = heritage_lir_ovus
+									has_cultural_pillar = heritage_khuzic
+								}
+							}
+						}
+					}
+					holder = {
+						set_variable = {
+							name = steppe_game_start_var
+							years = 1
+						}
+						every_held_title = {
+							if = {
+								limit = {
+									title_province = {
+										has_holding_type = tribal_holding
+									}
+								}
+								title_province = {
+									set_holding_type = nomad_holding
+								}
+							}
+						}
+						change_government = nomad_government
+					}
+				}
+			}
+		}
+		# Duchy Nomads Rule
+		if = {
+			limit = {
+				has_mpo_dlc_trigger = yes
+				has_game_rule = ck_duchy_nomads
+			}
+			situation:the_great_steppe ?= {
+				every_situation_county = {
+					if = {
+						limit = {
+							holder = {
+								capital_county = {
+									any_county_situation = {
+										# NOT = {
+											situation:the_great_steppe ?= this
+										# }
+									}
+								}
+								highest_held_title_tier <= tier_duchy
+								government_has_flag = government_is_tribal
+								culture = {
+									OR = {
+										has_cultural_pillar = heritage_lir_ovus
+										has_cultural_pillar = heritage_khuzic
+									}
+								}
+							}
+						}
+						holder = {
+							set_variable = {
+								name = steppe_game_start_var
+								years = 1
+							}
+							every_held_title = {
+								if = {
+									limit = {
+										title_province = {
+											has_holding_type = tribal_holding
+										}
+									}
+									title_province = {
+										set_holding_type = nomad_holding
+									}
+								}
+							}
+							change_government = nomad_government
+						}
+					}
+				}
+			}
+		}
+		## Whole Khanate
+		make_khuzait_khanate_nomadic_effect = yes
+		## Nahasa Nomadic Steppe Region Setup
+		#Arabia
+		if = {
+		    limit = {
+				has_mpo_dlc_trigger = yes
+				has_game_rule = nahasa_nomad_region_on
+			}
+			start_situation = {
+				type = game_rule_extra_nomads_arabs
+				start_phase = situation_steppe_severe_drought_season
+				save_scope_as = my_situation
+				sub_region = {
+					key = arabia_nomads
+					start_phase = situation_steppe_severe_drought_season
+					map_color = { 34 255 76 }
+					geographical_regions = { nahasan_desert_nomad }
+				}
+				sub_region = {
+					key = egypt_nomads
+					start_phase = situation_steppe_abundant_grazing_season
+					map_color = { 24 155 76 }
+					geographical_regions = { nahasan_desert_nomad_east }
+				}
+			}
+			scope:my_situation = {
+				every_situation_county = {
+					limit = {
+						holder = {
+							government_has_flag = government_is_tribal
+							OR = {
+								culture = { has_cultural_pillar = heritage_nahasi }
+								culture = culture:nahrawi
+								culture = culture:tamari
+								is_ai = no
+							}
+						}
+					}
+					holder = {
+						set_variable = {
+							name = steppe_game_start_var
+							years = 1
+						}
+						every_held_title = {
+							if = {
+								limit = {
+									title_province = {
+										has_holding_type = tribal_holding
+									}
+								}
+								title_province = {
+									set_holding_type = nomad_holding
+								}
+							}
+						}
+						change_government = nomad_government
+					}
+				}
+			}
+		}
+		### LANDLOCKED NOMADIC CULTURES
+		if = {
+			limit = {
+				has_mpo_dlc_trigger = yes
+				game_start_date < 1257.3.23
+			}
+			#Fully Landlocked Nomad Cultures Setup
+			# every_culture_global = {
+			# 	limit = {
+			# 		OR = {
+			# 			has_cultural_pillar = heritage_khiindai
+			# 			has_cultural_pillar = heritage_chertygic # CK_REPLACE CK_UPDATE CK_NOMAD CK_NORTHEAST - replace with new northeast Ugro equivalent heritage
+			# 		}
+			# 	}
+			# 	add_to_global_variable_list = {
+			# 		name = fully_landlocked_nomad_cultures
+			# 		target = this
+			# 	}
+			# }
+			add_to_global_variable_list = {
+				name = fully_landlocked_nomad_cultures
+				target = culture:khergit
+			}
+			add_to_global_variable_list = {
+				name = fully_landlocked_nomad_cultures
+				target = culture:arkits
+			}
+			add_to_global_variable_list = {
+				name = fully_landlocked_nomad_cultures
+				target = culture:nachagan
+			}
+			add_to_global_variable_list = {
+				name = fully_landlocked_nomad_cultures
+				target = culture:akbeqs
+			}
+			add_to_global_variable_list = {
+				name = fully_landlocked_nomad_cultures
+				target = culture:us_darshi
+			}
+			recalculate_cultural_heads_of_type = herd
+		}
+		#Set starting cultural acceptance
+		culture:sturgian = {
+			change_cultural_acceptance = {
+				target = culture:nord
+				value = 35
+				desc = cultural_acceptance_historical_relations
+			}
+			change_cultural_acceptance = {
+				target = culture:vakken
+				value = 15
+				desc = cultural_acceptance_historical_relations
+			}
+			change_cultural_acceptance = {
+				target = culture:iltanlar
+				value = 5
+				desc = cultural_acceptance_historical_relations
+			}
+		}
+		culture:pamphian = {
+			change_cultural_acceptance = {
+				target = culture:vlandian
+				value = 25
+				desc = cultural_acceptance_historical_relations
+			}
+		}
+		culture:darshi = {
+			change_cultural_acceptance = {
+				target = culture:aserai
+				value = 20
+				desc = cultural_acceptance_historical_relations
+			}
+		}
+		culture:thogott = {
+			change_cultural_acceptance = {
+				target = culture:azrefi
+				value = 20
+				desc = cultural_acceptance_historical_relations
+			}
+		}
+		## This is for a bookmark cultural tolerance/acceptance, for Warband era 
+		if = {
+			limit = { game_start_date >= 1257.3.23 }
+			culture:sudican = { # not in history because culture_head doesn't exist
+				add_innovation = innovation_arbalests
+			}
+			culture:tojjeredi = { # can't forget how crossbows work
+				add_innovation = innovation_advanced_bowmaking
+			}
+			# Rhodok
+			culture:rhodok = {
+				add_innovation = innovation_arbalests
+				add_innovation = innovation_prospecting
+				change_cultural_acceptance = {
+					target = culture:jendea
+					value = 25
+					desc = cultural_acceptance_historical_relations
+				}
+				change_cultural_acceptance = {
+					target = culture:tojjeredi
+					value = 25
+					desc = cultural_acceptance_historical_relations
+				}
+				change_cultural_acceptance = {
+					target = culture:taevisti
+					value = 25
+					desc = cultural_acceptance_historical_relations
+				}
+				change_cultural_acceptance = {
+					target = culture:konarchi
+					value = 25
+					desc = cultural_acceptance_historical_relations
+				}
+			}
+			# Swadian
+			culture:swadian = {
+				# they have their own innovation history
+				change_cultural_acceptance = {
+					target = culture:vorgott
+					value = 15
+					desc = cultural_acceptance_historical_relations
+				}
+				change_cultural_acceptance = {
+					target = culture:drenulsi
+					value = 40
+					desc = cultural_acceptance_historical_relations
+				}
+				change_cultural_acceptance = {
+					target = culture:konarchi
+					value = 25
+					desc = cultural_acceptance_historical_relations
+				}
+				change_cultural_acceptance = {
+					target = culture:tyvallian
+					value = 50
+					desc = cultural_acceptance_historical_relations
+				}
+			}
+			# Nord
+			culture:hacardian = {
+				change_cultural_acceptance = {
+					target = culture:vorgott
+					value = 25
+					desc = cultural_acceptance_historical_relations
+				}
+			}
+			# Vaegir
+			culture:vaegir = {
+				add_innovation = innovation_knighthood # unlock knights
+				add_innovation = innovation_monasticism # tenet_anachoresis
+				change_cultural_acceptance = {
+					target = culture:vysoicau
+					value = 25
+					desc = cultural_acceptance_historical_relations
+				}
+			}
+			# Sarranid
+			culture:sarranid = {
+				add_innovation = innovation_ghilman # unlock mameluke, from karnyid ancestor
+				change_cultural_acceptance = {
+					target = culture:tojjeredi
+					value = 25
+					desc = cultural_acceptance_historical_relations
+				}
+				change_cultural_acceptance = {
+					target = culture:taevisti
+					value = 25
+					desc = cultural_acceptance_historical_relations
+				}
+			}
+			### Southwest Nahasa
+			## Sinaysianan Tolerance of Dambayans and Yenkanji, with Tekreans to a lesser extent
+			culture:sinaysian = {
+				change_cultural_acceptance = {
+					target = culture:yenkanji
+					value = 35
+					desc = cultural_acceptance_historical_relations
+				}
+				change_cultural_acceptance = {
+					target = culture:dambaya
+					value = 25
+					desc = cultural_acceptance_historical_relations
+				}
+				change_cultural_acceptance = {
+					target = culture:tekrali
+					value = 15
+					desc = cultural_acceptance_historical_relations
+				}
+			}
+		}
+
+		###So player-controlled Rhagaea doesn't immediately abandon widow trait
+		character:Simp_P_1 = {
+		    if = {
+		        limit = {
+		    	    is_ai = no
+		    	}
+		    	add_character_flag = {
+		    	    flag = recently_widowed
+		    		years = 5
+		    	}
+		    }
+		}
+		### Give Imperials their appropriate faction traits ###
+		if = { # SIMPs
+			limit = {
+				game_start_date = 1084.5.1
+			}
+			every_empire = {
+				limit = {
+					holder ?= { has_trait = claimant_emperor }
+				}
+				holder = { 
+					every_vassal_or_below = {
+						limit = {
+							is_ai = yes
+							is_playable_character = yes
+						}
+						if = {
+							limit = {
+								is_valid_senator = yes
+								NOT = { has_trait_with_flag = senate_faction }
+							}
+							switch = {
+								trigger = top_liege
+								character:Simp_P_1 = { add_trait = ck_royalist }
+								character:Nimp_O_1 = { add_trait = ck_oligarch }
+								character:Wimp_C_1 = { add_trait = ck_militarist }
+								fallback = { # player took over an empire
+									add_trait = ck_populist # or spam them with give_senatorial_faction_effect
+								}
+							}
+						}
+						if = {
+							limit = {
+								top_liege ?= liege
+								top_liege = {
+									NOT = {
+										is_rightful_liege_of = prev
+									}
+								}
+							}
+							vassal_contract_set_obligation_level = { type = special_contract level = 5 }
+						}
+					}
+				}
+			}
+		}
+
+
+		### ADVENTURER STARTING CAMP PURPOSES ###
+		if = {
+			limit = { has_playable_adventurer_dlc_trigger = yes }
+			character:jawwal_landless_1 ?= {
+				if = {
+					limit = {
+						is_alive = yes
+						is_landless_adventurer = yes
+						has_ep3_dlc_trigger = yes
+					}
+					add_realm_law_skip_effects = camp_purpose_explorers
+				}
+			}
+
+			character:ember_laamp_1 ?= {
+				if = {
+					limit = {
+						is_alive = yes
+						is_landless_adventurer = yes
+					}
+					if = {
+						limit = { has_ep3_dlc_trigger = yes }
+						add_realm_law_skip_effects = camp_purpose_brigands
+					}
+					else = {
+						add_realm_law_skip_effects = camp_purpose_mercenaries
+					}
+				}
+			}
+
+			character:west_isle_laamp_barcel ?= {
+				if = {
+					limit = {
+						is_alive = yes
+						has_government = landless_adventurer_government
+					}
+					if = {
+						limit = { has_ep3_dlc_trigger = yes }
+						add_realm_law_skip_effects = camp_purpose_brigands
+					}
+					else = {
+						add_realm_law_skip_effects = camp_purpose_mercenaries
+					}
+				}
+			}
+
+			character:vaegir_laamp_1 ?= {
+				if = {
+					limit = {
+						is_alive = yes
+						has_government = landless_adventurer_government
+					}
+					add_realm_law_skip_effects = camp_purpose_mercenaries
+				}
+			}
+
+			character:boar_laamp_1 ?= {
+				if = {
+					limit = {
+						is_alive = yes
+						has_government = landless_adventurer_government
+					}
+					add_realm_law_skip_effects = camp_purpose_mercenaries
+				}
+			}
+
+			character:brotherhood_laamp_1 ?= {
+				if = {
+					limit = {
+						is_alive = yes
+						is_landless_adventurer = yes
+					}
+					if = {
+						limit = { has_ep3_dlc_trigger = yes }
+						add_realm_law_skip_effects = camp_purpose_brigands
+					}
+					else = {
+						add_realm_law_skip_effects = camp_purpose_mercenaries
+					}
+				}
+			}
+
+			character:hand_laamp_1 ?= {
+				if = {
+					limit = {
+						is_alive = yes
+						is_landless_adventurer = yes
+					}
+					if = {
+						limit = { has_ep3_dlc_trigger = yes }
+						add_realm_law_skip_effects = camp_purpose_brigands
+					}
+					else = {
+						add_realm_law_skip_effects = camp_purpose_mercenaries
+					}
+				}
+			}
+
+			character:skold_laamp_1 ?= {
+				if = {
+					limit = {
+						is_alive = yes
+						is_landless_adventurer = yes
+					}
+					add_realm_law_skip_effects = camp_purpose_mercenaries
+				}
+				if = {
+					limit = {
+						is_alive = yes
+						NOT = {
+							has_character_flag = skolderbroda_male_only
+						}
+					}
+					add_character_flag = skolderbroda_male_only
+				}
+			}
+
+			character:legion_laamp_1 ?= {
+				if = {
+					limit = {
+						is_alive = yes
+						is_landless_adventurer = yes
+					}
+					add_realm_law_skip_effects = camp_purpose_mercenaries
+				}
+			}
+
+			character:wolf_laamp_1 ?= {
+				if = {
+					limit = {
+						is_alive = yes
+						is_landless_adventurer = yes
+					}
+					if = {
+						limit = { has_ep3_dlc_trigger = yes }
+						add_realm_law_skip_effects = camp_purpose_brigands
+					}
+					else = {
+						add_realm_law_skip_effects = camp_purpose_mercenaries
+					}
+				}
+			}
+
+			character:beni_laamp_1 ?= {
+				if = {
+					limit = {
+						is_alive = yes
+						is_landless_adventurer = yes
+					}
+					if = {
+						limit = { has_ep3_dlc_trigger = yes }
+						add_realm_law_skip_effects = camp_purpose_brigands
+					}
+					else = {
+						add_realm_law_skip_effects = camp_purpose_mercenaries
+					}
+				}
+			}
+
+			character:khergit_laamp_1 ?= {
+				if = {
+					limit = {
+						is_alive = yes
+						is_landless_adventurer = yes
+					}
+					add_realm_law_skip_effects = camp_purpose_mercenaries
+				}
+			}
+
+			character:ghilman_laamp_1 ?= {
+				if = {
+					limit = {
+						is_alive = yes
+						is_landless_adventurer = yes
+					}
+					add_realm_law_skip_effects = camp_purpose_mercenaries
+				}
+			}
+
+			character:forest_laamp_1 ?= {
+				if = {
+					limit = {
+						is_alive = yes
+						is_landless_adventurer = yes
+					}
+					add_realm_law_skip_effects = camp_purpose_mercenaries
+				}
+			}
+
+			character:khergit_laamp_2 ?= {
+				if = {
+					limit = {
+						is_alive = yes
+						is_landless_adventurer = yes
+					}
+					add_realm_law_skip_effects = camp_purpose_mercenaries
+				}
+			}
+
+			character:lakerats_laamp_1 ?= {
+				if = {
+					limit = {
+						is_alive = yes
+						is_landless_adventurer = yes
+					}
+					if = {
+						limit = { has_ep3_dlc_trigger = yes }
+						add_realm_law_skip_effects = camp_purpose_brigands
+					}
+					else = {
+						add_realm_law_skip_effects = camp_purpose_mercenaries
+					}
+				}
+			}
+
+			character:eleftheroi_laamp_1 ?= {
+				if = {
+					limit = {
+						is_alive = yes
+						is_landless_adventurer = yes
+					}
+					add_realm_law_skip_effects = camp_purpose_mercenaries
+				}
+			}
+			## Warband LAAMPs
+			character:warrider_laamp_1 ?= {
+				if = {
+					limit = {
+						is_alive = yes
+						has_government = landless_adventurer_government
+					}
+					add_realm_law_skip_effects = camp_purpose_mercenaries
+				}
+			}
+			character:wb_stavros ?= {
+				if = {
+					limit = {
+						is_alive = yes
+						has_government = landless_adventurer_government
+					}
+					add_realm_law_skip_effects = camp_purpose_mercenaries
+				}
+			}
+			character:wb_usiatra ?= {
+				if = {
+					limit = {
+						is_alive = yes
+						has_government = landless_adventurer_government
+					}
+					add_realm_law_skip_effects = camp_purpose_brigands
+				}
+			}
+			character:wb_hegen ?= {
+				if = {
+					limit = {
+						is_alive = yes
+						has_government = landless_adventurer_government
+					}
+					add_realm_law_skip_effects = camp_purpose_mercenaries
+				}
+			}
+
+		}
+
+		### ADVENTURER AND EP3 GOVERNMENT SETUP ###
+		# Adventurers are base game since EP5, so this pass is ungated and Roads to Power is checked only on the branches that still need it
+		# Keep this after the ADVENTURER STARTING CAMP PURPOSES block, as the flavourisation below reads the camp purpose laws set there
+		every_independent_ruler = {
+			if = {
+				limit = { is_landless_adventurer = yes }
+				### LAAMP SETUP ###
+				# Cash.
+				add_gold = {
+					value = {
+						value = 0
+						add = prestige
+						add = piety
+						divide = 10
+						min = 1
+					}
+				}
+				save_temporary_scope_as = adventurer_scope
+				# Set CoA
+				primary_title = {
+					set_coa = scope:adventurer_scope.house
+					set_variable = { name = adventurer_creation_reason value = flag:historical }
+				}
+				# Cleanup characters
+				every_councillor = {
+					if = {
+						limit = {
+							NOR = {
+								has_council_position = councillor_court_chaplain
+								has_council_position = councillor_spouse
+							}
+						}
+						scope:adventurer_scope = {
+							fire_councillor = prev
+						}
+						remove_opinion = {
+							modifier = fired_from_council_opinion
+							target = scope:adventurer_scope
+						}
+					}
+					else_if = {
+						limit = {
+							NOR = {
+								is_close_or_extended_family_of = prev
+								has_relation_lover = prev
+								has_relation_friend = prev
+								is_consort_of = prev
+								has_council_position = councillor_spouse
+							}
+						}
+						death = {
+							death_reason = death_vanished
+						}
+					}
+				}
+				# Evict everyone who isn't your family from your camp.
+				every_courtier = {
+					limit = {
+						prev = { save_temporary_scope_as = char_temp }
+						NOR = {
+							dynasty ?= scope:char_temp.dynasty
+							is_imprisoned_by = scope:char_temp
+							# Plus any relations, who are presumably meant to be here.
+							has_important_relationship_with_character_trigger = { CHARACTER = scope:char_temp }
+							# Catch bastards and such that may be left over.
+							is_close_or_extended_family_of = scope:char_temp
+						}
+					}
+					move_to_pool = yes
+				}
+				# Courtiers.
+				if = {
+					limit = {
+						is_ai = no
+						has_game_rule = ck_backstory_enabled
+						is_from_ruler_designer = yes
+					}
+					trigger_event = ck_backstory.0001
+				}
+				else = {
+					trigger_event = ep3_laamps.1001
+				}
+				# C... food.
+				domicile = { change_provisions = starting_provisions_value }
+				# Contracts
+				if = {
+					limit = { is_ai = no }
+					# Set up additional firing contracts.
+					player_adventurer_contract_generation_on_wait_in_place_effect = yes
+					#generate contracts if you are far away from your previous location
+					player_adventurer_contract_generation_on_domicile_moved_effect = yes
+				}
+				else = {
+					create_story = { type = story_adventurer_ai }
+					trigger_event = {
+						on_action = on_adventurer_ai_new_employer_arrival
+						days = { 10 30 }
+					}
+				}
+				# Sort our starting flavourisation.
+				if = {
+					limit = { has_realm_law = camp_purpose_mercenaries }
+					set_variable = flavourise_camp_purpose_mercenaries
+				}
+				else_if = {
+					limit = { has_realm_law = camp_purpose_wanderers }
+					set_variable = flavourise_camp_purpose_wanderers
+				}
+				else_if = {
+					limit = { has_realm_law = camp_purpose_scholars }
+					set_variable = flavourise_camp_purpose_scholars
+				}
+				else_if = {
+					limit = { has_realm_law = camp_purpose_explorers }
+					set_variable = flavourise_camp_purpose_explorers
+				}
+				else_if = {
+					limit = { has_realm_law = camp_purpose_brigands }
+					set_variable = flavourise_camp_purpose_brigands
+				}
+				else_if = {
+					limit = { has_realm_law = camp_purpose_legitimists }
+					set_variable = flavourise_camp_purpose_legitimists
+				}
+				# And tally our numbers for performance purposes.
+				add_to_global_variable_list = {
+					name = laamps_tally
+					target = this.primary_title
+				}
+			}
+			else_if = {
+				limit = { has_ep3_dlc_trigger = yes }
+				### EP3 ADMIN SETUP ###
+				if = {
+					limit = { government_has_mechanic = administrative }
+					save_scope_as = top_liege
+					### EP3 NOBLE FAMILIES & DOMICILE SETUP ###
+					random_held_title = { # May be removed once every_noble_family includes liege (TIT-51212)
+						limit = { is_noble_family_title = yes }
+						set_coa = scope:top_liege.house
+					}
+					every_noble_family = {
+						# Ensure Noble Family CoA match House
+						set_coa = holder.house
+						# Ensure holders of historical noble family titles are the default house heads
+						holder ?= {
+							save_scope_as = nf_holder
+							if = {
+								limit = { is_landed = yes }
+								capital_province = { save_scope_as = domicile_location }
+							}
+							house ?= {
+								if = {
+									limit = { house_head != scope:nf_holder }
+									set_house_head = scope:nf_holder
+								}
+							}
+						}
+					}
+					# Treasury setup for any government using treasury
+					if = {
+						limit = { government_allows = treasury }
+						tgp_treasury_setup_effect = yes
+					}
+				}
+			}
+			### TGP MANDALA SETUP ###
+			if = {
+				limit = {
+					has_tgp_dlc_trigger = yes
+					government_has_flag = government_is_mandala
+				}
+				if = {
+					limit = {
+						is_ai = yes
+						highest_held_title_tier >= tier_kingdom
+						has_mandala_capital_trigger = yes
+						trigger_if = {
+							limit = { has_ruined_mandala_capital_trigger = yes }
+							less_than_max_amount_of_mandala_capitals_trigger = yes
+						}
+					}
+					create_story = story_mandala
+				}
+			}
+			if = {
+				limit = { has_gdp_dlc_trigger = yes }
+				### GDP MERCHANT SETUP ###
+				if = {
+					limit = { government_has_flag = government_is_merchant }
+					# add_gold cannot be negative, so wipe then grant instead of (50 - gold).
+					if = {
+						limit = { gold > 0 }
+						remove_short_term_gold = gold
+					}
+					add_gold = 50
+					if = {
+						limit = { prestige > 25 }
+						add_prestige = {
+							value = 25
+							subtract = prestige
+						}
+					}
+					save_temporary_scope_as = merchant_scope
+					# Set CoA
+					primary_title = {
+						set_coa = scope:merchant_scope.house
+						set_variable = { name = merchant_creation_reason value = flag:historical }
+						set_variable = gdp_starting_merchant_company
+					}
+					random_held_title = {
+						limit = { is_noble_family_title = yes }
+						set_coa = holder.top_liege.house
+					}
+					# And tally our numbers for performance purposes.
+					add_to_global_variable_list = {
+						name = merchants_tally
+						target = this.primary_title
+					}
+					# Ruler-designer merchants spawn on the selected county; snap them to that market's capital.
+					if = {
+						limit = {
+							is_from_ruler_designer = yes
+							exists = location.barony.trade_market.trade_market_capital.title_province
+						}
+						location.barony.trade_market.trade_market_capital.title_province = { save_temporary_scope_as = merchant_market_capital }
+						random_held_title = {
+							limit = { is_noble_family_title = yes }
+							set_capital_county = scope:merchant_market_capital.county
+						}
+						domicile ?= { move_domicile = scope:merchant_market_capital }
+						set_location = scope:merchant_market_capital
+					}
+					start_tributary_interaction_effect = {
+						TRIBUTARY = this
+						SUZERAIN = domicile.domicile_location.county.holder # county holder
+					}
+					# Players start with a clean slate and build their company from the ground up.
+					if = {
+						limit = {
+							is_ai = no
+						}
+						add_character_flag = free_starting_merchant_purpose_change
+						if = {
+							limit = {
+								OR = {
+									has_realm_law = company_purpose_artisan
+									has_realm_law = company_purpose_caravaneer
+									has_realm_law = company_purpose_creditor
+								}
+							}
+							add_realm_law_skip_effects = company_purpose_family
+							merchant_company_law_remove_purpose_effect = yes
+						}
+						if = {
+							limit = {
+								OR = {
+									has_realm_law = company_size_medium
+									has_realm_law = company_size_large
+									has_realm_law = company_size_huge
+								}
+							}
+							add_realm_law_skip_effects = company_size_small
+						}
+					}
+					# Starting company purposes.
+					if = {
+						limit = {
+							is_ai = yes
+							NOR = {
+								has_realm_law = company_purpose_artisan
+								has_realm_law = company_purpose_caravaneer
+								has_realm_law = company_purpose_creditor
+							}
+						}
+						# Set some starting Company purposes
+						switch = {
+							trigger = highest_skill
+							learning = { add_realm_law_skip_effects = company_purpose_artisan }
+							diplomacy = { add_realm_law_skip_effects = company_purpose_caravaneer }
+							martial = { add_realm_law_skip_effects = company_purpose_creditor }
+							intrigue = { add_realm_law_skip_effects = company_purpose_creditor }
+						}
+						# Courtiers.
+						trigger_event = gdp_merchant.1001
+					}
+					gdp_update_usury_reputation_effect = yes
+					trigger_event = gdp_merchant.1003
+					
+					if = {
+						limit = { is_ai = yes }
+						set_starting_company_size_effect = yes
+						set_starting_company_acumen_effect = yes
+					}
+				}
+				### GDP REPUBLIC SETUP ###
+				else_if = {
+					limit = { government_has_flag = government_is_republic }
+					every_noble_family = {
+						# Ensure Noble Family CoA match House
+						set_coa = holder.house
+						holder ?= {
+							# Consistent starting cash
+							if = {
+								limit = { gold > 0 }
+								remove_short_term_gold = gold
+							}
+							add_gold = 50
+							save_scope_as = nf_holder
+							if = {
+								limit = { is_landed = yes }
+								capital_province = { save_scope_as = domicile_location }
+							}
+							# Ensure holders of historical noble family titles are the default house heads
+							house ?= {
+								if = {
+									limit = { house_head != scope:nf_holder }
+									set_house_head = scope:nf_holder
+								}
+							}
+						}
+					}
+				}
+			}
+		}
+		### LANDED RULER BACKSTORIES ENABLED
+		if = {
+			limit = {
+				has_game_rule = ck_landed_backstory_enabled
+			}
+			every_ruler = {
+				limit = {
+					AND = {
+						is_landless_adventurer = no 
+						is_from_ruler_designer = yes
+						is_ai = no
+					}
+				}	
+				trigger_event = ck_backstory.0001
+			}
+		}
+		### Kholradyan naming
+		if = {
+			limit = {
+				game_start_date >= 1257.3.23
+			}
+			title:e_southern_empire = {
+				if = {
+					limit = {
+						has_game_rule = southern_empire_name_of_southern_empire_1257
+					}
+					set_title_name = e_southern_empire
+				}
+				else_if = {
+					limit = {
+						has_game_rule = calradian_empire_name_of_southern_empire_1247
+					}
+					set_title_name = e_calradian_empire
+				}
+			}
+		}
+
+		### MERCHANT SETUP (976-1257) - CK_121 CK_MERCHANTS CK_GDP
+		if = {
+			limit = { has_gdp_dlc_trigger = yes }
+			if = {
+				limit = {
+					game_start_date >= 976.1.1
+					game_start_date <= 1257.3.23
+				}
+				character:starting_merchants_bithyia_1084 = {
+					if = {
+						limit = { is_alive = yes }
+						# Set starting Trade Expertise
+						primary_title = {
+							add_trade_good_category_xp = {
+								target = trade_good_category:trade_category_luxury_consumption
+								value = mid_starting_expertise_value
+							}
+						}
+					}
+				}
+			}
+		}
+
+		### 976-1084-1257 Building Setup
+		if = {
+			limit = {
+				game_start_date >= 976.8.10
+				game_start_date < 1257.3.23
+			}
+			every_province = {
+				limit = {
+					has_holding = yes
+				}
+				generate_building = yes
+			}
+			every_domicile = {
+				limit = { exists = owner }
+				switch = {
+					trigger = is_domicile_type
+					estate = {
+						if = {
+							limit = {
+								NOT = { has_domicile_building_or_higher = estate_main_02 }
+								owner.culture ?= { has_innovation = innovation_city_planning }
+							}
+							add_domicile_building = estate_main_02
+							add_random_internal_estate_building = yes
+						}
+						fill_external_estate_building_effect = yes
+					}
+					japanese_manor = {
+						if = {
+							limit = {
+								NOT = { has_domicile_building_or_higher = japanese_manor_main_02 }
+								owner.culture ?= { has_innovation = innovation_city_planning }
+							}
+							add_domicile_building = japanese_manor_main_02
+							add_random_internal_japanese_manor_building = yes
+						}
+						fill_external_japanese_manor_building_effect = yes
+					}
+					east_asian_estate = {
+						if = {
+							limit = {
+								NOT = { has_domicile_building_or_higher = east_asian_estate_main_02 }
+								owner.culture ?= { has_innovation = innovation_city_planning }
+							}
+							add_domicile_building = east_asian_estate_main_02
+							add_random_internal_east_asian_estate_building = yes
+						}
+						fill_external_east_asian_estate_building_effect = yes
+					}
+					merchant_company = {
+						if = {
+							limit = {
+								owner = { government_has_flag = government_is_republic }
+							}
+							if = {
+								limit = {
+									has_domicile_building_or_higher = merchant_company_main_01
+									NOT = { has_domicile_building_or_higher = merchant_company_main_02 }
+								}
+								add_domicile_building = merchant_company_main_02
+								add_random_internal_main_company_building = yes
+							}
+							if = {
+								limit = {
+									has_domicile_building_or_higher = merchant_company_building_trade_01
+									NOT = { has_domicile_building_or_higher = merchant_company_building_trade_02 }
+								}
+								add_domicile_building = merchant_company_building_trade_02
+								add_random_internal_trade_company_building = yes
+							}
+							if = {
+								limit = {
+									has_domicile_building_or_higher = merchant_company_building_warehouse_01
+									NOT = { has_domicile_building_or_higher = merchant_company_building_warehouse_02 }
+								}
+								add_domicile_building = merchant_company_building_warehouse_02
+								add_random_internal_warehouse_company_building = yes
+							}
+							if = {
+								limit = {
+									has_domicile_building_or_higher = merchant_company_building_civic_01
+									NOT = { has_domicile_building_or_higher = merchant_company_building_civic_02 }
+								}
+								add_domicile_building = merchant_company_building_civic_02
+								add_random_internal_civic_company_building = yes
+							}
+							if = {
+								limit = {
+									has_domicile_building_or_higher = merchant_company_building_production_01
+									NOT = { has_domicile_building_or_higher = merchant_company_building_production_02 }
+								}
+								add_domicile_building = merchant_company_building_production_02
+								add_random_internal_production_company_building = yes
+							}
+						}
+					}
+					ecclesiastical_domicile = {
+						# if = {
+						# 	limit = { owner ?= title:k_papal_state.holder }
+						# 	add_domicile_building = episcopal_palace_01
+						# 	add_domicile_building = episcopal_palace_02
+						# 	add_domicile_building = church_treasury_01
+						# }
+                        fill_ecclesiastical_domicile_building_effect = yes
+                    }
+				}
+			}
+		}
+		# 1178 Buildings
+		else_if = {
+			limit = {
+				game_start_date >= 1257.3.23
+			}
+			every_province = {
+				limit = {
+					has_holding = yes
+				}
+				generate_building = yes
+				generate_building = yes
+				generate_building = yes
+				generate_building = yes
+				generate_building = yes
+				generate_building = yes
+				if = {
+					limit = {
+						county.prosperity_level >= 8
+					}
+					generate_building = yes
+					generate_building = yes
+				}
+				if = {
+					limit = {
+						county.prosperity_level >= 10
+					}
+					generate_building = yes
+				}
+				if = {
+					limit = {
+						county.prosperity_level >= 12
+					}
+					generate_building = yes
+				}
+				if = {
+					limit = {
+						county.prosperity_level >= 14
+					}
+					generate_building = yes
+					generate_building = yes
+				}
+				if = {
+					limit = {
+						county.prosperity_level >= 16
+					}
+					generate_building = yes
+				}
+				if = {
+					limit = {
+						county.prosperity_level >= 18
+					}
+					generate_building = yes
+				}
+				if = {
+					limit = {
+						county.prosperity_level >= 20
+					}
+					generate_building = yes
+				}
+				if = {
+					limit = {
+						county.prosperity_level >= 25
+					}
+					generate_building = yes
+					generate_building = yes
+					generate_building = yes
+				}
+			}
+			every_domicile = {
+				limit = { exists = owner }
+				switch = {
+					trigger = is_domicile_type
+					estate = {
+						if = {
+							limit = {
+								NOT = { has_domicile_building_or_higher = estate_main_02 }
+								owner.culture ?= { has_innovation = innovation_city_planning }
+							}
+							add_domicile_building = estate_main_02
+							add_random_internal_estate_building = yes
+						}
+						if = {
+							limit = {
+								has_domicile_building = estate_main_02
+								NOT = { has_domicile_building_or_higher = estate_main_03 }
+								owner.culture ?= { has_innovation = innovation_manorialism }
+							}
+							add_domicile_building = estate_main_03
+							while = {
+								count = 2
+								add_random_internal_estate_building = yes
+							}
+						}
+						fill_external_estate_building_effect = yes
+					}
+					japanese_manor = {
+						if = {
+							limit = {
+								NOT = { has_domicile_building_or_higher = japanese_manor_main_02 }
+								owner.culture ?= { has_innovation = innovation_city_planning }
+							}
+							add_domicile_building = japanese_manor_main_02
+							add_random_internal_japanese_manor_building = yes
+						}
+						if = {
+							limit = {
+								has_domicile_building = japanese_manor_main_02
+								NOT = { has_domicile_building_or_higher = japanese_manor_main_03 }
+								owner.culture ?= { has_innovation = innovation_manorialism }
+							}
+							add_domicile_building = japanese_manor_main_03
+							while = {
+								count = 2
+								add_random_internal_japanese_manor_building = yes
+							}
+						}
+						fill_external_japanese_manor_building_effect = yes
+					}
+					east_asian_estate = {
+						if = {
+							limit = {
+								NOT = { has_domicile_building_or_higher = east_asian_estate_main_02 }
+								owner.culture ?= { has_innovation = innovation_city_planning }
+							}
+							add_domicile_building = east_asian_estate_main_02
+							add_random_internal_east_asian_estate_building = yes
+						}
+						if = {
+							limit = {
+								has_domicile_building = east_asian_estate_main_02
+								NOT = { has_domicile_building_or_higher = east_asian_estate_main_03 }
+								owner.culture ?= { has_innovation = innovation_manorialism }
+							}
+							add_domicile_building = east_asian_estate_main_03
+							while = {
+								count = 2
+								add_random_internal_east_asian_estate_building = yes
+							}
+						}
+						fill_external_east_asian_estate_building_effect = yes
+					}
+					merchant_company = {
+						# Set up internal buildings and other upgrades. Initial external buildings come from the domicile type
+						if = {
+							limit = {
+								has_domicile_building_or_higher = merchant_company_main_01
+								NOT = { has_domicile_building_or_higher = merchant_company_main_02 }
+							}
+							add_domicile_building = merchant_company_main_02
+							add_random_internal_main_company_building = yes
+						}
+						if = {
+							limit = {
+								has_domicile_building_or_higher = merchant_company_building_trade_01
+								NOT = { has_domicile_building_or_higher = merchant_company_building_trade_02 }
+							}
+							add_domicile_building = merchant_company_building_trade_02
+							add_random_internal_trade_company_building = yes
+						}
+						if = {
+							limit = {
+								has_domicile_building_or_higher = merchant_company_building_warehouse_01
+								NOT = { has_domicile_building_or_higher = merchant_company_building_warehouse_02 }
+							}
+							add_domicile_building = merchant_company_building_warehouse_02
+							add_random_internal_warehouse_company_building = yes
+						}
+						if = {
+							limit = {
+								has_domicile_building_or_higher = merchant_company_building_civic_01
+								NOT = { has_domicile_building_or_higher = merchant_company_building_civic_02 }
+							}
+							add_domicile_building = merchant_company_building_civic_02
+							add_random_internal_civic_company_building = yes
+						}
+						if = {
+							limit = {
+								has_domicile_building_or_higher = merchant_company_building_production_01
+								NOT = { has_domicile_building_or_higher = merchant_company_building_production_02 }
+							}
+							add_domicile_building = merchant_company_building_production_02
+							add_random_internal_production_company_building = yes
+						}
+					}
+					ecclesiastical_domicile = {
+						if = {
+							limit = { owner ?= title:k_darusan.holder }
+							add_domicile_building = episcopal_palace_01
+							add_domicile_building = episcopal_palace_02
+							add_domicile_building = church_treasury_01
+							add_domicile_building = church_archives_01
+						}
+						fill_ecclesiastical_domicile_building_effect = yes
+					}
+				}
+			}
+		}
+		else = {
+			every_province = {
+				limit = {
+					has_holding = yes
+				}
+				generate_building = yes
+			}
+		}
+
+		### LAAMP COA SETUP ###
+		if = {
+			limit = {
+				game_start_date <= 1084.5.1
+			}
+			# LAAMP COA's - Bannerlord / Pre-Bannerlord
+			title:d_laamp_embers = { set_coa = laamp_embers }
+			title:d_laamp_boar = { set_coa = laamp_boars }
+			title:d_laamp_vaegirs = { set_coa = laamp_vaegirs }
+			title:d_laamp_barcel = { set_coa = d_laamp_barcel }
+			title:d_laamp_brotherhood = { set_coa = laamp_brotherhood_coa }
+			title:d_laamp_hand = { set_coa = laamp_hand_coa }
+			title:d_laamp_skold = { set_coa = laamp_skold_coa }
+			title:d_laamp_legion = { set_coa = laamp_legion_coa }
+			title:d_laamp_wolfskins = { set_coa = laamp_wolfskins_coa }
+			title:d_laamp_shumsan = { set_coa = laamp_jawwal_coa }
+			title:d_laamp_beni = { set_coa = laamp_beni_coa }
+			title:d_laamp_ghilman = { set_coa = ghilman_coa }
+			title:d_laamp_lakerats = { set_coa = lakerats_coa }
+			title:d_laamp_karakhergit = { set_coa = karakhergit_coa }
+			title:d_laamp_eleftheroi = { set_coa = eleftheroi_coa }
+			title:d_laamp_forest_people = { set_coa = forest_people_coa }
+			title:d_laamp_khergit_1 = { set_coa = laamp_khergit_1 }
+		}
+		### CLAIMANT COA SETUP ###
+		if = {
+			limit = {
+				game_start_date >= 1257.3.23
+			}
+			## Duchy Title Recolors
+			warband_duchy_color_recolor = yes
+			## LAAMP COA's - Warband
+			title:d_laamp_warriders = { set_coa = laamp_warriders_coa }
+			# Claimant LAAMP COA's -  Placeholders as of 2/17/2026
+			title:d_laamp_isolla = { set_coa = d_laamp_isolla_coa }
+			title:d_laamp_kastor = { set_coa = d_laamp_kastor_coa }
+			title:d_laamp_dustum = { set_coa = d_laamp_dustum_coa }
+			title:d_laamp_lethwin = { set_coa = d_laamp_lethwin_coa }
+			title:d_laamp_arwa = { set_coa = d_laamp_arwa_coa }
+			title:d_laamp_valdym = { set_coa = d_laamp_valdym_coa }
+		}
+		### HOUSE COA EXEMPTIONS ###
+		ck_game_start_heraldry_default_effect = yes
+		### HOUSE COA FOR TITLES ###
+		if = {
+			limit = {
+				has_game_rule = ck_titles_coa_house_coa
+			}
+			every_ruler = {
+				limit = {
+					is_landed = yes
+					is_lowborn = no
+				}
+				every_held_title = {
+					limit = {
+						NOR = {
+							tier = tier_empire
+							has_variable = default_coa_var
+						}
+					}
+					set_coa = prev.house
+				}
+			}
+		}
+		### SETTING UP DYNASTY PRESTIGE ###
+		ck_house_prestige_level_setup = yes
+		### WB effects
+		if = {
+			limit = {
+				game_start_date >= 1257.3.23
+			}
+			steppe_great_horde_effects = yes
+			# Gamerule: Canonical Families - If enabled, rulers like Harlaus will start with a pre-generated family
+			if = {
+				limit = {
+					NOT = {
+						has_game_rule = ck_canon_single
+					}
+				}
+				# this effect was moved down so the player can be checked
+				ck_warband_canonical_family_effect = yes
+			}
+			# else = {
+ 			# 	# disappear the fake family if true?
+			# }
+			# Destroy the titles of AI claimants, if game rule is enabled
+			if = {
+				limit = {
+					has_game_rule = ck_claimants_no_camps
+				}
+				warband_claimant_destroy_title_effect = yes
+				warband_claimant_location_effect = yes
+			}
+			else_if = {
+				every_duchy = {
+					limit = {
+						is_landless_type_title = yes
+						var:adventurer_creation_reason ?= flag:exile
+						holder ?= { has_variable = wb_claimant }
+					}
+					holder = {
+						if = {
+							limit = {
+								has_game_rule = ck_claimants_off
+							}
+							var:wb_claimant = {
+								holder ?= {
+									save_temporary_scope_as = killer
+								}
+							}
+							if = {
+								limit = {
+									exists = scope:killer
+								}
+								death = {
+									killer = scope:killer
+									death_reason = death_coup_successful
+								}
+							}
+							else = {
+								silent_disappearance_effect = yes
+							}
+						}
+						else_if = {
+							limit = {
+								has_game_rule = ck_claimants_invert
+							}
+							if = {
+								limit = {
+									primary_title.var:can_keep_realm_law ?= flag:equal_law
+								}
+								var:wb_claimant = {
+									set_variable = { name = can_keep_realm_law value = flag:equal_law }
+								}
+							}
+							warband_claimants_retake_effect = yes
+						}
+						else = { # populate contracts without any visits
+							trigger_event = ep3_laamps.9982
+						}
+					}
+				}
+			}
+		}
+
+		if = {
+			limit = {
+				game_start_date >= 1200.1.1
+				title:c_martilet = {
+					has_ruined_great_district = no
+				}
+			}
+			#residual from add_canon_buildings_effect - apply "project" modifiers
+			title:c_martilet = {
+				add_county_modifier = {
+					modifier = ck_pamphian_palaces_modifier
+					# years = 10
+				}
+				holder.top_liege ?= {
+					add_character_modifier = { # modifiers cannot be added in history
+						modifier = ck_pamphian_palaces_character_modifier
+						years = 10 # even if it was 50 years ago
+					}
+					remove_short_term_gold = starting_gold
+				}
+			}
+		}
+		title:b_potenzam.title_province = {
+			if = {
+				limit = {
+					province_has_district = geroian_citadel_district
+				}
+				if = {
+					limit = {
+						province_owner ?= {
+							NOR = {
+								culture ?= { has_cultural_pillar = heritage_geroian }
+								rite ?= { rite_has_parameter = geroian_citadel }
+							}
+						}
+					}
+					ruin_great_district = yes
+				}
+				else = {
+					great_district ?= { replace_building_effect = geroian_citadel_good }
+				}
+			}
+		}
+		# CK_121 
+		if = {
+			limit = {
+				game_start_date >= 1200.1.1
+				title:c_zendar.holder ?= { # this should be an event if player swaps him out
+					burgher_heritage_latin_trigger = no
+				}
+			}
+			raze_zendar_side_effect = yes
+		}
 	}
 
 	events = {
@@ -2538,9 +4116,5 @@ on_game_start_after_lobby = {
 		historical_artifacts.0050			# Starting Holy Site Relics
 		historical_artifacts.0023			# Historical Artifacts Generator
 		coronation_events.0302 # ACH crown giveaway
-	}
-
-	on_actions = {
-		ck_game_start_after_lobby
 	}
 }
