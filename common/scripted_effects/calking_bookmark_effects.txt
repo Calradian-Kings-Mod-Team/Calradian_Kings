@@ -1089,6 +1089,7 @@ warband_claimants_history_title_effect = {
 		if = {
 			limit = {
 				has_variable = wb_claimant
+				has_ep3_dlc_trigger = yes
 				NOT = { has_realm_law = camp_purpose_legitimists }
 			}
 			add_realm_law_skip_effects = camp_purpose_legitimists
@@ -2325,5 +2326,77 @@ raze_zendar_side_effect = {
 	}
 	title:b_charain = {
 		set_capital_barony = yes
+	}
+}
+# character scope, checking dlc for preferred only
+apply_adventurer_laws = {
+	if = {
+		limit = {
+			is_alive = yes
+			has_government = landless_adventurer_government
+		}
+		if = {
+			limit = {
+				has_ep3_dlc_trigger = yes
+				NOT = { has_realm_law = $PREFERRED$ }
+			}
+			add_realm_law_skip_effects = $PREFERRED$
+		}
+		else_if = {
+			limit = {
+				NOR = {
+					has_realm_law = $PREFERRED$
+					has_realm_law = $FALLBACK$
+				}
+			}
+			add_realm_law_skip_effects = $FALLBACK$
+		}
+	}
+}
+ck_starting_adventurer_camp_purpose = {
+	character:jawwal_landless_1 ?= {
+		apply_adventurer_laws = {
+			PREFERRED = camp_purpose_explorers
+			FALLBACK = camp_purpose_wanderers
+		}
+	}
+
+	character:ember_laamp_1 ?= { add_to_list = brigand }
+	character:west_isle_laamp_barcel ?= { add_to_list = brigand }
+	character:brotherhood_laamp_1 ?= { add_to_list = brigand }
+	character:hand_laamp_1 ?= { add_to_list = brigand }
+	character:wolf_laamp_1 ?= { add_to_list = brigand }
+	character:beni_laamp_1 ?= { add_to_list = brigand }
+	character:lakerats_laamp_1 ?= { add_to_list = brigand }
+
+	character:skold_laamp_1 ?= {
+		if = {
+			limit = { is_alive = yes }
+			add_to_list = mercenary
+			add_character_flag = skolderbroda_male_only
+		}
+	}
+	character:vaegir_laamp_1 ?= { add_to_list = mercenary }
+	character:boar_laamp_1 ?= { add_to_list = mercenary }
+	character:legion_laamp_1 ?= { add_to_list = mercenary }
+	character:khergit_laamp_1 ?= { add_to_list = mercenary }
+	character:ghilman_laamp_1 ?= { add_to_list = mercenary }
+	character:forest_laamp_1 ?= { add_to_list = mercenary }
+	character:khergit_laamp_2 ?= { add_to_list = mercenary }
+	character:eleftheroi_laamp_1 ?= { add_to_list = mercenary }
+	## Warband LAAMPs - handled in title's history effect
+	every_in_list = {
+		list = brigand
+		apply_adventurer_laws = {
+			PREFERRED = camp_purpose_brigands
+			FALLBACK = camp_purpose_mercenaries
+		}
+	}
+	every_in_list = {
+		list = mercenary
+		apply_adventurer_laws = {
+			PREFERRED = camp_purpose_mercenaries
+			FALLBACK = camp_purpose_mercenaries
+		}
 	}
 }
