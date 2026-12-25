@@ -7,7 +7,11 @@ wb_stavros = {
 	dna = wb_stavros_dna
 	culture = zendarian
 	rite = darusan
-
+	portrait_override = {
+		portrait_modifier_overrides={
+			custom_headgear=m_headgear_sec_northern_war_nob_01_lo
+		}
+	}
 	trait = education_martial_4
 	trait = stubborn
 	trait = diligent
@@ -22,7 +26,18 @@ wb_stavros = {
 	}
 	1253.6.12 = {
 		effect = {
+			set_variable = {
+				name = signature_weapon
+				value = flag:sword
+			}
 			set_landless_government_effect = yes
+			save_scope_as = owner
+			character:k_zendar_1252 ?= { save_scope_as = adventurer }
+			create_artifact_bow_effect = { OWNER = scope:owner CREATOR = scope:adventurer SET_BOW_TYPE = flag:artifact_bow_type_crossbow }
+			if = {
+				limit = { exists = scope:newly_created_artifact }
+				scope:newly_created_artifact = { equip_artifact_to_owner_replace = yes }
+			}
 		}
 	}
 	1276.5.12 = {
@@ -34,17 +49,21 @@ wb_stavros = {
 ## Rodrigo de Braganca, Rhodok merchant residing in Tihr, has competitive disadvantage, dishonorable
 wb_rodrigo = {
 	name = "Rodrigo"
-	culture = rhodok
+	culture = tojjeredi # so the rhodoks can be racist
 	rite = darusan
 	dynasty = dynn_braganca
 	dna = wb_rodrigo_dna
-
+	portrait_override = {
+		portrait_modifier_overrides={
+			custom_headgear=m_headgear_sec_gdp_western_era1_com_01
+		}
+	}
 	trait = education_intrigue_3
 	
 	trait = callous
 	trait = deceitful
 	trait = ambitious
-	trait = distrustful
+	trait = eccentric # paranoid is opposite of trusting but this is a 4th trait
 	trait = disloyal
 	diplomacy = 11
 	martial = 10
@@ -63,12 +82,34 @@ wb_rodrigo = {
 	1252.9.16 = {
 		effect = {
 			learn_language = language_nordic
+			learn_language = language_esbalian
+			random_list = { # hafted mace/staff/dagger
+				1 = {
+					set_variable = { 
+						name = signature_weapon
+						value = flag:mace
+					}
+				}
+				1 = {
+					set_variable = { 
+						name = signature_weapon
+						value = flag:spear
+					}
+				}
+				1 = {
+					set_variable = { 
+						name = signature_weapon
+						value = flag:dagger
+					}
+				}
+			}
 		}
 	}
 	1257.1.1 = {
 		# Getting outcompeted by Rhodok merchants near Tihr
 		effect = {
 			add_trait = lifestyle_merchant
+			add_stress = age
 			add_character_modifier = {
 				modifier = gdp_disrupt_charter_trade_opportunity_success_modifier
 				years = 5
@@ -103,6 +144,10 @@ wb_usiatra = {
 		trait = gallowsbait
 		trait = lifestyle_blademaster
 		effect = {
+			set_variable = { # scimitar => dagger
+				name = signature_weapon
+				value = flag:dagger
+			}
 			set_landless_government_effect = yes
 			add_trait_xp = {
 				trait = lifestyle_blademaster
@@ -112,6 +157,15 @@ wb_usiatra = {
 				trait = gallowsbait
 				track = bandit
 				value = 60
+			}
+			add_character_flag = bandit_king_var
+			trigger_event = ep3_laamp_decision_event.1120
+			save_scope_as = owner
+			title:c_sirisu.holder ?= { save_scope_as = adventurer }
+			create_artifact_bow_effect = { OWNER = scope:owner CREATOR = scope:adventurer SET_BOW_TYPE = flag:artifact_bow_type_composite }
+			if = {
+				limit = { exists = scope:newly_created_artifact }
+				scope:newly_created_artifact = { equip_artifact_to_owner_replace = yes }
 			}
 		}
 	}
@@ -130,7 +184,11 @@ wb_hegen = {
 	father = swadian_ortian_3
     mother = swadian_ortian_3_Y
 	dynasty = dynn_dey_oritan
-
+	portrait_override = {
+		portrait_modifier_overrides={
+			custom_headgear=m_headgear_sec_ep2_western_era2_war_nob_01
+		}
+	}
 	trait = education_martial_4
 	trait = brave
 	trait = gregarious
@@ -145,7 +203,24 @@ wb_hegen = {
         }
 	}
 	1252.6.12 = {
+		trait = tourney_participant
 		effect = {
+			add_random_tiered_trait_track_xp_effect = {
+				TRAIT = tourney_participant
+				TRACK = horse
+				LEVEL_1 = yes
+				LEVEL_3 = no
+			}
+			add_random_tiered_trait_track_xp_effect = {
+				TRAIT = tourney_participant
+				TRACK = foot
+				LEVEL_1 = yes
+				LEVEL_3 = no
+			}
+			set_variable = { # 2 swords + lance
+				name = signature_weapon
+				value = flag:sword
+			}
 			set_landless_government_effect = yes
 			add_trait_xp = {
 				trait = lifestyle_blademaster
@@ -163,7 +238,11 @@ wb_konrad = {
 	rite = darusan # Change this when we expand to Balion, Darusanism has spread to the Isles and missionaries are spreading the faith, Calradic does exist in Balion in 1084 but in very minute numbers
 	culture = balian
 	dna = wb_kondrad_dna
-
+	portrait_override = {
+		portrait_modifier_overrides={
+			custom_headgear=m_headgear_sec_ep2_western_era4_war_nob_01
+		}
+	}
 	trait = education_martial_3
 	trait = lifestyle_blademaster
 
@@ -181,8 +260,22 @@ wb_konrad = {
 	# becomes "disfigured" but in fact the portrait modifier will give him a nasty scar and 
 	1249.6.13 = {
 		trait = one_eyed
-		trait = lifestyle_blademaster
 		effect = {
+			random_list = { # 2h sword/1h mace
+				2 = {
+					set_variable = {
+						name = signature_weapon
+						value = flag:sword
+					}
+				}
+				1 = {
+					set_variable = {
+						name = signature_weapon
+						value = flag:mace
+					}
+				}
+			}
+
 			add_character_flag = ck_blind_right_eye
 			add_character_flag = ck_eye_scar_from_battle
 			add_trait_xp = {
@@ -204,7 +297,11 @@ wb_sverre = {
 	rite = jumne
 	culture = nord
 	dna = wb_sverre_dna
-
+	portrait_override = {
+		portrait_modifier_overrides={
+			custom_headgear=m_headgear_sec_northern_war_nob_01_hi
+		}
+	}
 	trait = education_martial_4
 	trait = reaver
 	trait = viking
@@ -223,6 +320,10 @@ wb_sverre = {
 	1253.6.12 = {
 		trait = lifestyle_blademaster
 		effect = {
+			set_variable = { # axes
+				name = signature_weapon
+				value = flag:axe
+			}
 			add_trait_xp = {
 				trait = lifestyle_blademaster
 				value = 100
@@ -273,7 +374,11 @@ wb_borislav = {
 	rite = krevmetiqstvo
 	culture = vaegir
 	dna = wb_borislav_dna
-
+	portrait_override = {
+		portrait_modifier_overrides={ # no leather cap equivalent, give him a cloak
+			custom_cloaks=m_cloak_sec_gdp_western_com_01_b
+		}
+	}
 	trait = education_stewardship_2
 	trait = content
 	trait = diligent
@@ -290,8 +395,13 @@ wb_borislav = {
 		trait = lifestyle_hunter
 		trait = tourney_participant
 		effect = {
+			set_variable = { # short spear
+				name = signature_weapon
+				value = flag:spear
+			}
 			add_trait_xp = {
 				trait = lifestyle_hunter
+				track = hunter
 				value = 100
 			}
 			add_trait_xp = {
@@ -321,6 +431,7 @@ wb_gamara = {
 	trait = brave
 	trait = ambitious
 	trait = shy
+	trait = nomadic_philosophy
 	female = yes
 
 	1228.5.30 = {
@@ -328,20 +439,33 @@ wb_gamara = {
         effect = {
             add_character_flag = ck_ignore_beauty_complexion
             add_character_flag = has_scripted_weight
-			add_character_flag = do_not_generate_starting_family 
+			add_character_flag = do_not_generate_starting_family
         }
 	}
 	1255.8.12 = {
 		trait = lifestyle_hunter
 		trait = lifestyle_blademaster
 		effect = {
+			set_variable = { # throwing spears
+				name = signature_weapon
+				value = flag:spear
+			}
+			add_character_modifier = ignores_gender_army_rules
 			add_trait_xp = {
 				trait = lifestyle_blademaster
 				value = 58
 			}
-			add_trait_xp = {
-				trait = lifestyle_hunter
-				value = 92
+			add_random_tiered_trait_track_xp_effect = {
+				TRAIT = lifestyle_hunter
+				TRACK = hunter
+				LEVEL_1 = yes
+				LEVEL_3 = yes
+			}
+			add_random_tiered_trait_track_xp_effect = {
+				TRAIT = lifestyle_hunter
+				TRACK = falconer
+				LEVEL_1 = yes
+				LEVEL_3 = no
 			}
 			set_landless_government_effect = yes
 		}
@@ -370,16 +494,30 @@ wb_aethrod = {
 		effect = {
             add_character_flag = has_scripted_weight
 			add_character_flag = do_not_generate_starting_family 
+			add_character_flag = no_hat
         }
 	}
 	1255.7.1 = {
 		trait = lifestyle_blademaster
 		effect = {
+			set_variable = { # scimitar => dagger
+				name = signature_weapon
+				value = flag:dagger
+			}
 			add_trait_xp = {
 				trait = lifestyle_blademaster
 				value = 100
 			}
 			set_landless_government_effect = yes
+			# it's technically a strong bow but w/e
+			save_scope_as = owner
+			character:patriarch_wb ?= { save_scope_as = adventurer }
+			create_artifact_bow_effect = { OWNER = scope:owner CREATOR = scope:adventurer SET_BOW_TYPE = flag:artifact_bow_type_longbow }
+			if = {
+				limit = { exists = scope:newly_created_artifact }
+				scope:newly_created_artifact = { equip_artifact_to_owner_replace = yes }
+			}
+
 		}
 	}
 	1257.12.25 = {
@@ -397,7 +535,11 @@ wb_zaira = {
 	female = yes
 	father = wb_zaira_father
 	mother = wb_zaira_mother
-
+	portrait_override = {
+		portrait_modifier_overrides={
+			custom_headgear=female_headgear_secular_indian_common_01
+		}
+	}
 	trait = sadistic
 	trait = shrewd
 	trait = diligent
@@ -414,7 +556,12 @@ wb_zaira = {
 	1253.1.1 = {
 		trait = gallowsbait
 		trait = lifestyle_blademaster
+		trait = desert_warrior
 		effect = {
+			set_variable = {
+				name = signature_weapon
+				value = flag:sword
+			}
 			add_trait_xp = {
 				trait = gallowsbait
 				track = bandit
@@ -445,30 +592,31 @@ wb_zaira_father = {
 	trait = diligent
 	trait = sadistic
 	trait = gregarious
+	trait = desert_warrior
 
 	1197.5.1 = {
 		birth = yes
 	}
-	1245.1.1 = {
-		trait = gallowsbait
-		effect = {
-			add_trait_xp = {
-				trait = gallowsbait
-				track = bandit
-				value = 100
-			}
-			add_trait_xp = {
-				trait = gallowsbait
-				track = poacher
-				value = 100
-			}
-			add_trait_xp = {
-				trait = gallowsbait
-				track = marauder
-				value = 100
-			}
-		}
-	}
+	# 1245.1.1 = { # xp does not carry over on death
+	# 	trait = gallowsbait
+	# 	effect = {
+	# 		add_trait_xp = {
+	# 			trait = gallowsbait
+	# 			track = bandit
+	# 			value = 100
+	# 		}
+	# 		add_trait_xp = {
+	# 			trait = gallowsbait
+	# 			track = poacher
+	# 			value = 100
+	# 		}
+	# 		add_trait_xp = {
+	# 			trait = gallowsbait
+	# 			track = marauder
+	# 			value = 100
+	# 		}
+	# 	}
+	# }
 	1250.6.12 = {
 		death = {
 			death_reason = death_murder
