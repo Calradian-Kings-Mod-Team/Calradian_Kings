@@ -222,6 +222,16 @@
 	#Filtering for Mecca will not work if put under Phase instead of the Activity setup
 	is_location_valid = {
 		# No Hajj
+		trigger_if = {
+			limit = {
+				scope:host = {
+					is_ai = yes
+					has_variable = visited_mahdi_grove
+				}
+				exists = barony
+			}
+			NOT = { barony = title:b_ksiref } # Avoid AI going to the grove again
+		}
 		# Holy site cooldown should block province selection (map color/click) just like pin selection.
 		trigger_if = {
 			limit = {
@@ -787,6 +797,18 @@
 			add = {
 				value = 100
 				desc = "Unvisited holy site"
+			}
+		}
+		if = {
+			limit = {
+				this = province:5680
+				scope:host = {
+					faith.religion = religion:west_nahasan_religion
+				}
+			}
+			add = {
+				value = -75
+				desc = "Dangerous pilgrimage"
 			}
 		}
 		if = {
@@ -3783,28 +3805,12 @@
 				triggered_animation = {
 					trigger = {
 						scope:character.location = { is_sea_province = yes }
-						scope:character = {
-							NOT = {
-								has_character_modifier = drank_oleander_poison
-							}
-						}
 					}
 					animation = { survey }
 				}
 				triggered_animation = {
 					trigger = {
 						scope:character = {
-							has_character_modifier = drank_oleander_poison
-						}
-					}
-					animation = { poison }
-				}
-				triggered_animation = {
-					trigger = {
-						scope:character = {
-							NOT = {
-								has_character_modifier = drank_oleander_poison
-							}
 							OR = {
 								has_trait = cynical
 								any_secret = { type = secret_non_believer }

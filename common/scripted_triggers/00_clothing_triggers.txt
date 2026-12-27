@@ -1975,6 +1975,11 @@ portrait_low_nobles_trigger = {
 						limit = { government_is_japanese_trigger = yes }
 						NOT = { government_has_flag = government_is_japan_feudal } # Japanese bushi class always wear low/war nobility clothing
 					}
+					trigger_else_if = {
+						limit = { culture = { has_clothing_gfx = japanese_clothing_gfx } }
+						tgp_japanese_high_nobility_clothing_trigger = yes
+					}
+					trigger_else = { always = yes }
 				}
 				trigger_if = { # Adventurers
 					limit = { government_has_flag = government_is_landless_adventurer }
@@ -2772,6 +2777,17 @@ portrait_war_nobles_helmet_trigger = {
 	OR = {
 		has_character_flag = need_military_outfit
 		portrait_wear_helmet_trigger = yes
+		AND = { # For lower ranking characters like mercenary captains etc. 
+				OR = {
+					portrait_commoner_armor_trigger = {
+						CULTURE_INPUT = $CULTURE_INPUT$
+					}
+					portrait_low_nobles_armor_trigger = {
+						CULTURE_INPUT = $CULTURE_INPUT$
+					}
+				}
+			portrait_wear_armor_trigger = yes
+		}
 	}
 	portrait_$CULTURE_INPUT$_clothing_trigger = yes
 	NOR = {
@@ -3462,11 +3478,9 @@ portrait_christian_faith_orthodox_trigger = {
 		faith = faith:calradic
 		OR = { # 867 start date
 			culture = { has_cultural_pillar = heritage_calradian }
-			culture = culture:kohayan
-			culture = culture:kartinakh
+			culture = { has_cultural_pillar = heritage_kohinik }
 			culture = culture:lotkian
-			culture = culture:geroian
-			culture = culture:thonian
+			culture = { has_cultural_pillar = heritage_geroian }
 		}
 	}
 }
@@ -3607,6 +3621,10 @@ portrait_religious_taoist_trigger = {
 portrait_religious_hindu_trigger = {
 	religion = religion:ghavati_religion
 }
+portrait_religious_jain_trigger = {
+	always = no
+}
+
 
 
 portrait_religious_zoroastrian_trigger = {
@@ -3636,6 +3654,10 @@ portrait_religious_african_trigger = {
 
 # No Reichskrone
 
+portrait_reichskrone_trigger = {
+	always = no
+}
+
 
 ### EP2 ###
 
@@ -3656,23 +3678,9 @@ portrait_ep2_western_travel_cloak_trigger = {
 		}
 		exists = current_travel_plan
 		# Must be traveling
-		is_travelling = yes
+		portrait_hunting_roaming_or_travelling_trigger = yes
 	}
 	age > 4
-	# thou shalt shed thy cloak whilst at an activity
-	trigger_if = {
-		limit = {
-			involved_activity ?= {
-				NOR = {
-					has_activity_type = activity_hunt
-					has_activity_type = activity_roaming
-				}
-			}
-		}
-		NOT = {
-			involved_activity = { activity_location = root.location }
-		}
-	}
 	# Used for the following cultures
 	OR = {
 		portrait_byzantine_clothing_trigger = yes
@@ -3691,23 +3699,9 @@ portrait_ep2_mena_travel_cloak_trigger = {
 		}
 		exists = current_travel_plan
 		# Must be traveling
-		is_travelling = yes
+		portrait_hunting_roaming_or_travelling_trigger = yes
 	}
 	age > 4
-	# thou shalt shed thy cloak whilst at an activity
-	trigger_if = {
-		limit = {
-			involved_activity ?= {
-				NOR = {
-					has_activity_type = activity_hunt
-					has_activity_type = activity_roaming
-				}
-			}
-		}
-		NOT = {
-			involved_activity = { activity_location = root.location }
-		}
-	}
 	# Used for the following cultures
 	OR = {
 		portrait_mena_clothing_trigger = yes
@@ -3728,27 +3722,47 @@ portrait_ep2_mena_travel_cloak_trigger = {
 	}
 }
 
-portrait_travelling_not_at_activity_trigger = {
-	is_travelling = yes
-	NOT = {
-		involved_activity ?= { activity_location = root.location }
-	}
-}
-
 portrait_hunting_or_travelling_trigger = {
 	OR = {
 		involved_activity ?= { has_activity_type = activity_hunt }
-		AND = {
-			portrait_travelling_not_at_activity_trigger = yes
-			NOT = {
-				current_travel_plan ?= {
-					travel_plan_activity ?= { has_activity_type = activity_pilgrimage }
-				}
+		portrait_travelling_trigger = yes
+	}
+}
+
+portrait_hunting_roaming_or_travelling_trigger = {
+	OR = {
+		involved_activity ?= {
+			OR = {
+				has_activity_type = activity_hunt
+				has_activity_type = activity_roaming
 			}
+		}
+		portrait_travelling_trigger = yes
+	}
+}
+
+portrait_travelling_trigger = {
+	is_travelling = yes
+	trigger_if = { # thou shalt shed thy cloak whilst at an activity/contract
+		limit = {
+			current_travel_plan ?= { is_paused = yes }
+		}
+		location = { save_temporary_scope_as = traveller_location_temp }
+		NOR = {
+			involved_activity.activity_location ?= scope:traveller_location_temp
+			any_character_active_contract = { task_contract_destination = scope:traveller_location_temp }
 		}
 	}
 }
 # No Hajj
+
+portrait_ep2_hajj_clothes_trigger = {
+	always = no
+}
+
+portrait_ep2_ihram_clothes_trigger = {
+	always = no
+}
 
 portrait_ep2_western_cloak_duel_trigger = {
 	has_character_flag = cloak_duelist_flag

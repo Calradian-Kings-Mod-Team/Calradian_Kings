@@ -165,7 +165,9 @@
 				OR = {
 					has_trait = giant # how virtuous of you
 					culture = { has_cultural_pillar = heritage_khuzic }
+					culture = { has_cultural_pillar = heritage_lir_ovus }
 					domicile.domicile_culture ?= { has_cultural_pillar = heritage_khuzic }
+					domicile.domicile_culture ?= { has_cultural_pillar = heritage_lir_ovus }
 				}
 			}
 			is_valid = {
@@ -233,57 +235,45 @@
 		switch = {
 			trigger = yes
 			scope:embrace_khuzic = {
-				faith:khuzait_faith = { save_scope_as = conversion_faith }
+				faith:khuzait_faith.main_rite = { save_scope_as = conversion_rite }
 			}
 			scope:embrace_arkits = {
-				faith:khuzait_faith = { save_scope_as = conversion_faith }
 				rite:arkits_rite = { save_scope_as = conversion_rite }
 			}
 			scope:embrace_iltan = {
-				faith:iltan = { save_scope_as = conversion_faith }
+				faith:iltan.main_rite = { save_scope_as = conversion_rite }
 			}
 			scope:embrace_mandate = {
-				faith:kholradya = { save_scope_as = conversion_faith }
+				faith:kholradya.main_rite = { save_scope_as = conversion_rite }
 			}
 			scope:embrace_yol = {
 				add_trait = loyal
-				faith:yolguzz_faith = { save_scope_as = conversion_faith }
+				faith:yolguzz_faith.main_rite = { save_scope_as = conversion_rite }
 			}
 			scope:embrace_xor = {
 				add_trait = disloyal
-				faith:xorheguzz = { save_scope_as = conversion_faith }
+				faith:xorheguzz.main_rite = { save_scope_as = conversion_rite }
 			}
 		}
 		if = {
 			limit = {
-				exists = scope:conversion_faith
-			}
-			if = {
-				limit = {
-					NOT = { exists = scope:conversion_rite }
-				}
-				scope:conversion_faith.main_rite = { save_scope_as = conversion_rite }
+				exists = scope:conversion_rite
 			}
 			set_character_rite = scope:conversion_rite
-			domicile ?= {
-				domicile_culture = { save_scope_as = domicile_culture }
-				set_domicile_faith = scope:conversion_faith
-			}
-			every_held_title = {
+			if = {
 				limit = {
 					domicile ?= { domicile_uses_culture_and_faith = yes }
 				}
 				domicile ?= {
 					domicile_culture = { save_scope_as = domicile_culture }
-					set_domicile_faith = scope:conversion_faith
+					set_domicile_rite = scope:conversion_rite
 				}
-				every_held_title = {
-					limit = {
-						tier = tier_county
-						is_landless_type_title = no
-						culture = scope:domicile_culture
-					}
-					set_county_faith = scope:conversion_faith
+			}
+			every_held_title = {
+				limit = {
+					tier = tier_county
+					is_landless_type_title = no
+					culture = scope:domicile_culture
 				}
 				set_county_rite = scope:conversion_rite
 			}
@@ -296,7 +286,7 @@
 				}
 				if = {
 					limit = {
-						faith = scope:conversion_faith
+						rite = scope:conversion_rite
 					}
 					add_opinion = {
 						target = liege
@@ -316,7 +306,7 @@
 				}
 				if = {
 					limit = {
-						faith = scope:conversion_faith
+						rite = scope:conversion_rite
 					}
 					add_opinion = {
 						target = liege
@@ -349,21 +339,16 @@ proselytize_to_your_people_decision = {
 
 	is_shown = {
 		government_has_flag = government_is_nomadic
-		exists = domicile.domicile_faith
+		exists = domicile.domicile_rite
 		NOT = {
-			faith = domicile.domicile_faith
+			rite = domicile.domicile_rite
 		}
 		is_playable_character = yes
 	}
 
 	is_valid_showing_failures_only = {
-		is_available_quick = {
-			adult = yes
-			alive = yes
-			imprisoned = no
-			incapable = no
-			at_war = no
-		}
+		is_physically_able_adult = yes
+		is_at_war = no
 	}
 
 	cost = {
@@ -372,7 +357,7 @@ proselytize_to_your_people_decision = {
 				add = major_piety_value
 				if = { # Cost increases if you're trying to revert to unreformed
 					limit = {
-						domicile.domicile_faith = {
+						domicile.domicile_faith ?= {
 							NOT = { has_doctrine_parameter = unreformed }
 						}
 						faith = {
@@ -388,7 +373,7 @@ proselytize_to_your_people_decision = {
 	effect = {
 		root.domicile.domicile_culture = { save_scope_as = domicile_culture }
 		domicile = {
-			set_domicile_faith = root.faith
+			set_domicile_rite = root.rite
 		}
 		stress_and_fulfillment_impact = {
 			cynical = medium_stress_impact_gain
@@ -442,7 +427,7 @@ proselytize_to_your_people_decision = {
 	}
 }
 
-### Convert to [ROOT.Char.GetDomicile.GetFaith.GetNameNoTooltip] through your People ###
+### Convert to [ROOT.Char.GetDomicile.GetRite.GetNameNoTooltip] through your People ###
 adopt_domicile_faith_decision = {
 	picture = {
 		reference = "gfx/interface/illustrations/decisions/decision_personal_religious.dds"
@@ -453,25 +438,20 @@ adopt_domicile_faith_decision = {
 
 	is_shown = {
 		government_has_flag = government_is_nomadic
-		exists = domicile.domicile_faith
+		exists = domicile.domicile_rite
 		NOT = {
-			faith = domicile.domicile_faith
+			rite = domicile.domicile_rite
 		}
 		is_playable_character = yes
 	}
 
 	is_valid_showing_failures_only = {
-		is_available_quick = {
-			adult = yes
-			alive = yes
-			imprisoned = no
-			incapable = no
-			at_war = no
-		}
+		is_physically_able_adult = yes
+		is_at_war = no
 	}
 
 	effect = {
-		set_character_rite = root.domicile.domicile_faith.main_rite
+		set_character_rite = root.domicile.domicile_rite
 		stress_and_fulfillment_impact = {
 			zealous = major_stress_impact_gain
 		}
@@ -479,7 +459,7 @@ adopt_domicile_faith_decision = {
 		every_spouse = {
 			limit = {
 				is_courtier_of = root
-				NOT = { faith = root.domicile.domicile_faith }
+				NOT = { rite = root.domicile.domicile_rite }
 			}
 			add_to_list = spouses_and_family_to_convert
 		}
@@ -487,22 +467,22 @@ adopt_domicile_faith_decision = {
 		every_close_or_extended_family_member = {
 			limit = {
 				is_courtier_of = root
-				NOT = { faith = root.domicile.domicile_faith }
+				NOT = { rite = root.domicile.domicile_rite }
 			}
 			add_to_list = spouses_and_family_to_convert
 		}
 		every_in_list = {
 			list = spouses_and_family_to_convert
-			set_character_rite = root.domicile.domicile_faith.main_rite
+			set_character_rite = root.domicile.domicile_rite
 		}
 		every_held_title = {
 			limit = {
 				tier = tier_county
 				is_landless_type_title = no
 				culture = root.domicile.domicile_culture
-				NOT = { faith = root.domicile.domicile_faith }
+				NOT = { rite = root.domicile.domicile_rite }
 			}
-			set_county_rite = root.domicile.domicile_faith.main_rite
+			set_county_rite = root.domicile.domicile_rite
 		}
 	}
 	
@@ -544,22 +524,12 @@ adopt_domicile_culture_decision = {
 	}
 
 	is_valid_showing_failures_only = {
-		is_available_quick = {
-			adult = yes
-			alive = yes
-			imprisoned = no
-			incapable = no
-			at_war = no
-		}
 		is_physically_able_adult = yes
 		is_at_war = no
 	}
 
 	cost = {
-		prestige = {
-			value = 150
-			add = dread
-		}
+		prestige = 150
 	}
 
 	effect = {
@@ -618,13 +588,8 @@ blend_traditions_decision = {
 	}
 
 	is_valid_showing_failures_only = {
-		is_available_quick = {
-			adult = yes
-			alive = yes
-			imprisoned = no
-			incapable = no
-			at_war = no
-		}
+		is_physically_able_adult = yes
+		is_at_war = no
 		NOT = {
 			culture = {
 				has_same_culture_heritage = root.domicile.domicile_culture
@@ -772,19 +737,15 @@ enforce_traditions_decision = {
 	}
 
 	is_valid_showing_failures_only = {
-		is_available_quick = {
-			adult = yes
-			alive = yes
-			imprisoned = no
-			incapable = no
-			at_war = no
-		}
+		is_physically_able_adult = yes
+		is_at_war = no
 		custom_tooltip = {
 			text = same_heritage_or_steppe_heritage_ck_tt
 			culture = {
 				OR = {
 					has_cultural_pillar = heritage_khiindai
 					has_cultural_pillar = heritage_khuzic
+					has_cultural_pillar = heritage_lir_ovus
 					has_cultural_pillar = heritage_anburian ## CK_NORTHEAST CK_VAKKEN - UPDATE THIS TO NEW CULTURAL HERITAGE FOR ANBURIAN AND SUCH
 					has_same_culture_heritage = root.domicile.domicile_culture
 				}
