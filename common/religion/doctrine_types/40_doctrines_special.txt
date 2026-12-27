@@ -16,6 +16,8 @@
 			# We don't localise these because Adoptionists are supposed to be a bit of a surprise.
 			# special_doctrine_adoptionist_school_felicitous_doctrine = evil
 			# special_doctrine_adoptionist_school_radical_doctrine = evil
+			special_doctrine_marcorionist = hostile
+			pecial_doctrine_marcorionist_radical = evil
 		}
 		parameter_opinion_override = {
 			christian_syncretic_actor = 30
@@ -188,7 +190,12 @@ special_doctrine_ecumenical_christian = { #Mandatist CK
 	}
 
 	can_pick = { 
-		always = yes
+		custom_description = {
+			text = only_marcorionist_calradian_trigger
+			NOT = { # Only available to Marcorionist
+				doctrine:tenet_gnosticism = { is_in_list = selected_doctrines }
+			}
+		}
 	}
 
 	special_parameters = {
@@ -255,7 +262,12 @@ special_doctrine_anti_mandatist = { #CK
 
 	divergence = 50
 	can_pick = { 
-		always = yes
+		custom_description = {
+			text = only_marcorionist_calradian_trigger
+			NOT = { # Only available to Marcorionist
+				doctrine:tenet_gnosticism = { is_in_list = selected_doctrines }
+			}
+		}
 	}
 	
 	special_parameters = {
@@ -290,7 +302,12 @@ special_doctrine_ascensionist = { #CK
 	}
 
 	can_pick = { 
-		always = yes
+		custom_description = {
+			text = only_marcorionist_calradian_trigger
+			NOT = { # Only available to Marcorionist
+				doctrine:tenet_gnosticism = { is_in_list = selected_doctrines }
+			}
+		}
 	}
 
 	divergence = 15
@@ -331,7 +348,12 @@ special_doctrine_postmandatist = { #CK
 	}
 
 	can_pick = { 
-		always = yes
+		custom_description = {
+			text = only_marcorionist_calradian_trigger
+			NOT = { # Only available to Marcorionist
+				doctrine:tenet_gnosticism = { is_in_list = selected_doctrines }
+			}
+		}
 	}
 	divergence = 30
 
@@ -370,7 +392,12 @@ special_doctrine_darusian = { #CK
 	}
 
 	can_pick = { 
-		always = yes
+		custom_description = {
+			text = only_marcorionist_calradian_trigger
+			NOT = { # Only available to Marcorionist
+				doctrine:tenet_gnosticism = { is_in_list = selected_doctrines }
+			}
+		}
 	}
 	parameters = {
 		great_holy_wars_active
@@ -408,8 +435,13 @@ special_doctrine_amandatist = { #CK
 
 	divergence = 40
 
-	can_pick = { 
-		always = yes
+	can_pick = {
+		custom_description = {
+			text = only_marcorionist_calradian_trigger
+			NOT = { # Only available to Marcorionist
+				doctrine:tenet_gnosticism = { is_in_list = selected_doctrines }
+			}
+		}
 	}
 	
 	special_parameters = {
@@ -419,6 +451,129 @@ special_doctrine_amandatist = { #CK
 			special_doctrine_ascensionist = hostile
 			special_doctrine_anti_mandatist = hostile
 		}
+	}
+}
+special_doctrine_marcorionist = {
+	icon = "special_doctrine_marcorionist"
+	is_shown = {
+		religion_tag = calradian_religion
+	}
+
+	piety_cost = {
+		value = faith_doctrine_cost_mid
+		if = {
+			limit = {
+				has_doctrine = special_doctrine_marcorionist
+			}
+			multiply = faith_unchanged_doctrine_cost_mult
+		}
+	}
+
+	traits = {
+		virtues = { compassionate }
+		sins = { callous }
+	}
+
+	can_pick = {
+		trigger_if = {
+			limit = {
+				OR = {
+					doctrine:special_doctrine_amandatist = { is_in_list = selected_doctrines }
+					doctrine:special_doctrine_darusian = { is_in_list = selected_doctrines }
+					doctrine:special_doctrine_postmandatist = { is_in_list = selected_doctrines }
+					doctrine:special_doctrine_ascensionist = { is_in_list = selected_doctrines }
+					doctrine:special_doctrine_anti_mandatist = { is_in_list = selected_doctrines }
+					doctrine:special_doctrine_ecumenical_christian = { is_in_list = selected_doctrines }
+				}
+			}
+			# NOT = {
+			custom_description = {
+				text = marcorion_requires_gnosticism_trigger
+				doctrine:tenet_gnosticism = { is_in_list = selected_doctrines }
+			}
+			# }
+		}
+		trigger_else = {
+			# limit = {
+			# 	doctrine:tenet_gnosticism = { is_in_list = selected_doctrines }
+			# }
+			OR = {
+				doctrine:special_doctrine_marcorionist = { is_in_list = selected_doctrines }
+				doctrine:special_doctrine_marcorionist_radical = { is_in_list = selected_doctrines }
+			}
+		}
+		doctrine:tenet_gnosticism = { is_in_list = selected_doctrines }
+	}
+	
+	parameters = {
+		hostility_override_special_doctrine_marcorionist = 1
+		marcorionist_parameter_1 = yes
+	}
+}
+special_doctrine_marcorionist_radical = {
+	icon = "special_doctrine_marcorionist_radical"
+	is_shown = {
+		religion_tag = calradian_religion
+	}
+
+	piety_cost = {
+		value = faith_doctrine_cost_mid
+		if = {
+			limit = {
+				OR = {
+					has_doctrine = special_doctrine_marcorionist
+					has_doctrine = special_doctrine_marcorionist_radical
+					has_doctrine = tenet_warmonger # Believe in unlimited holy war
+				}
+			}
+			multiply = faith_unchanged_doctrine_cost_mult
+		}
+	}
+
+	traits = {
+		virtues = { zealous brave }
+		sins = { cynical }
+	}
+
+	can_pick = { 
+		NOR = { # Funamentally incompatible with pacifism
+			doctrine:tenet_pacifism = { is_in_list = selected_doctrines }
+			doctrine:tenet_dharmic_pacifism = { is_in_list = selected_doctrines }
+		}
+		trigger_if = {
+			limit = {
+				OR = {
+					doctrine:special_doctrine_amandatist = { is_in_list = selected_doctrines }
+					doctrine:special_doctrine_darusian = { is_in_list = selected_doctrines }
+					doctrine:special_doctrine_postmandatist = { is_in_list = selected_doctrines }
+					doctrine:special_doctrine_ascensionist = { is_in_list = selected_doctrines }
+					doctrine:special_doctrine_anti_mandatist = { is_in_list = selected_doctrines }
+					doctrine:special_doctrine_ecumenical_christian = { is_in_list = selected_doctrines }
+				}
+			}
+			# NOT = {
+			custom_description = {
+				text = radical_marcorion_requires_gnosticism_trigger
+				doctrine:tenet_gnosticism = { is_in_list = selected_doctrines }
+			}
+			# }
+		}
+		trigger_else = {
+			# limit = {
+			# 	doctrine:tenet_gnosticism = { is_in_list = selected_doctrines }
+			# }
+			OR = {
+				doctrine:special_doctrine_marcorionist = { is_in_list = selected_doctrines }
+				doctrine:special_doctrine_marcorionist_radical = { is_in_list = selected_doctrines }
+			}
+		}
+		doctrine:tenet_gnosticism = { is_in_list = selected_doctrines }
+		
+	}
+	
+	parameters = {
+		calradians_are_mutual_evil = yes
+		hostility_override_special_doctrine_is_christian_faith = 3
 	}
 }
 

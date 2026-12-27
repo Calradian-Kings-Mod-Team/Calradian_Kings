@@ -26,6 +26,15 @@
 		OR = {
 			government_has_flag = government_is_tribal
 			government_has_flag = government_is_nomadic
+			AND = {
+				house = {
+					has_house_modifier = hm_struggle_conciliation_house_reward_modifier
+				}
+				OR = {
+					is_independent_ruler = yes
+					confederation ?= { is_house_based = no }
+				}
+			}
 		}
 		trigger_if = {
 			limit = { is_ai = yes }
@@ -54,6 +63,24 @@
 			OR = {
 				government_has_flag = government_is_tribal
 				government_has_flag = government_is_nomadic
+				AND = {
+					scope:actor = {
+						is_playable_character = yes
+						house = {
+							has_house_modifier = hm_struggle_conciliation_house_reward_modifier
+						}
+						OR = {
+							is_independent_ruler = yes
+							confederation ?= { is_house_based = no }
+						}
+					}
+					is_playable_character = yes
+					is_independent_ruler = yes
+					house = {
+						has_house_modifier = hm_struggle_conciliation_house_reward_modifier
+					}
+					NOT = { this = scope:actor }
+				}
 			}
 			NOT = { this = scope:actor }
 		}
@@ -79,6 +106,16 @@
 			is_imprisoned = no
 			is_at_war = no
 		}
+		# trigger_if = {
+		# 	limit = {
+		# 		scope:actor = {
+		# 			house = { has_house_modifier = hm_struggle_conciliation_house_reward_modifier }
+		# 		}
+		# 	}
+		# 	scope:recipient = {
+		# 		house = { has_house_modifier = hm_struggle_conciliation_house_reward_modifier}
+		# 	}
+		# }
 	}
 
 	cost = {
@@ -194,6 +231,18 @@
 					}
 					add = -30
 				}
+				# Decrease it a little if both have the conciliation house modifier
+				if = {
+					limit = {
+						scope:actor = {
+							house = { has_house_modifier = hm_struggle_conciliation_house_reward_modifier }
+						}
+						scope:recipient = {
+							house = { has_house_modifier = hm_struggle_conciliation_house_reward_modifier }
+						}
+					}
+					add = 30
+				}
 			}
 		}
 
@@ -233,6 +282,18 @@
 					}
 					add = -15
 				}
+				# Decrease it a little if both have the conciliation house modifier
+				if = {
+					limit = {
+						scope:actor = {
+							house = { has_house_modifier = hm_struggle_conciliation_house_reward_modifier }
+						}
+						scope:recipient = {
+							house = { has_house_modifier = hm_struggle_conciliation_house_reward_modifier }
+						}
+					}
+					add = 15
+				}
 			}
 		}
 
@@ -271,6 +332,18 @@
 						}
 					}
 					add = -10
+				}
+				# Decrease it a little if both have the conciliation house modifier
+				if = {
+					limit = {
+						scope:actor = {
+							house = { has_house_modifier = hm_struggle_conciliation_house_reward_modifier }
+						}
+						scope:recipient = {
+							house = { has_house_modifier = hm_struggle_conciliation_house_reward_modifier }
+						}
+					}
+					add = 15
 				}
 			}
 		}
@@ -393,7 +466,21 @@
 				}
 				scope:recipient.capital_province = { squared_distance = { target = scope:actor.capital_province value < 150000 } }
 			}
-			add = -25
+			add = {
+				value = -25
+			# Decrease it a little if both have the conciliation house modifier
+				if = {
+					limit = {
+						scope:actor = {
+							house = { has_house_modifier = hm_struggle_conciliation_house_reward_modifier }
+						}
+						scope:recipient = {
+							house = { has_house_modifier = hm_struggle_conciliation_house_reward_modifier }
+						}
+					}
+					add = 15
+				}
+			}
 		}
 		modifier = { #Distant Realm
 			desc = offer_vassalization_interaction_aibehavior_distantrealm_tt
@@ -431,7 +518,21 @@
 					}
 				}
 			}
-			add = -100
+			add = {
+				value = -100
+				# Decrease it a little if both have the conciliation house modifier
+				if = {
+					limit = {
+						scope:actor = {
+							house = { has_house_modifier = hm_struggle_conciliation_house_reward_modifier }
+						}
+						scope:recipient = {
+							house = { has_house_modifier = hm_struggle_conciliation_house_reward_modifier }
+						}
+					}
+					add = 20
+				}
+			}
 		}
 		modifier = { #Remote Realm.
 			desc = offer_vassalization_interaction_aibehavior_remoterealm_tt
@@ -474,6 +575,18 @@
 				multiply = 5
 				ceiling = yes
 				min = -100
+				# Decrease it a little if both have the conciliation house modifier
+				if = {
+					limit = {
+						scope:actor = {
+							house = { has_house_modifier = hm_struggle_conciliation_house_reward_modifier }
+						}
+						scope:recipient = {
+							house = { has_house_modifier = hm_struggle_conciliation_house_reward_modifier }
+						}
+					}
+					add = 10
+				}
 	  		}
 		}
 		#Powerful vassal opinion of you
@@ -1225,6 +1338,17 @@
 				var:left_confederation ?= {
 					this = scope:actor.confederation
 				}
+			}
+		}
+		### CalKing reasons
+		modifier = {
+			add = 50
+			desc = BOTH_HAVE_CONCILIATION_HOUSE_MODIFIER
+			scope:actor = {
+				house ?= { has_house_modifier = hm_struggle_conciliation_house_reward_modifier }
+			}
+			scope:recipient = {
+				house ?= { has_house_modifier = hm_struggle_conciliation_house_reward_modifier }
 			}
 		}
 	}
@@ -2661,6 +2785,22 @@ migration_interaction = {
 
 			# Make a new culture appear in the lands you left behind, as you're bringing _your_ people with you
 			# Delay the creation so that Herders have spawned
+			if = {
+				limit = {
+					any_character_situation = {
+						this = situation:the_great_steppe
+					}
+				}
+				add_character_flag = ck_tgs_ruler
+			}
+			else_if = {
+				limit = {
+					any_character_situation = {
+						this = situation:west_nahasan_nomads
+					}
+				}
+				add_character_flag = ck_twn_ruler
+			}
 			trigger_event = {
 				id = mpo_misc.0001
 				delayed = yes
@@ -7830,7 +7970,7 @@ mpo_gift_herd_interaction = {
 		# 				has_relation_best_friend = scope:actor
 		# 			}
 		# 		}
-		# 		gifting_leads_towards_friendship_effect = yes
+				gifting_leads_towards_friendship_effect = yes
 		# 	}
 		# }
 
@@ -9942,6 +10082,14 @@ join_confederation_interaction = {
 		}
 		modifier = {
 			add = -20
+			NOT = { # This house modifier negates that
+				scope:actor = {
+					house = { has_house_modifier = hm_struggle_conciliation_house_reward_modifier }
+				}
+				scope:recipient = {
+					house = { has_house_modifier = hm_struggle_conciliation_house_reward_modifier }
+				}
+			}
 			NOT = {
 				scope:actor = {
 					culture = scope:recipient.culture

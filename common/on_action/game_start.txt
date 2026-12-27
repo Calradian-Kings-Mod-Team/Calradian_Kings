@@ -1,5 +1,10 @@
 ﻿# Empty scope
 on_game_start = {
+	on_actions = {
+		ck_game_start
+		ck_resources
+		ck_game_start_effects
+	}
 	events = {
 		fp1_scandinavian_adventurers.0004	# FP1 - Organise Norse adventurers.
 		## CK_NORD CK_JUMNE - Add Nord adventurers 
@@ -191,6 +196,69 @@ on_game_start = {
 		}
 		# ### RELIGIOUS THINGS ### # CK_120 moved to post-relics historical_artifacts.0050
 
+		
+		# West Nahasa (west_nahasan_nomads)
+		if = {
+			limit = {
+				has_mpo_dlc_trigger = yes
+			}
+			start_situation = {
+				type = west_nahasan_nomads
+				start_phase = situation_steppe_severe_drought_season
+				save_scope_as = my_situation
+				sub_region = {
+					key = northwest_nahasa
+					start_phase = situation_steppe_abundant_grazing_season
+					map_color = { 25 100 50 }
+					geographical_regions = { northwest_nahasa_nomad }
+				}
+				sub_region = {
+					key = west_nahasa
+					start_phase = situation_steppe_severe_drought_season
+					map_color = { 100 80 100 }
+					geographical_regions = { west_nahasa_nomad }
+				}
+				sub_region = {
+					key = southwest_nahasa
+					start_phase = situation_steppe_abundant_grazing_season
+					map_color = { 200 170 0}
+					geographical_regions = { southwest_nahasa_nomad }
+				}
+			}
+			scope:my_situation = {
+				every_situation_county = {
+					limit = {
+						holder = {
+							government_has_flag = government_is_tribal
+							OR = {
+								culture = { has_cultural_pillar = heritage_west_nahasan }
+								culture = culture:dambaya
+								is_ai = no
+							}
+						}
+					}
+					holder = {
+						set_variable = {
+							name = steppe_game_start_var
+							years = 1
+						}
+						every_held_title = {
+							if = {
+								limit = {
+									title_province = {
+										has_holding_type = tribal_holding
+									}
+								}
+								title_province = {
+									set_holding_type = nomad_holding
+								}
+							}
+						}
+						change_government = nomad_government
+					}
+				}
+			}
+		}
 		### GRANDEUR ###
 		#Royal Court: Set starting Grandeur to be the same as Expected
 		if = {
@@ -209,31 +277,24 @@ on_game_start = {
 		}
 
 		### STRUGGLES ###
-		# if = {
-		# 	limit = { current_date = 867.1.1 }
+		if = {
+			limit = { current_date = 1257.3.23 }
 
-		# 	# Iberian Struggle
-		# 	struggle:iberian_struggle ?= {
-		# 		set_culture_as_uninvolved = culture:aragonese
-		# 		set_faith_as_involved = rite:mozarabic_church.faith
-		# 		set_faith_as_uninvolved = faith:catholic
-		# 	}
+			# Heaven's Mandate Struggle
+			if = { # If the load order ever changes this struggle is going to break. This must always be read before the struggle.
+				limit = { exists = struggle:heaven_mandate_struggle }
+				debug_log = "Heaven Struggle: Game start data has been set"
+				struggle:heaven_mandate_struggle = { # Use the object explorer to debug this data (yes, the time has come to learn how to use it)
 
-		# 	# Persian Struggle
-		# 	if = { # If the load order ever changes this struggle is going to break. This must always be read before the struggle.
-		# 		limit = { exists = struggle:persian_struggle }
-		# 		debug_log = "Samarra Struggle: Gamne start data has been set"
-		# 		struggle:persian_struggle = { # Use the object explorer to debug this data (yes, the time has come to learn how to use it)
+					# Struggle on_start
+					hm_remove_vassal_contract_cooldown_for_tension_effect = yes
 
-		# 			# Struggle on_start
-		# 			fp3_remove_vassal_contract_cooldown_for_tension_effect = yes
-
-		# 			# Flag some titles as un-dissolutionable within the struggle.
-		# 			title:e_arabia = { set_variable = struggle_block_dissolution_faction }
-		# 			title:d_sunni = { set_variable = struggle_block_dissolution_faction }
-		# 		}
-		# 	}
-		# }
+					# Flag some titles as un-dissolutionable within the struggle.
+					title:e_southern_empire = { set_variable = struggle_block_dissolution_faction }
+					title:e_calsean_empire = { set_variable = struggle_block_dissolution_faction }
+				}
+			}
+		}
 
 		### REGENCIES ###
 		# Pre-defined historic regencies setup.
@@ -554,8 +615,6 @@ on_game_start = {
 		setup_tributaries_effect = yes # defined in 00_tributary_setup_effect.txt
 		# Sort custom regencies.
 
-
-
 		### DEBUG GLOBAL VARIABLES ###
 		# We set these here so that they present nicely and you can see when some variables register zero.
 
@@ -573,11 +632,17 @@ on_game_start = {
 		# 	limit = { has_ep3_dlc_trigger = yes }
 		# 	title:c_antiocheia = {
 		# 		set_important_location = {
-		# 			title = title:e_byzantium
+		# 			title = title:h_calradian_empire
 		# 			enter_realm_event = ep3_emperor_yearly.2000
 		# 		}
 		# 		set_important_location = {
-		# 			title = title:h_roman_empire
+		# 			title = title:e_roman_empire
+		# 			enter_realm_event = ep3_emperor_yearly.2000
+		# 		}
+		# 	}
+		# 	title:c_jerusalem = {
+		# 		set_important_location = {
+		# 			title = title:h_calradian_empire
 		# 			enter_realm_event = ep3_emperor_yearly.2000
 		# 		}
 		# 		set_important_location = {
@@ -707,6 +772,9 @@ on_game_start = {
 		add_to_global_variable_list = { name = earthquake_region_list target = geographical_region:world_tibet }
 		add_to_global_variable_list = { name = earthquake_region_list target = geographical_region:world_himalaya }
 		add_to_global_variable_list = { name = earthquake_region_list target = geographical_region:world_nahasa }
+
+		# Add Iderfani. Earthquakes will trigger eruption catalysts for the volcano
+		add_to_global_variable_list = { name = earthquake_region_list target = geographical_region:region_volcano_iderfani }
 		# add_to_global_variable_list = { name = earthquake_region_list target = geographical_region:world_africa_north_east }
 
 		### TGP Flood Regions - CK_AUH CK_REGIONS - Add new river flood zones here
@@ -828,6 +896,9 @@ on_game_start = {
 
 # Like on_game_start, except it is called once the host (or player, in single player) exits the lobby. Good for anything where you need to know who the players are, or what the game rules are
 on_game_start_after_lobby = {
+	on_actions = {
+		ck_game_start_after_lobby
+	}
 	effect = {
 		disable_succession_calculation = yes
 
@@ -842,9 +913,48 @@ on_game_start_after_lobby = {
 				}
 			}
 		}
-
-		# Extra Nomad Regions
-		### INITIAL BUDGET CALC, ONE MORE AFTER THE EVERY_RULER ASSIGNS PROVINCE TYPES ###
+	
+		if = {
+			limit = {
+				NOT = {
+					has_game_rule = volcano_situation_disabled
+				}
+			}
+			start_situation = {
+				type = ck_volcano_situation
+				start_phase = phase_active_flows
+				save_scope_as = volcano_situation
+				sub_region = {
+					key = al_ifrit
+					start_phase = phase_active_flows
+					map_color = { 120 40 25 }
+					geographical_regions = { region_volcano_iderfani }
+				}
+			}
+			scope:volcano_situation.situation_sub_region:al_ifrit = {
+				add_dejure_title_to_sub_region = title:c_ghilizi
+				add_dejure_title_to_sub_region = title:c_ksiref
+				add_dejure_title_to_sub_region = title:c_mahcha
+				add_dejure_title_to_sub_region = title:c_sokrun
+			}
+			scope:volcano_situation = {
+				every_situation_county = {
+					limit = {
+						holder = {
+							is_ai = no
+						}
+					}
+					holder = {
+						set_variable = {
+							name = volcano_game_start_var
+							years = 1
+						}
+						trigger_event = ck_volcano_event.0011
+					}
+				}
+			}
+		}
+		#Horn of Africa
 		# if = {
 		# 	limit = {
 		# 		exists = title:h_china.holder
@@ -1668,12 +1778,12 @@ on_game_start_after_lobby = {
 		}
 
 		### GAME RULE: SITUATION TOGGLES
-		# struggle:iberian_struggle ?= {
-		# 	if = {
-		# 		limit = { has_game_rule = struggle_iberia_toggle_off }
-		# 		end_struggle = yes
-		# 	}
-		# }
+		struggle:heaven_mandate_struggle ?= {
+			if = {
+				limit = { has_game_rule = ck_wb_heaven_struggle_toggle_off }
+				end_struggle = yes
+			}
+		}
 		# struggle:persian_struggle ?= {
 		# 	if = {
 		# 		limit = { has_game_rule = struggle_persia_toggle_off }
@@ -1686,6 +1796,76 @@ on_game_start_after_lobby = {
 				end_situation = yes
 			}
 		}
+		situation:west_nahasan_nomads ?= {
+			if = {
+				limit = { has_game_rule = situation_west_nahasan_nomads_off }
+				end_situation = yes
+			}
+		}
+		# situation:the_damar_river_situation ?= {
+		# 	if = {
+		# 		limit = { has_game_rule = the_damar_river_situation_toggle_off }
+		# 		end_situation = yes
+		# 	}
+		# }
+
+
+		### GAME RULE: RULER OF MUNSTER
+		# if = {
+		# 	limit = {
+		# 		game_start_date = 1066.9.15
+		# 		has_game_rule = historicity_ruler_of_munster_historical_toirdelbach
+		# 	}
+		# 	create_title_and_vassal_change = {
+		# 		type = conquest
+		# 		save_scope_as = title_change
+		# 	}
+		# 	character:83355 = {
+		# 		every_held_title = {
+		# 			limit = { tier >= tier_county }
+		# 			change_title_holder = {
+		# 				holder = character:906
+		# 				change = scope:title_change
+		# 			}
+		# 		}
+		# 		pay_short_term_gold = {
+		# 			target = character:83355
+		# 			gold = gold
+		# 		}
+		# 	}
+		# 	random_player = {
+		# 		limit = { this = character:83355 }
+		# 		set_player_character = character:906
+		# 	}
+		# 	resolve_title_and_vassal_change = scope:title_change
+		# 	# Since Murchad is back to his historical self, he gets to suck.
+		# 	character:83355 = {
+		# 		add_diplomacy_skill = -10
+		# 		remove_trait = gregarious
+		# 		add_trait = craven
+		# 		# Plus, usurpation rivalry — now Toidelbach has a perfectly good claim to the kingdom and will do a lot more with it than Murchad managed in his 5m in power, but by gameplay terms, this _is_ a usurpation.
+		# 		set_relation_rival = {
+		# 			target = character:906
+		# 			reason = rival_usurper
+		# 		}
+		# 	}
+		# 	# Alright, let's give Toirdelbach his alliance.
+		# 	character:906 = {
+		# 		add_opinion = {
+		# 			modifier = perk_negotiated_alliance_opinion
+		# 			target = character:922
+		# 		}
+		# 		reverse_add_opinion = {
+		# 			modifier = event_negotiated_alliance_opinion
+		# 			target = character:922
+		# 		}
+		# 		create_alliance = {
+		# 			target = character:922
+		# 			allied_through_owner = character:906
+		# 			allied_through_target = character:922
+		# 		}
+		# 	}
+		# }
 
 		### GAME RULE: DETERMINISTIC CONQUEST
 		# if = {
@@ -3761,6 +3941,7 @@ on_game_start_after_lobby = {
 						if = {
 							limit = {
 								has_game_rule = ck_claimants_off
+								is_ai = yes # Need a chance for the player to not just instantly game over
 							}
 							var:wb_claimant = {
 								holder ?= {

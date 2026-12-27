@@ -41,11 +41,11 @@ common_cb_cost_multiplier_core = {
 					government_has_flag = government_is_herder
 				}
 			}
-			scope:attacker.top_liege = {
+			scope:attacker.top_liege ?= {
 				is_confederation_member = yes
 			}
-			scope:defender.top_liege = {
-				this = scope:attacker.top_liege
+			scope:defender.top_liege ?= {
+				scope:attacker.top_liege ?= this
 			}
 		}
 		multiply = {
@@ -280,9 +280,9 @@ common_cb_cost_multiplier_core = {
 	# Imperial Policy Japan
 	if = {
 		limit = {
-			scope:attacker.top_liege = {
+			scope:attacker.top_liege ?= {
 				has_realm_law_flag = vassal_internal_wars_cost_doubled
-				this = scope:defender.top_liege
+				scope:defender.top_liege ?= this
 			}
 		}
 		multiply = {
@@ -309,26 +309,26 @@ common_cb_cost_multiplier_core = {
 common_cb_cost_multiplier = {
 	value = common_cb_cost_multiplier_core
 	# Struggle Multipliers
-	# if = {
-	# 	limit = {
-	# 		scope:attacker = {
-	# 			OR = {
-	# 				any_character_struggle = {
-	# 					involvement = involved
-	# 					is_struggle_parameter_active_variable_cb_target_secondary_county_trigger = { PARAMETER = involved_or_interloper_wars_in_struggle_region_cheaper_costs }
-	# 				}
-	# 				any_character_struggle = {
-	# 					involvement = interloper
-	# 					is_struggle_parameter_active_variable_cb_target_secondary_county_trigger = { PARAMETER = involved_or_interloper_wars_in_struggle_region_cheaper_costs }
-	# 				}
-	# 			}
-	# 		}
-	# 	}
-	# 	multiply = {
-	# 		value = 0.5
-	# 		desc = CB_STRUGGLE_PHASE_DISCOUNT
-	# 	}
-	# }
+	if = {
+		limit = {
+			scope:attacker = {
+				OR = {
+					any_character_struggle = {
+						involvement = involved
+						is_struggle_parameter_active_variable_cb_target_secondary_county_trigger = { PARAMETER = involved_or_interloper_wars_in_struggle_region_cheaper_costs }
+					}
+					any_character_struggle = {
+						involvement = interloper
+						is_struggle_parameter_active_variable_cb_target_secondary_county_trigger = { PARAMETER = involved_or_interloper_wars_in_struggle_region_cheaper_costs }
+					}
+				}
+			}
+		}
+		multiply = {
+			value = 0.5
+			desc = CB_STRUGGLE_PHASE_DISCOUNT
+		}
+	}
 	if = {
 		limit = {
 			scope:attacker.confederation ?= { has_cohesion_level_parameter = any_member_casus_belli_cost_reduction }
@@ -442,6 +442,30 @@ common_cb_piety_cost_multiplier_sans_struggles = {
 
 common_cb_piety_cost_multiplier = {
 	value = common_cb_piety_cost_multiplier_core
+	# Struggle Multipliers
+	## Generic modifiers.
+	if = {
+		limit = {
+			scope:attacker = {
+				OR = {
+					any_character_struggle = {
+						involvement = involved
+						is_struggle_parameter_active_variable_cb_target_secondary_county_trigger = { PARAMETER = involved_or_interloper_wars_in_struggle_region_cheaper_piety_costs }
+					}
+					any_character_struggle = {
+						involvement = interloper
+						is_struggle_parameter_active_variable_cb_target_secondary_county_trigger = { PARAMETER = involved_or_interloper_wars_in_struggle_region_cheaper_piety_costs }
+					}
+				}
+			}
+		}
+		multiply = {
+			value = 0.5
+			desc = CB_STRUGGLE_PHASE_DISCOUNT
+		}
+	}
+
+	# Common multiplier
 	multiply = common_cb_cost_multiplier_core
 }
 
@@ -691,28 +715,28 @@ common_cb_prestige_cost_multiplier = {
 	value = common_cb_prestige_cost_multiplier_core
 	# Struggle Multipliers
 	## Discounts
-	# if = {
-	# 	limit = {
-	# 		# Pre-filter struggle CB types, as we don't want to double-modify their costs. Makes for weird balancing.
-	# 		# And then the main event.
-	# 		scope:attacker = {
-	# 			OR = {
-	# 				any_character_struggle = {
-	# 					involvement = involved
-	# 					is_struggle_parameter_active_variable_cb_target_secondary_county_trigger = { PARAMETER = involved_or_interloper_wars_in_struggle_region_cheaper_prestige_costs }
-	# 				}
-	# 				any_character_struggle = {
-	# 					involvement = interloper
-	# 					is_struggle_parameter_active_variable_cb_target_secondary_county_trigger = { PARAMETER = involved_or_interloper_wars_in_struggle_region_cheaper_prestige_costs }
-	# 				}
-	# 			}
-	# 		}
-	# 	}
-	# 	multiply = {
-	# 		value = 0.5
-	# 		desc = CB_STRUGGLE_PHASE_DISCOUNT
-	# 	}
-	# }
+	if = {
+		limit = {
+			# Pre-filter struggle CB types, as we don't want to double-modify their costs. Makes for weird balancing.
+			# And then the main event.
+			scope:attacker = {
+				OR = {
+					any_character_struggle = {
+						involvement = involved
+						is_struggle_parameter_active_variable_cb_target_secondary_county_trigger = { PARAMETER = involved_or_interloper_wars_in_struggle_region_cheaper_prestige_costs }
+					}
+					any_character_struggle = {
+						involvement = interloper
+						is_struggle_parameter_active_variable_cb_target_secondary_county_trigger = { PARAMETER = involved_or_interloper_wars_in_struggle_region_cheaper_prestige_costs }
+					}
+				}
+			}
+		}
+		multiply = {
+			value = 0.5
+			desc = CB_STRUGGLE_PHASE_DISCOUNT
+		}
+	}
 	if = {
 		limit = {
 			scope:attacker.house ?= {
@@ -729,28 +753,28 @@ common_cb_prestige_cost_multiplier = {
 		}
 	}
 	## Surcharges
-	# if = {
-	# 	limit = {
-	# 		# Pre-filter struggle CB types, as we don't want to double-modify their costs. Makes for weird balancing.
-	# 		# And then the main event.
-	# 		scope:attacker = {
-	# 			OR = {
-	# 				any_character_struggle = {
-	# 					involvement = involved
-	# 					is_struggle_parameter_active_variable_cb_target_secondary_county_trigger = { PARAMETER = involved_or_interloper_diff_faith_wars_in_struggle_region_more_expensive_prestige_costs }
-	# 				}
-	# 				any_character_struggle = {
-	# 					involvement = interloper
-	# 					is_struggle_parameter_active_variable_cb_target_secondary_county_trigger = { PARAMETER = involved_or_interloper_diff_faith_wars_in_struggle_region_more_expensive_prestige_costs }
-	# 				}
-	# 			}
-	# 		}
-	# 	}
-	# 	multiply = {
-	# 		value = 1.5
-	# 		desc = CB_STRUGGLE_PHASE_SURCHARGE
-	# 	}
-	# }
+	if = {
+		limit = {
+			# Pre-filter struggle CB types, as we don't want to double-modify their costs. Makes for weird balancing.
+			# And then the main event.
+			scope:attacker = {
+				OR = {
+					any_character_struggle = {
+						involvement = involved
+						is_struggle_parameter_active_variable_cb_target_secondary_county_trigger = { PARAMETER = involved_or_interloper_diff_faith_wars_in_struggle_region_more_expensive_prestige_costs }
+					}
+					any_character_struggle = {
+						involvement = interloper
+						is_struggle_parameter_active_variable_cb_target_secondary_county_trigger = { PARAMETER = involved_or_interloper_diff_faith_wars_in_struggle_region_more_expensive_prestige_costs }
+					}
+				}
+			}
+		}
+		multiply = {
+			value = 1.5
+			desc = CB_STRUGGLE_PHASE_SURCHARGE
+		}
+	}
 
 	# Common modifier
 	multiply = common_cb_cost_multiplier
@@ -779,51 +803,49 @@ vassalization_cb_prestige_cost_mulitiplier = {
 }
 
 claim_cb_cost_multiplier_legitimacy = {
+	value = 1
 	scope:attacker = {
 		if = {
 			limit = { has_legitimacy_flag = reduced_claim_cb_cost }
-			add = {
+			multiply = {
 				value = 0.5
 				desc = legitimacy_high_modifier_tt
 			}
 		}
 		else_if = {
 			limit = { has_legitimacy_flag = very_reduced_claim_cb_cost }
-			add = {
+			multiply = {
 				value = 0.25
 				desc = legitimacy_high_modifier_tt
 			}
 		}
 		else_if = {
 			limit = { has_legitimacy_flag = extra_reduced_claim_cb_cost }
-			add = {
+			multiply = {
 				value = 0.15
 				desc = legitimacy_high_modifier_tt
 			}
 		}
 		else_if = {
 			limit = { has_legitimacy_flag = increased_claim_cb_cost }
-			add = {
+			multiply = {
 				value = 1.5
 				desc = legitimacy_low_modifier_tt
 			}
 		}
 		else_if = {
 			limit = { has_legitimacy_flag = very_increased_claim_cb_cost }
-			add = {
+			multiply = {
 				value = 2
 				desc = legitimacy_low_modifier_tt
 			}
 		}
 		else_if = {
 			limit = { has_legitimacy_flag = massively_increased_claim_cb_cost }
-			add = {
+			multiply = {
 				value = 2.5
 				desc = legitimacy_low_modifier_tt
 			}
-		}
-		else = {
-			add = 1
 		}
 	}
 }
@@ -1275,45 +1297,66 @@ duchy_cb_piety_base_cost = {
 conquest_cb_prestige_cost_multiplier = {
 	value = 1
 	# fp2 iberian struggle ending
-	# if = {
-	# 	limit = {
-	# 		scope:attacker.house = {
-	# 			OR = {
-	# 				has_house_modifier = fp2_struggle_hostility_house_culture_modifier
-	# 				has_house_modifier = fp2_struggle_hostility_house_combined_modifier
-	# 			}
-	# 		}
-	# 		any_in_global_list = {
-	# 			variable = fp2_struggle_ending_culture_list
-	# 			this = scope:attacker.culture
-	# 		}
-	# 		any_in_global_list = {
-	# 			variable = fp2_struggle_ending_culture_list
-	# 			this = scope:defender.culture
-	# 		}
-	# 	}
-	# 	divide = {
-	# 		value = 2
-	# 		desc = CB_COST_FP2_STRUGGLE_HOSTILITY_CULTURE_DISCOUNT
-	# 	}
-	# }
-	# if = {
-	# 	limit = {
-	# 		has_global_variable = fp2_struggle_compromise_ending
-	# 		any_in_global_list = {
-	# 			variable = fp2_struggle_ending_culture_list
-	# 			this = scope:attacker.culture
-	# 		}
-	# 		any_in_global_list = {
-	# 			variable = fp2_struggle_ending_culture_list
-	# 			this = scope:defender.culture
-	# 		}
-	# 	}
-	# 	multiply = {
-	# 		value = 2
-	# 		desc = CB_COST_FP2_STRUGGLE_COMPROMISE_MULTIPLIER
-	# 	}
-	# }
+	if = {
+		limit = {
+			scope:attacker.house = {
+				OR = {
+					has_house_modifier = ck_hm_supremacy_house_culture_modifier
+					has_house_modifier = ck_hm_supremacy_house_combined_modifier
+				}
+			}
+			any_in_global_list = {
+				variable = ck_hm_struggle_ending_culture_list
+				this = scope:attacker.culture
+			}
+			any_in_global_list = {
+				variable = ck_hm_struggle_ending_culture_list
+				this = scope:defender.culture
+			}
+		}
+		divide = {
+			value = 2
+			desc = CB_COST_FP2_STRUGGLE_HOSTILITY_CULTURE_DISCOUNT
+		}
+	}
+	if = {
+		limit = {
+			scope:attacker.house = {
+				has_house_modifier = hm_struggle_chaos_involved_house_reward_modifier
+			}
+			any_in_global_list = {
+				variable = ck_hm_struggle_ending_culture_list
+				this = scope:attacker.culture
+			}
+			any_in_global_list = {
+				variable = ck_hm_struggle_ending_culture_list
+				this = scope:defender.culture
+			}
+		}
+		divide = {
+			value = 2
+			desc = CB_COST_CK_STRUGGLE_CHAOS_CULTURE_DISCOUNT
+		}
+	}
+	if = {
+		limit = {
+			scope:attacker.house = {
+				has_house_modifier = hm_struggle_conciliation_house_reward_modifier
+			}
+			any_in_global_list = {
+				variable = ck_hm_struggle_ending_culture_list
+				this = scope:attacker.culture
+			}
+			any_in_global_list = {
+				variable = ck_hm_struggle_ending_culture_list
+				this = scope:defender.culture
+			}
+		}
+		multiply = {
+			value = 2
+			desc = CB_COST_CK_STRUGGLE_CONCILIATION_CULTURE_DISCOUNT
+		}
+	}
 }
 
 # Ancestor war base cost
@@ -1472,9 +1515,183 @@ ancestor_cb_prestige_cost = {
 
 ##### Multi-Currency Costs
 
-## NO STRUGGLES FROM DLCs
 struggle_cb_phase_modifier_cost = {
-	
+	# Phase modifiers.
+	## Note that these aren't hooked up to the actual _parameters_ for tooltip reasons: we'd have to check what the phase is anyway, so we just check off of the phase to begin with and save ourselves a worthless parameter check.
+	add = {
+		value = 0
+		# Cheap.
+		if = {
+			limit = {
+				scope:attacker = {
+					any_character_struggle = {
+						involvement = involved
+						is_struggle_type = heaven_mandate_struggle
+						is_struggle_phase = struggle_heaven_phase_chaos
+						is_secondary_character_involvement_either_trigger = { CHAR = scope:defender }
+					}
+				}
+			}
+			add = {
+				every_in_list = {
+					list = target_titles
+					limit = { tier = tier_county }
+					add = {
+						value = minor_prestige_value
+					}
+				}
+				multiply = {
+					value = 0.9
+					every_in_list = {
+						list = target_titles
+						limit = { tier = tier_county }
+						add = {
+							value = 0.1
+						}
+					}
+					max = 2
+				}
+				desc = CB_COST_STRUGGLE_PHASE_HOSTILITY
+			}
+		}
+		# Standard.
+		if = {
+			limit = {
+				scope:attacker = {
+					any_character_struggle = {
+						involvement = involved
+						is_struggle_type = heaven_mandate_struggle
+						is_struggle_phase = struggle_heaven_phase_tension
+						is_secondary_character_involvement_either_trigger = { CHAR = scope:defender }
+					}
+				}
+			}
+			add = {
+				every_in_list = {
+					list = target_titles
+					limit = { tier = tier_county }
+					add = {
+						value = medium_prestige_value
+					}
+				}
+				multiply = {
+					value = 0.9
+					every_in_list = {
+						list = target_titles
+						limit = { tier = tier_county }
+						add = {
+							value = 0.1
+						}
+					}
+					max = 2
+				}
+				desc = CB_COST_STRUGGLE_PHASE_OPPORTUNITY
+			}
+		}
+		# Expensive.
+		if = {
+			limit = {
+				scope:attacker = {
+					any_character_struggle = {
+						involvement = involved
+						is_struggle_type = heaven_mandate_struggle
+						is_struggle_phase = struggle_heaven_phase_armistice
+						is_secondary_character_involvement_either_trigger = { CHAR = scope:defender }
+					}
+				}
+			}
+			add = {
+				every_in_list = {
+					list = target_titles
+					limit = { tier = tier_county }
+					add = {
+						value = major_prestige_value
+					}
+				}
+				multiply = {
+					value = 0.9
+					every_in_list = {
+						list = target_titles
+						limit = { tier = tier_county }
+						add = {
+							value = 0.1
+						}
+					}
+					max = 2
+				}
+				desc = CB_COST_STRUGGLE_PHASE_COMPROMISE
+			}
+		}
+		if = {
+			limit = {
+				scope:attacker = {
+					any_character_struggle = {
+						involvement = involved
+						is_struggle_type = heaven_mandate_struggle
+						is_struggle_phase = struggle_heaven_phase_compromise
+						is_secondary_character_involvement_either_trigger = { CHAR = scope:defender }
+					}
+				}
+			}
+			add = {
+				every_in_list = {
+					list = target_titles
+					limit = { tier = tier_county }
+					add = {
+						value = major_prestige_value
+					}
+				}
+				multiply = {
+					value = 0.9
+					every_in_list = {
+						list = target_titles
+						limit = { tier = tier_county }
+						add = {
+							value = 0.1
+						}
+					}
+					max = 2
+				}
+				desc = CB_COST_STRUGGLE_PHASE_CONCILIATION
+			}
+		}
+		if = { # Post Struggle cost
+			limit = {
+				scope:attacker = {
+					exists = scope:attacker.house
+					scope:attacker.house = {
+						OR ={
+							has_house_modifier = ck_hm_supremacy_house_combined_modifier
+							has_house_modifier = ck_hm_supremacy_house_faith_modifier
+							has_house_modifier = ck_hm_supremacy_house_culture_modifier
+							has_house_modifier = hm_struggle_chaos_involved_house_reward_modifier
+						}
+					}
+				}
+			}
+			add = {
+				every_in_list = {
+					list = target_titles
+					limit = { tier = tier_county }
+					add = {
+						value = major_prestige_value
+					}
+				}
+				multiply = {
+					value = 0.9
+					every_in_list = {
+						list = target_titles
+						limit = { tier = tier_county }
+						add = {
+							value = 0.1
+						}
+					}
+					max = 2
+				}
+				desc = CB_BASE_COST
+			}
+		}
+	}
 }
 
 common_claim_reduction_cost_multiplier_core = {

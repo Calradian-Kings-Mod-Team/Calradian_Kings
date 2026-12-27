@@ -80,6 +80,54 @@ calking_geroian_diplo_cost_check = {
 	}
 }
 
+## Calradian Kings - Contract Values
+# Desired Cattle - Higher the more desperate a ruler is
+# ck_desired_cattle_value = {
+# 	value = 1 # Always at least one head, increase every two available destinations
+# 	if = {
+# 		limit = { # 2/3
+# 			exists = scope:ck_destination_2
+# 			exists = scope:ck_destination_3
+# 		}
+# 		add = 1
+# 	}
+# 	if = {
+# 		limit = { # 3/4
+# 			exists = scope:ck_destination_2
+# 			exists = scope:ck_destination_3
+# 			exists = scope:ck_destination_4
+# 		}
+# 		add = 1
+# 	}
+# 	if = {
+# 		limit = { # Desperate
+# 			OR = {
+# 				has_character_flag = ck_stolen_herd_flag # Their herd was recently stolen (Steppe Interaction)
+# 				monthly_character_income <= 0
+# 			}
+# 		}
+# 		add = 1 # Need more to make up for income loss
+# 	}
+# 	add = { 0 1 } # Some variance for added difficulty
+# 	round = yes
+# }
+task_contract_success_prestige_gain_quarter_value = {
+	value = task_contract_success_prestige_gain_full_value
+	multiply = 0.25
+	min = 25
+}
+# task_herd_cattle_steal_provision_award = {
+# 	value = 100
+# 	multiply = scope:task_contract_taker.var:ck_livestock_tally
+# }
+# ck_livestock_cost_x2 = {
+# 	value = scope:task_contract.var:location_herd_cost
+# 	multiply = 2
+# }
+# ck_livestock_cost_x3 = {
+# 	value = scope:task_contract.var:location_herd_cost
+# 	multiply = 3
+# }
 estate_building_ai_drunk_value = {
 	value = 0
 	if = {
@@ -92,6 +140,1018 @@ estate_building_ai_drunk_value = {
 			}
 		}
 		add = 3
+	}
+}
+##### Struggles
+#### Heaven's Mandate
+ck_hm_total_held_counties_in_imperium_target = 50
+ck_hm_piety_cost_lycaron = { value = 1000 }
+ck_hm_piety_cost_diathma = { value = 750 }
+ck_hm_piety_cost_charas = { value = 500 }
+ck_hm_piety_cost_mine = { value = 1500 }
+ck_hm_gold_cost = { value = 300 }
+ck_hm_gold_cost_mine = { value = 600 }
+ck_hm_legitimacy_cost = {
+	value = 0
+	subtract = 96
+}
+ck_end_struggle_cooldown_years = 3
+struggle_hm_supremacy_empire_total_counter = {
+	every_held_title = {
+		title_tier = empire
+		limit = {
+			de_jure_liege = title:h_calradian_empire
+			root = { completely_controls = prev }
+		}
+		add = 1
+	}
+	every_vassal_or_below = {
+		limit = {
+			any_held_title = { # 1st kingdom
+				title_tier = empire
+				de_jure_liege = title:h_calradian_empire
+			}
+			completely_controls = prev
+		}
+		add = 1
+	}
+}
+struggle_hm_supremacy_empire_total_value = 2
+ck_hm_supremacy_opinion_value = 15
+ck_hm_supremacy_opinion_negative_value = -20
+
+# Counter for independent Emperor Involved rulers
+struggle_hm_ending_compromise_decision_independent_emperor_counter_value = {
+	value = 0
+	struggle:heaven_mandate_struggle = {
+		every_involved_ruler = {
+			limit = {
+				this != root
+				top_liege = this
+				primary_title = {
+					is_mercenary_company = no
+					is_holy_order = no
+					tier = tier_empire
+				}
+			}
+			add = 1
+		}
+	}
+}
+# Counter for HM counties owned by non-Involved
+struggle_hm_ending_compromise_decision_region_interloper_value = {
+	value = 0
+	every_county_in_region = {
+		region = ck_wb_imperial_boundaries
+		limit = {
+			holder.top_liege = { ck_hm_character_involved_in_struggle_trigger = no }
+		}
+		add = 1
+	}
+}
+# Percentage of HM counties owned by non-Involved
+struggle_hm_ending_compromise_decision_region_interloper_percent_value = {
+	value = struggle_hm_ending_compromise_decision_region_interloper_value
+	divide = wb_total_counties_in_struggle_hm
+	multiply = 100
+}
+# Counter for allied Involved rulers
+struggle_hm_ending_conciliation_decision_alliance_counter_value = {
+	value = 0
+	struggle:heaven_mandate_struggle = {
+		every_involved_ruler = {
+			limit = {
+				this != root
+				top_liege = this
+				is_landless_adventurer = no
+				primary_title = { is_holy_order = no }
+				primary_title = { is_mercenary_company = no }
+				is_allied_to = root
+			}
+			add = 1
+		}
+	}
+}
+# Counts independent involved realms in Iberia, to compare
+struggle_hm_ending_ending_decision_foreign_realm_total_value = {
+	value = 0
+	struggle:heaven_mandate_struggle = {
+		every_involved_ruler = {
+			limit = {
+				this != root
+				top_liege = this
+				is_landless_adventurer = no
+				primary_title = { is_holy_order = no }
+				primary_title = { is_mercenary_company = no }
+			}
+			add = 1
+		}
+	}
+}
+# Counter for hooked and friendly rulers
+struggle_hm_ending_compromise_decision_opinion_counter_value = {
+	value = 0
+	struggle:heaven_mandate_struggle = {
+		every_involved_ruler = {
+			limit = {
+				this != root
+				top_liege = this
+				primary_title = { is_holy_order = no }
+				primary_title = { is_mercenary_company = no }
+				is_landless_adventurer = no
+				save_temporary_scope_as = this_character
+				OR = {
+					root = { has_strong_hook = scope:this_character }
+					opinion = {
+						target = root
+						value >= struggle_iberia_ending_compromise_decision_opinion_value
+					}
+				}
+			}
+			add = 1
+		}
+	}
+}
+
+#### Imperial Provinces ####
+### 976
+### BL
+### WB
+## Held Titles in the Struggle Region
+wb_held_counties_in_struggle_hm = {
+	value = 0
+	every_sub_realm_county = {
+		if = {
+			limit = {
+				title_province = {
+					geographical_region = ck_wb_imperial_boundaries
+				}
+			}
+			add = 1
+		}
+	}
+}
+wb_total_counties_in_struggle_hm = {
+	value = 0
+	every_county_in_region = {
+		region = ck_wb_imperial_boundaries
+		add = 1
+	}
+}
+wb_total_counties_in_struggle_hm_percentage = {
+	value = wb_held_counties_in_struggle_hm
+	divide = wb_total_counties_in_struggle_hm
+	multiply = 100
+}
+hm_struggle_compromise_owned_percent_value = 50
+## Held Titles in a Province / Total Area of Provinces = Percentage controlled
+wb_held_provinces_vostrum = {
+	value = 0
+	every_sub_realm_county = {
+		if = {
+			limit = {
+				title_province = {
+					geographical_region = wb_province_vostrum
+				}
+			}
+			add = 1
+		}
+	}
+}
+wb_total_provinces_vostrum = {
+	value = 0
+	every_county_in_region = {
+		region = wb_province_vostrum
+		add = 1
+	}
+}
+wb_held_provinces_vostrum_percentage = {
+	value = wb_held_provinces_vostrum
+	divide = wb_total_provinces_vostrum
+	multiply = 100
+}
+wb_held_provinces_charasea = {
+	value = 0
+	every_sub_realm_county = {
+		if = {
+			limit = {
+				title_province = {
+					geographical_region = wb_province_pamphia
+				}
+			}
+			add = 1
+		}
+	}
+}
+wb_total_provinces_charasea = {
+	value = 0
+	every_county_in_region = {
+		region = wb_province_pamphia
+		add = 1
+	}
+}
+wb_held_provinces_percentage_charasea = {
+	value = wb_held_provinces_charasea
+	divide = wb_total_provinces_charasea
+	multiply = 100
+}
+
+
+wb_held_provinces_ortysia = {
+	value = 0
+	every_sub_realm_county = {
+		if = {
+			limit = {
+				title_province = {
+					geographical_region = wb_province_ortysia
+				}
+			}
+			add = 1
+		}
+	}
+}
+wb_total_provinces_ortysia = {
+	value = 0
+	every_county_in_region = {
+		region = wb_province_ortysia
+		add = 1
+	}
+}
+wb_held_provinces_percentage_ortysia = {
+	value = wb_held_provinces_ortysia
+	divide = wb_total_provinces_ortysia
+	multiply = 100
+}
+
+wb_held_provinces_paravenos = {
+	value = 0
+	every_sub_realm_county = {
+		if = {
+			limit = {
+				title_province = {
+					geographical_region = wb_province_paravenos
+				}
+			}
+			add = 1
+		}
+	}
+}
+wb_total_provinces_paravenos = {
+	value = 0
+	every_county_in_region = {
+		region = wb_province_paravenos
+		add = 1
+	}
+}
+wb_held_provinces_percentage_paravenos = {
+	value = wb_held_provinces_paravenos
+	divide = wb_total_provinces_paravenos
+	multiply = 100
+}
+
+
+wb_held_provinces_uchalion = {
+	value = 0
+	every_sub_realm_county = {
+		if = {
+			limit = {
+				title_province = {
+					geographical_region = wb_province_battania
+				}
+			}
+			add = 1
+		}
+	}
+}
+wb_total_provinces_uchalion = {
+	value = 0
+	every_county_in_region = {
+		region = wb_province_battania
+		add = 1
+	}
+}
+wb_held_provinces_percentage_uchalion = {
+	value = wb_held_provinces_uchalion
+	divide = wb_total_provinces_uchalion
+	multiply = 100
+}
+wb_held_provinces_aris = {
+	value = 0
+	every_sub_realm_county = {
+		if = {
+			limit = {
+				title_province = {
+					geographical_region = wb_province_aris
+				}
+			}
+			add = 1
+		}
+	}
+}
+wb_total_provinces_aris = {
+	value = 0
+	every_county_in_region = {
+		region = wb_province_aris
+		add = 1
+	}
+}
+wb_held_provinces_percentage_aris = {
+	value = wb_held_provinces_aris
+	divide = wb_total_provinces_aris
+	multiply = 100
+}
+wb_held_provinces_lycarea = {
+	value = 0
+	every_sub_realm_county = {
+		if = {
+			limit = {
+				title_province = {
+					geographical_region = wb_province_lycarea
+				}
+			}
+			add = 1
+		}
+	}
+}
+wb_total_provinces_lycarea = {
+	value = 0
+	every_county_in_region = {
+		region = wb_province_lycarea
+		add = 1
+	}
+}
+wb_held_provinces_percentage_lycarea = {
+	value = wb_held_provinces_lycarea
+	divide = wb_total_provinces_lycarea
+	multiply = 100
+}
+wb_held_provinces_antipari = {
+	value = 0
+	every_sub_realm_county = {
+		if = {
+			limit = {
+				title_province = {
+					geographical_region = wb_province_antipari
+				}
+			}
+			add = 1
+		}
+	}
+}
+wb_total_provinces_antipari = {
+	value = 0
+	every_county_in_region = {
+		region = wb_province_antipari
+		add = 1
+	}
+}
+wb_held_provinces_percentage_antipari = {
+	value = wb_held_provinces_antipari
+	divide = wb_total_provinces_antipari
+	multiply = 100
+}
+wb_held_provinces_phycaon = {
+	value = 0
+	every_sub_realm_county = {
+		if = {
+			limit = {
+				title_province = {
+					geographical_region = wb_province_phycaon
+				}
+			}
+			add = 1
+		}
+	}
+}
+wb_total_provinces_phycaon = {
+	value = 0
+	every_county_in_region = {
+		region = wb_province_phycaon
+		add = 1
+	}
+}
+wb_held_provinces_percentage_phycaon = {
+	value = wb_held_provinces_phycaon
+	divide = wb_total_provinces_phycaon
+	multiply = 100
+}
+
+wb_held_provinces_caraeda = {
+	value = 0
+	every_sub_realm_county = {
+		if = {
+			limit = {
+				title_province = {
+					geographical_region = wb_province_caraeda
+				}
+			}
+			add = 1
+		}
+	}
+}
+wb_total_provinces_caraeda = {
+	value = 0
+	every_county_in_region = {
+		region = wb_province_caraeda
+		add = 1
+	}
+}
+wb_held_provinces_percentage_caraeda = {
+	value = wb_held_provinces_caraeda
+	divide = wb_total_provinces_caraeda
+	multiply = 100
+}
+
+wb_held_provinces_gold_coast = {
+	value = 0
+	every_sub_realm_county = {
+		if = {
+			limit = {
+				title_province = {
+					geographical_region = wb_province_gold_coast
+				}
+			}
+			add = 1
+		}
+	}
+}
+wb_total_provinces_gold_coast = {
+	value = 0
+	every_county_in_region = {
+		region = wb_province_gold_coast
+		add = 1
+	}
+}
+wb_held_provinces_percentage_gold_coast = {
+	value = wb_held_provinces_gold_coast
+	divide = wb_total_provinces_gold_coast
+	multiply = 100
+}
+
+wb_held_provinces_sanala = {
+	value = 0
+	every_sub_realm_county = {
+		if = {
+			limit = {
+				title_province = {
+					geographical_region = wb_province_sanala
+				}
+			}
+			add = 1
+		}
+	}
+}
+wb_total_provinces_sanala = {
+	value = 0
+	every_county_in_region = {
+		region = wb_province_sanala
+		add = 1
+	}
+}
+wb_held_provinces_percentage_sanala = {
+	value = wb_held_provinces_sanala
+	divide = wb_total_provinces_sanala
+	multiply = 100
+}
+
+wb_held_provinces_askar = {
+	value = 0
+	every_sub_realm_county = {
+		if = {
+			limit = {
+				title_province = {
+					geographical_region = wb_province_askar
+				}
+			}
+			add = 1
+		}
+	}
+}
+wb_total_provinces_askar = {
+	value = 0
+	every_county_in_region = {
+		region = wb_province_askar
+		add = 1
+	}
+}
+wb_held_provinces_percentage_askar = {
+	value = wb_held_provinces_askar
+	divide = wb_total_provinces_askar
+	multiply = 100
+}
+
+wb_held_provinces_yachios = {
+	value = 0
+	every_sub_realm_county = {
+		if = {
+			limit = {
+				title_province = {
+					geographical_region = wb_province_yachios
+				}
+			}
+			add = 1
+		}
+	}
+}
+wb_total_provinces_yachios = {
+	value = 0
+	every_county_in_region = {
+		region = wb_province_yachios
+		add = 1
+	}
+}
+wb_held_provinces_percentage_yachios = {
+	value = wb_held_provinces_yachios
+	divide = wb_total_provinces_yachios
+	multiply = 100
+}
+
+wb_held_provinces_kannicos = {
+	value = 0
+	every_sub_realm_county = {
+		if = {
+			limit = {
+				title_province = {
+					geographical_region = wb_province_kannicos
+				}
+			}
+			add = 1
+		}
+	}
+}
+wb_total_provinces_kannicos = {
+	value = 0
+	every_county_in_region = {
+		region = wb_province_kannicos
+		add = 1
+	}
+}
+wb_held_provinces_percentage_kannicos = {
+	value = wb_held_provinces_kannicos
+	divide = wb_total_provinces_kannicos
+	multiply = 100
+}
+
+wb_held_provinces_phalcos = {
+	value = 0
+	every_sub_realm_county = {
+		if = {
+			limit = {
+				title_province = {
+					geographical_region = wb_province_phalcos
+				}
+			}
+			add = 1
+		}
+	}
+}
+wb_total_provinces_phalcos = {
+	value = 0
+	every_county_in_region = {
+		region = wb_province_phalcos
+		add = 1
+	}
+}
+wb_held_provinces_percentage_phalcos = {
+	value = wb_held_provinces_phalcos
+	divide = wb_total_provinces_phalcos
+	multiply = 100
+}
+
+wb_held_provinces_agikoros = {
+	value = 0
+	every_sub_realm_county = {
+		if = {
+			limit = {
+				title_province = {
+					geographical_region = wb_province_agikoros
+				}
+			}
+			add = 1
+		}
+	}
+}
+wb_total_provinces_agikoros = {
+	value = 0
+	every_county_in_region = {
+		region = wb_province_agikoros
+		add = 1
+	}
+}
+wb_held_provinces_percentage_agikoros = {
+	value = wb_held_provinces_agikoros
+	divide = wb_total_provinces_agikoros
+	multiply = 100
+}
+
+wb_held_provinces_tyal = {
+	value = 0
+	every_sub_realm_county = {
+		if = {
+			limit = {
+				title_province = {
+					geographical_region = wb_province_tyal
+				}
+			}
+			add = 1
+		}
+	}
+}
+wb_total_provinces_tyal = {
+	value = 0
+	every_county_in_region = {
+		region = wb_province_tyal
+		add = 1
+	}
+}
+wb_held_provinces_percentage_tyal = {
+	value = wb_held_provinces_tyal
+	divide = wb_total_provinces_tyal
+	multiply = 100
+}
+
+wb_held_provinces_minadoria = {
+	value = 0
+	every_sub_realm_county = {
+		if = {
+			limit = {
+				title_province = {
+					geographical_region = wb_province_minadoria
+				}
+			}
+			add = 1
+		}
+	}
+}
+wb_total_provinces_minadoria = {
+	value = 0
+	every_county_in_region = {
+		region = wb_province_minadoria
+		add = 1
+	}
+}
+wb_held_provinces_percentage_minadoria = {
+	value = wb_held_provinces_minadoria
+	divide = wb_total_provinces_minadoria
+	multiply = 100
+}
+
+wb_held_provinces_ircara = {
+	value = 0
+	every_sub_realm_county = {
+		if = {
+			limit = {
+				title_province = {
+					geographical_region = wb_province_ircara
+				}
+			}
+			add = 1
+		}
+	}
+}
+wb_total_provinces_ircara = {
+	value = 0
+	every_county_in_region = {
+		region = wb_province_ircara
+		add = 1
+	}
+}
+wb_held_provinces_percentage_ircara = {
+	value = wb_held_provinces_ircara
+	divide = wb_total_provinces_ircara
+	multiply = 100
+}
+
+wb_held_provinces_kachyar = {
+	value = 0
+	every_sub_realm_county = {
+		if = {
+			limit = {
+				title_province = {
+					geographical_region = wb_province_kachyar
+				}
+			}
+			add = 1
+		}
+	}
+}
+wb_total_provinces_kachyar = {
+	value = 0
+	every_county_in_region = {
+		region = wb_province_kachyar
+		add = 1
+	}
+}
+wb_held_provinces_percentage_kachyar = {
+	value = wb_held_provinces_kachyar
+	divide = wb_total_provinces_kachyar
+	multiply = 100
+}
+
+wb_held_provinces_laconis = {
+	value = 0
+	every_sub_realm_county = {
+		if = {
+			limit = {
+				title_province = {
+					geographical_region = wb_province_laconis
+				}
+			}
+			add = 1
+		}
+	}
+}
+wb_total_provinces_laconis = {
+	value = 0
+	every_county_in_region = {
+		region = wb_province_laconis
+		add = 1
+	}
+}
+wb_held_provinces_percentage_laconis = {
+	value = wb_held_provinces_laconis
+	divide = wb_total_provinces_laconis
+	multiply = 100
+}
+
+wb_held_provinces_zeonica = {
+	value = 0
+	every_sub_realm_county = {
+		if = {
+			limit = {
+				title_province = {
+					geographical_region = wb_province_zeonica
+				}
+			}
+			add = 1
+		}
+	}
+}
+wb_total_provinces_zeonica = {
+	value = 0
+	every_county_in_region = {
+		region = wb_province_zeonica
+		add = 1
+	}
+}
+wb_held_provinces_percentage_zeonica = {
+	value = wb_held_provinces_zeonica
+	divide = wb_total_provinces_zeonica
+	multiply = 100
+}
+
+wb_held_provinces_transtanaesia = {
+	value = 0
+	every_sub_realm_county = {
+		if = {
+			limit = {
+				title_province = {
+					geographical_region = wb_province_transtanaesia
+				}
+			}
+			add = 1
+		}
+	}
+}
+wb_total_provinces_transtanaesia = {
+	value = 0
+	every_county_in_region = {
+		region = wb_province_transtanaesia
+		add = 1
+	}
+}
+wb_held_provinces_percentage_transtanaesia = {
+	value = wb_held_provinces_transtanaesia
+	divide = wb_total_provinces_transtanaesia
+	multiply = 100
+}
+
+wb_held_provinces_myzea = {
+	value = 0
+	every_sub_realm_county = {
+		if = {
+			limit = {
+				title_province = {
+					geographical_region = wb_province_myzea
+				}
+			}
+			add = 1
+		}
+	}
+}
+wb_total_provinces_myzea = {
+	value = 0
+	every_county_in_region = {
+		region = wb_province_myzea
+		add = 1
+	}
+}
+wb_held_provinces_percentage_myzea = {
+	value = wb_held_provinces_myzea
+	divide = wb_total_provinces_myzea
+	multiply = 100
+}
+
+wb_held_provinces_sw_nahasa = {
+	value = 0
+	every_sub_realm_county = {
+		if = {
+			limit = {
+				title_province = {
+					geographical_region = wb_province_sw_nahasa
+				}
+			}
+			add = 1
+		}
+	}
+}
+wb_total_provinces_sw_nahasa = {
+	value = 0
+	every_county_in_region = {
+		region = wb_province_sw_nahasa
+		add = 1
+	}
+}
+wb_held_provinces_percentage_sw_nahasa = {
+	value = wb_held_provinces_sw_nahasa
+	divide = wb_total_provinces_sw_nahasa
+	multiply = 100
+}
+
+wb_held_provinces_west_nahasa = {
+	value = 0
+	every_sub_realm_county = {
+		if = {
+			limit = {
+				title_province = {
+					geographical_region = wb_province_west_nahasa
+				}
+			}
+			add = 1
+		}
+	}
+}
+wb_total_provinces_west_nahasa = {
+	value = 0
+	every_county_in_region = {
+		region = wb_province_west_nahasa
+		add = 1
+	}
+}
+wb_held_provinces_percentage_west_nahasa = {
+	value = wb_held_provinces_west_nahasa
+	divide = wb_total_provinces_west_nahasa
+	multiply = 100
+}
+wb_ce_collapsed_timer = {
+	value = global_var:calradian_empire_collapse_cooldown
+}
+### Calculate all province territory you hold
+wb_calculate_provinces_held = {
+	value = 0
+	if = {
+		limit = {
+			wb_held_provinces_vostrum_percentage = 100
+		}
+		add = 1
+	}
+	if = {
+		limit = {
+			wb_held_provinces_percentage_charasea = 100
+		}
+		add = 1
+	}
+	if = {
+		limit = {
+			wb_held_provinces_percentage_ortysia = 100
+		}
+		add = 1
+	}
+	if = {
+		limit = {
+			wb_held_provinces_percentage_paravenos = 100
+		}
+		add = 1
+	}
+	if = {
+		limit = {
+			wb_held_provinces_percentage_uchalion = 100
+		}
+		add = 1
+	}
+	if = {
+		limit = {
+			wb_held_provinces_percentage_aris = 100
+		}
+		add = 1
+	}
+	if = {
+		limit = {
+			wb_held_provinces_percentage_lycarea = 100
+		}
+		add = 1
+	}
+	if = {
+		limit = {
+			wb_held_provinces_percentage_antipari = 100
+		}
+		add = 1
+	}
+	if = {
+		limit = {
+			wb_held_provinces_percentage_phycaon = 100
+		}
+		add = 1
+	}
+	if = {
+		limit = {
+			wb_held_provinces_percentage_caraeda = 100
+		}
+		add = 1
+	}
+	if = {
+		limit = {
+			wb_held_provinces_percentage_gold_coast = 100
+		}
+		add = 1
+	}
+	if = {
+		limit = {
+			wb_held_provinces_percentage_sanala = 100
+		}
+		add = 1
+	}
+	if = {
+		limit = {
+			wb_held_provinces_percentage_askar = 100
+		}
+		add = 1
+	}
+	if = {
+		limit = {
+			wb_held_provinces_percentage_yachios = 100
+		}
+		add = 1
+	}
+	if = {
+		limit = {
+			wb_held_provinces_percentage_kannicos = 100
+		}
+		add = 1
+	}
+	if = {
+		limit = {
+			wb_held_provinces_percentage_phalcos = 100
+		}
+		add = 1
+	}
+	if = {
+		limit = {
+			wb_held_provinces_percentage_agikoros = 100
+		}
+		add = 1
+	}
+	if = {
+		limit = {
+			wb_held_provinces_percentage_tyal = 100
+		}
+		add = 1
+	}
+	if = {
+		limit = {
+			wb_held_provinces_percentage_minadoria = 100
+		}
+		add = 1
+	}
+	if = {
+		limit = {
+			wb_held_provinces_percentage_ircara = 100
+		}
+		add = 1
+	}
+	if = {
+		limit = {
+			wb_held_provinces_percentage_laconis = 100
+		}
+		add = 1
+	}
+	if = {
+		limit = {
+			wb_held_provinces_percentage_myzea = 100
+		}
+		add = 1
+	}
+	if = {
+		limit = {
+			wb_held_provinces_percentage_sw_nahasa = 100
+		}
+		add = 1
+	}
+	if = {
+		limit = {
+			wb_held_provinces_percentage_west_nahasa = 100
+		}
+		add = 1
 	}
 }
 
@@ -168,6 +1228,83 @@ sub_realm_holdings_plurality = {
 	}
 	# divide = sub_realm_holdings_count
 }
+struggle_hm_ending_compromise_decision_war_counter_value = {
+	struggle:heaven_mandate_struggle = {
+		every_involved_ruler = {
+			limit = {
+				top_liege = this
+				primary_title = { is_mercenary_company = no }
+				primary_title = { is_holy_order = no }
+				any_primary_war_enemy = {
+					top_liege = this
+					any_character_struggle = {
+						involvement = involved
+						is_struggle_type = heaven_mandate_struggle
+					}
+					primary_title = { is_holy_order = no }
+					primary_title = { is_mercenary_company = no }
+				}
+			}
+			add =  {
+				value = 0
+				if = {
+					limit = {
+					 	any_character_war = {
+							OR = {
+								AND = {
+									primary_attacker = prev
+									primary_defender = {
+										any_character_struggle = {
+											involvement = involved
+											is_struggle_type = heaven_mandate_struggle
+										}
+										top_liege = this
+										primary_title = { is_mercenary_company = no }
+									}
+								}
+								AND = {
+									primary_defender = prev
+									primary_attacker = {
+										any_character_struggle = {
+											involvement = involved
+											is_struggle_type = heaven_mandate_struggle
+										}
+										top_liege = this
+										primary_title = { is_mercenary_company = no }
+									}
+								}
+							}
+						}
+					 }
+					add = 0.5 # they are both primary participant so they will add 0.5 each
+				}
+				else = {
+					add = 1 # only one of them is primary participant, so we need to add 1
+				}
+			}
+		}
+	}
+}
+# Counter for independent king or higher Involved rulers
+struggle_hm_ending_compromise_decision_independent_counter_value = {
+	value = 0
+	struggle:heaven_mandate_struggle = {
+		every_involved_ruler = {
+			limit = {
+				this != root
+				top_liege = this
+				primary_title = {
+					is_mercenary_company = no
+					is_holy_order = no
+					tier >= tier_kingdom
+				}
+			}
+			add = 1
+		}
+	}
+}
+# Chaos Ending values
+ck_hm_struggle_chaos_conversion_value = 2
 
 geographical_region_province_size = {
 	value = 0
@@ -247,4 +1384,212 @@ skolderbroda_male_only_chance = {
 	else = { # this is the original from template, instead of just 50/50
 		value = root_faith_dominant_gender_adjusted_female_chance
 	}
+}
+
+### Volcano Situation
+total_number_of_courtiers_and_guests = {
+	value = {
+		value = 0
+		every_courtier_or_guest = {
+			limit = {
+				is_travelling = no
+				location = {
+					county ?= {
+						this = title:c_ghilizi
+					}
+				}
+			}
+			add = 1
+		}
+	}
+}
+dead_courtiers_and_guests_from_eruption = {
+	value = {
+		value = 0
+		if = {
+			limit = {
+				situation:ck_volcano_situation ?= {
+					situation_current_phase = phase_minor_eruption
+				}
+			}
+			value = total_number_of_courtiers_and_guests
+			multiply = 0.3
+			round = yes
+		}
+		else_if = {
+			limit = {
+				situation:ck_volcano_situation ?= {
+					situation_current_phase = phase_major_eruption
+				}
+			}
+			value = total_number_of_courtiers_and_guests
+			multiply = 0.6
+			round = yes
+		}
+	}
+}
+saved_development_from_eruption = {
+	value = {
+		value = 0
+		add = total_number_of_courtiers_and_guests
+		subtract = dead_courtiers_and_guests_from_eruption
+		divide = total_number_of_courtiers_and_guests
+		multiply = title:c_ghilizi.development_level
+		round = yes
+	}
+}
+lost_development_from_eruption = {
+	value = {
+		value = 0
+		add = title:c_ghilizi.development_level
+		subtract = saved_development_from_eruption
+		round = no
+		# min = 0 # If it's lower than 1, do not adjust it
+	}
+}
+development_change_volcano = {
+	value = {
+		value = 0
+		add = saved_development_from_eruption
+		subtract = lost_development_from_eruption
+	}
+}
+#### West Nahasa
+total_counties_in_west_nahasa = {
+	value = 0
+	every_county_in_region = {
+		region = wb_province_west_nahasa
+		add = 1
+	}
+}
+held_counties_in_west_nahasa = {
+	value = 0
+	every_county_in_region = {
+		region = wb_province_west_nahasa
+		limit = {
+			holder.top_liege = root
+		}
+		add = 1
+	}
+}
+held_counties_in_west_nahasa_percentage = {
+	value = held_counties_in_west_nahasa
+	divide = total_counties_in_west_nahasa
+	multiply = 100
+}
+### Hire Calradian Advisor
+# Diplomacy
+hire_advisor_diplomacy_min_value = {
+	if = {
+		limit = {
+			has_variable = type_of_advisor_hired
+			var:type_of_advisor_hired = flag:diplomacy
+		}
+		add = decent_skill_rating
+	}
+	# Otherwise, this is an irrelevant skill for this advisor.
+	else = { add = max_template_low_skill }
+}
+hire_advisor_diplomacy_max_value = {
+	if = {
+		limit = {
+			has_variable = type_of_advisor_hired
+			var:type_of_advisor_hired = flag:diplomacy
+		}
+		add = max_template_high_skill
+	}
+	# Otherwise, this is an irrelevant skill for this advisor.
+	else = { add = max_template_low_skill }
+}
+# Stewardship
+hire_advisor_stewardship_min_value = {
+	if = {
+		limit = {
+			has_variable = type_of_advisor_hired
+			var:type_of_advisor_hired = flag:stewardship
+		}
+		add = decent_skill_rating
+	}
+	# Otherwise, this is an irrelevant skill for this advisor.
+	else = { add = max_template_low_skill }
+}
+hire_advisor_stewardship_max_value = {
+	if = {
+		limit = {
+			has_variable = type_of_advisor_hired
+			var:type_of_advisor_hired = flag:stewardship
+		}
+		add = max_template_high_skill
+	}
+	# Otherwise, this is an irrelevant skill for this advisor.
+	else = { add = max_template_low_skill }
+}
+# Martial
+hire_advisor_martial_min_value = {
+	if = {
+		limit = {
+			has_variable = type_of_advisor_hired
+			var:type_of_advisor_hired = flag:martial
+		}
+		add = decent_skill_rating
+	}
+	# Otherwise, this is an irrelevant skill for this advisor.
+	else = { add = max_template_low_skill }
+}
+hire_advisor_martial_max_value = {
+	if = {
+		limit = {
+			has_variable = type_of_advisor_hired
+			var:type_of_advisor_hired = flag:martial
+		}
+		add = max_template_high_skill
+	}
+	# Otherwise, this is an irrelevant skill for this advisor.
+	else = { add = max_template_low_skill }
+}
+# Intrigue
+hire_advisor_intrigue_min_value = {
+	if = {
+		limit = {
+			has_variable = type_of_advisor_hired
+			var:type_of_advisor_hired = flag:intrigue
+		}
+		add = decent_skill_rating
+	}
+	# Otherwise, this is an irrelevant skill for this advisor.
+	else = { add = max_template_low_skill }
+}
+hire_advisor_intrigue_max_value = {
+	if = {
+		limit = {
+			has_variable = type_of_advisor_hired
+			var:type_of_advisor_hired = flag:intrigue
+		}
+		add = max_template_high_skill
+	}
+	# Otherwise, this is an irrelevant skill for this advisor.
+	else = { add = max_template_low_skill }
+}
+# Learning
+hire_advisor_learning_min_value = {
+	if = {
+		limit = {
+			has_variable = type_of_advisor_hired
+			var:type_of_advisor_hired = flag:learning
+		}
+		add = decent_skill_rating
+	}
+	# Otherwise, this is an irrelevant skill for this advisor.
+	else = { add = max_template_low_skill }
+}
+hire_advisor_learning_max_value = {
+	if = {
+		limit = {
+			has_variable = type_of_advisor_hired
+			var:type_of_advisor_hired = flag:learning
+		}
+		add = max_template_high_skill
+	}
+	# Otherwise, this is an irrelevant skill for this advisor.
+	else = { add = max_template_low_skill }
 }

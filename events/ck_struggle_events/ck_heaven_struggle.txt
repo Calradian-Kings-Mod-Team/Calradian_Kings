@@ -1,0 +1,2046 @@
+﻿namespace = ck_heaven_struggle
+
+# Setting AI Intent
+ck_heaven_struggle.0001 = {
+	hidden = yes
+	scope = none
+	scope = struggle
+
+	trigger = { # Should not need this, but, redundancy check!
+		exists = struggle:heaven_mandate_struggle
+		struggle:heaven_mandate_struggle = { any_involved_ruler = { } } # For when the conflict is ongoing but nobody is left to fight it
+	}
+
+	immediate = {
+		# prepare needed variables; they will be destroyed at the end of the immediate
+		set_variable = {
+			name = agents_for_escalation
+			value = 0
+		}
+		set_variable = {
+			name = agents_for_deescalation
+			value = 0
+		}
+
+		# Go through the characters to distribute them between the potential transitions
+		struggle:heaven_mandate_struggle = {
+			every_involved_ruler = {
+				limit = { is_alive = yes }
+
+				#######################
+				# Play cue track
+				######################
+				if = {
+					limit = { is_ai = no }
+					play_music_cue = "mx_Struggle_Opening"
+				}
+
+				#######################
+				# Check existing flags
+				######################
+				if = {
+					limit = { has_character_flag = agenda_towards_escalation }
+					root = {
+						change_variable = {
+							name = agents_for_escalation
+							add = 1
+						}
+					}
+				}
+				else_if = {
+					limit = { has_character_flag = agenda_towards_deescalation }
+					root = {
+						change_variable = {
+							name = agents_for_deescalation
+							add = 1
+						}
+					}
+				}
+				else = { # Set a flag
+					#############################
+					# Current Phase: Tension
+					#############################
+					if = {
+						limit = { root = { is_struggle_phase = struggle_heaven_phase_tension } }
+						random_list = {
+							# Working towards Hostility
+							# It should be for characters looking for direct conflicts and domination, with the will and ability to expand their realms
+							100 = {
+								# Odds modifiers
+								ck_hm_struggle_set_ai_agenda_common_modifiers = {
+									PHASE = chaos
+									INTENT = escalation
+								}
+
+								# Apply effects
+								ck_hm_struggle_apply_ai_agenda_effect = {
+									INTENT = escalation
+								}
+							}
+							# Working towards Compromise
+							100 = {
+								# Odds modifiers
+								ck_hm_struggle_set_ai_agenda_common_modifiers = {
+									PHASE = compromise
+									INTENT = deescalation
+								}
+
+								# Apply effects
+								ck_hm_struggle_apply_ai_agenda_effect = {
+									INTENT = deescalation
+								}
+							}
+						}
+					}
+
+					#############################
+					# Current Phase: Chaos
+					#############################
+					if = {
+						limit = { root = { is_struggle_phase = struggle_heaven_phase_chaos } }
+						random_list = {
+							# Working towards Hostility: it means that the character wants to stay in
+							100 = {
+								# Odds modifiers
+								ck_hm_struggle_set_ai_agenda_common_modifiers = {
+									PHASE = chaos
+									INTENT = escalation
+								}
+
+								# Apply effects
+								ck_hm_struggle_apply_ai_agenda_effect = {
+									INTENT = escalation
+								}
+							}
+							# Working towards Armistice
+							100 = {
+								# Odds modifiers
+								ck_hm_struggle_set_ai_agenda_common_modifiers = {
+									PHASE = armistice
+									INTENT = deescalation
+								}
+
+								# Apply effects
+								ck_hm_struggle_apply_ai_agenda_effect = {
+									INTENT = deescalation
+								}
+							}
+						}
+						# If the Calradian Empire exists, collapse it
+						if = {
+							limit = {
+								exists = title:h_calradian_empire
+								NOT = {
+									exists = global_var:calradian_empire_restored_perm
+								}
+							}
+							if = {
+								limit = {
+									exists = global_var:calradian_empire_collapse_cooldown
+								}
+								remove_global_variable = calradian_empire_collapse_cooldown
+							}
+							set_global_variable = {
+								name = calradian_empire_collapse_cooldown
+								value = {
+									value = current_year
+									add = 20
+								}
+							}
+							title:h_calradian_empire.holder ?= {
+								destroy_title = title:h_calradian_empire
+							}
+							# Destroy all Imperial Provinces
+							title:h_calradian_empire ?= {
+								every_in_de_jure_hierarchy = {
+									limit = {
+										has_variable = imperial_province
+									}
+									holder ?= {
+										destroy_title = prev
+									}
+								}
+							}
+							title:h_eastern_calradian_empire ?= {
+								every_in_de_jure_hierarchy = {
+									limit = {
+										has_variable = imperial_province
+									}
+									holder ?= {
+										destroy_title = prev
+									}
+								}
+							}
+							# Remove the temporary global variable to ensure it can be reformed
+							if = {
+								limit = {
+									exists = global_var:calradian_empire_restored_temp
+								}
+								remove_global_variable = calradian_empire_restored_temp
+							}
+						}
+					}
+
+					#############################
+					# Current Phase: Compromise
+					#############################
+					if = {
+						limit = { root = { is_struggle_phase = struggle_heaven_phase_compromise } }
+						random_list = {
+
+							# Working towards Tension
+							100 = {
+								# Odds modifiers
+								ck_hm_struggle_set_ai_agenda_common_modifiers = {
+									PHASE = tension
+									INTENT = escalation
+								}
+
+								# Apply effects
+								ck_hm_struggle_apply_ai_agenda_effect = {
+									INTENT = escalation
+								}
+							}
+							# Working towards Compromise: they want to stay in the same phase
+							100 = {
+								# Odds modifiers
+								ck_hm_struggle_set_ai_agenda_common_modifiers = {
+									PHASE = compromise
+									INTENT = deescalation
+								}
+
+								# Apply effects
+								ck_hm_struggle_apply_ai_agenda_effect = {
+									INTENT = deescalation
+								}
+							}
+						}
+					}
+
+					#############################
+					# Current Phase: Armistice
+					#############################
+					if = {
+						limit = { root = { is_struggle_phase = struggle_heaven_phase_armistice } }
+						random_list = {
+							# Working towards Compromise
+							100 = {
+								# Odds modifiers
+								ck_hm_struggle_set_ai_agenda_common_modifiers = {
+									PHASE = compromise
+									INTENT = escalation
+								}
+
+								# Apply effects
+								ck_hm_struggle_apply_ai_agenda_effect = {
+									INTENT = escalation
+								}
+							}
+							# Working towards Armistice: they want to stay in the same phase
+							100 = {
+								# Odds modifiers
+								ck_hm_struggle_set_ai_agenda_common_modifiers = {
+									PHASE = armistice
+									INTENT = deescalation
+								}
+
+								# Apply effects
+								ck_hm_struggle_apply_ai_agenda_effect = {
+									INTENT = deescalation
+								}
+							}
+						}
+					}
+
+					#############################
+					# Current Phase: Supremacy
+					#############################
+					if = {
+						limit = { root = { is_struggle_phase = struggle_heaven_phase_supremacy } }
+						random_list = {
+							# Working towards Tension
+							100 = {
+								# Odds modifiers
+								ck_hm_struggle_set_ai_agenda_common_modifiers = {
+									PHASE = tension
+									INTENT = escalation
+								}
+
+								# Apply effects
+								ck_hm_struggle_apply_ai_agenda_effect = {
+									INTENT = escalation
+								}
+							}
+							# Working towards Supremacy: they want to stay in the same phase
+							100 = {
+								# Odds modifiers
+								ck_hm_struggle_set_ai_agenda_common_modifiers = {
+									PHASE = supremacy
+									INTENT = deescalation
+								}
+
+								# Apply effects
+								ck_hm_struggle_apply_ai_agenda_effect = {
+									INTENT = deescalation
+								}
+							}
+						}
+					}
+				}
+			}
+		}
+
+		# Clean variables
+		remove_variable = agents_for_escalation
+		remove_variable = agents_for_deescalation
+	}
+}
+
+# Set AI Intent on Join
+ck_heaven_struggle.0002 = {
+	hidden = yes
+	scope = none
+
+	immediate = {
+		set_variable = {
+			name = agents_for_escalation
+			value = 0
+		}
+		set_variable = {
+			name = agents_for_deescalation
+			value = 0
+		}
+
+		############################
+		# Update the variables
+		############################
+		every_character_struggle = {
+			every_involved_ruler = {
+				limit = { is_alive = yes }
+				if = {
+					limit = { has_character_flag = agenda_towards_escalation }
+					root = {
+						change_variable = {
+							name = agents_for_escalation
+							add = 1
+						}
+					}
+				}
+				else_if = {
+					limit = { has_character_flag = agenda_towards_deescalation }
+					root = {
+						change_variable = {
+							name = agents_for_deescalation
+							add = 1
+						}
+					}
+				}
+			}
+		}
+
+		if = {
+			limit = {
+				NOR = {
+					has_character_flag = agenda_towards_escalation
+					has_character_flag = agenda_towards_deescalation
+				}
+			}
+
+			#############################
+			# Current Phase: Tension
+			#############################
+			if = {
+				limit = { any_character_struggle = { is_struggle_phase = struggle_heaven_phase_tension } }
+				random_list = {
+					# Working towards Hostility
+					# It should be for characters looking for direct conflicts and domination, with the will and ability to expand their realms
+					100 = {
+						# Odds modifiers
+						ck_hm_struggle_set_ai_agenda_common_modifiers = {
+							PHASE = chaos
+							INTENT = escalation
+						}
+
+						# Apply effects
+						ck_hm_struggle_apply_ai_agenda_effect = {
+							INTENT = escalation
+						}
+					}
+					# Working towards Compromise
+					100 = {
+						# Odds modifiers
+						ck_hm_struggle_set_ai_agenda_common_modifiers = {
+							PHASE = compromise
+							INTENT = deescalation
+						}
+
+						# Apply effects
+						ck_hm_struggle_apply_ai_agenda_effect = {
+							INTENT = deescalation
+						}
+					}
+				}
+			}
+
+			#############################
+			# Current Phase: Chaos
+			#############################
+			if = {
+				limit = { any_character_struggle = { is_struggle_phase = struggle_heaven_phase_chaos } }
+				random_list = {
+					# Working towards Hostility: it means that the character wants to stay in
+					100 = {
+						# Odds modifiers
+						ck_hm_struggle_set_ai_agenda_common_modifiers = {
+							PHASE = chaos
+							INTENT = escalation
+						}
+
+						# Apply effects
+						ck_hm_struggle_apply_ai_agenda_effect = {
+							INTENT = escalation
+						}
+					}
+					# Working towards Compromise
+					100 = {
+						# Odds modifiers
+						ck_hm_struggle_set_ai_agenda_common_modifiers = {
+							PHASE = armistice
+							INTENT = deescalation
+						}
+
+						# Apply effects
+						ck_hm_struggle_apply_ai_agenda_effect = {
+							INTENT = deescalation
+						}
+					}
+				}
+			}
+
+			#############################
+			# Current Phase: Compromise
+			#############################
+			if = {
+				limit = { any_character_struggle = { is_struggle_phase = struggle_heaven_phase_compromise } }
+				random_list = {
+
+					# Working towards Opportunity
+					100 = {
+						# Odds modifiers
+						ck_hm_struggle_set_ai_agenda_common_modifiers = {
+							PHASE = tension
+							INTENT = escalation
+						}
+
+						# Apply effects
+						ck_hm_struggle_apply_ai_agenda_effect = {
+							INTENT = escalation
+						}
+					}
+					# Working towards Compromise: they want to stay in the same phase
+					100 = {
+						# Odds modifiers
+						ck_hm_struggle_set_ai_agenda_common_modifiers = {
+							PHASE = compromise
+							INTENT = deescalation
+						}
+
+						# Apply effects
+						ck_hm_struggle_apply_ai_agenda_effect = {
+							INTENT = deescalation
+						}
+					}
+				}
+			}
+
+			#############################
+			# Current Phase: Armistice
+			#############################
+			if = {
+				limit = { any_character_struggle = { is_struggle_phase = struggle_heaven_phase_armistice } }
+				random_list = {
+					# Working towards Compromise
+					100 = {
+						# Odds modifiers
+						ck_hm_struggle_set_ai_agenda_common_modifiers = {
+							PHASE = compromise
+							INTENT = escalation
+						}
+
+						# Apply effects
+						ck_hm_struggle_apply_ai_agenda_effect = {
+							INTENT = escalation
+						}
+					}
+					# Working towards Armistice: they want to stay in the same phase
+					100 = {
+						# Odds modifiers
+						ck_hm_struggle_set_ai_agenda_common_modifiers = {
+							PHASE = armistice
+							INTENT = deescalation
+						}
+
+						# Apply effects
+						ck_hm_struggle_apply_ai_agenda_effect = {
+							INTENT = deescalation
+						}
+					}
+				}
+			}
+
+			#############################
+			# Current Phase: Supremacy
+			#############################
+			if = {
+				limit = { any_character_struggle = { is_struggle_phase = struggle_heaven_phase_supremacy } }
+				random_list = {
+					# Working towards Tension
+					100 = {
+						# Odds modifiers
+						ck_hm_struggle_set_ai_agenda_common_modifiers = {
+							PHASE = tension
+							INTENT = escalation
+						}
+
+						# Apply effects
+						ck_hm_struggle_apply_ai_agenda_effect = {
+							INTENT = escalation
+						}
+					}
+					# Working towards Conciliation: they want to stay in the same phase
+					100 = {
+						# Odds modifiers
+						ck_hm_struggle_set_ai_agenda_common_modifiers = {
+							PHASE = supremacy
+							INTENT = deescalation
+						}
+
+						# Apply effects
+						ck_hm_struggle_apply_ai_agenda_effect = {
+							INTENT = deescalation
+						}
+					}
+				}
+			}
+		}
+
+		# Clean variables
+		remove_variable = agents_for_escalation
+		remove_variable = agents_for_deescalation
+	}
+}
+
+###################################
+# Heaven's Mandate Struggle Intro Events
+# 0100 - 
+###################################
+ck_heaven_struggle.0100 = { # Fullscreen Intro Event
+	type = character_event
+	window = fullscreen_event
+	title = ck_heaven_struggle.0100.t
+	desc = {
+		desc = ck_heaven_struggle.0100.desc
+		first_valid = {
+			triggered_desc = {
+				trigger = {
+					any_character_struggle = {
+						involvement = involved
+						is_struggle_type = heaven_mandate_struggle
+					}
+				}
+				desc = ck_heaven_struggle.0100.desc.involved
+			}
+			triggered_desc = {
+				trigger = {
+					any_character_struggle = {
+						involvement = interloper
+						is_struggle_type = heaven_mandate_struggle
+					}
+				}
+				desc = ck_heaven_struggle.0100.desc.interloper
+			}
+		}
+	}
+	theme = realm
+	trigger = { # we need to prevent this from firing for all players when a new player joins in MP
+		is_ai = no
+		NOT = { has_character_flag = ck_heaven_intro_event_flag }
+		ck_hm_character_any_involvement_heaven_mandate_struggle_trigger = yes
+ 	}
+	override_background = { reference = ck_fullscreen_calradian_empire }
+	override_sound = { reference = "event:/DLC/FP2/SFX/UI/fp2_struggle_ui_intro_animate" }
+
+	cooldown = { years = 100 }
+
+	widgets = {
+		widget = {
+ 			gui = "event_window_widget_struggle_info"
+ 			container = "dynamic_content_widget"
+ 			controller = struggle_info
+ 			setup_scope = { struggle:heaven_mandate_struggle = { save_scope_as = struggle } }
+		}
+	}
+	immediate = {
+		play_music_cue = "mx_Struggle_Opening"
+		add_character_flag = ck_heaven_intro_event_flag
+		save_scope_value_as = {
+			name = start
+			value = yes
+		}
+	}
+	option = {
+		name = ck_heaven_struggle.0100.a
+		clicksound = "event:/DLC/FP2/SFX/UI/fp2_struggle_start_select"
+	}
+}
+
+###################################
+# Heaven's Mandate Struggle - Decision Events
+# 1000 - 1999
+###################################
+scripted_effect ck_hm_struggle_1000_create_patriarchate_effect = {
+	# First, remove the variable from the Patriarchate to prevent reformation
+	title:k_calradic = {
+		# remove_variable = ck_hm_disabled_patriarch
+		if = {
+			limit = {
+				NOT = { has_variable = default_coa_var }
+			}
+			set_variable = default_coa_var
+		}
+	}
+	# Pull the court chaplain from your court and use him as the new Patriarch
+	# Otherwise pull a temple holder in your realm, oooootherwise, create one
+	if = {
+		limit = {
+			exists = cp:councillor_court_chaplain
+		}
+		cp:councillor_court_chaplain = {
+			save_scope_as = ck_hm_patriarch_candidate
+		}
+	}
+	else_if = {
+		limit = {
+			any_sub_realm_barony = {
+				exists = holder
+				title_province = { has_holding_type = church_holding }
+			}
+		}
+		holder = {
+			save_scope_as = ck_hm_patriarch_candidate
+		}
+	}
+	else = {
+		create_character = {
+			template = virtuous_priest_character_template
+			location = root.capital_province
+			gender = male # PATRIARCH, it's in the name
+			dynasty = none
+			save_scope_as = ck_hm_patriarch_candidate
+		}
+	}
+}
+scripted_effect ck_hm_1000_grant_patriarchate_effect = {
+	if = {
+		limit = {
+			title:k_calradic ?= {
+				NOR = {
+					exists = holder
+					holder = scope:ck_hm_patriarch_candidate
+				}
+			}
+		}
+		create_title_and_vassal_change = {
+			type = granted
+			save_scope_as = change2
+			add_claim_on_loss = no
+		}
+		title:k_calradic = {
+			change_title_holder = {
+				holder = scope:ck_hm_patriarch_candidate
+				change = scope:change2
+			}
+			scope:ck_hm_patriarch_candidate = {
+				change_liege = {
+					liege = root
+					change = scope:change2
+				}
+			}
+		}
+		resolve_title_and_vassal_change = scope:change2
+	}
+	# Set global variable that gets removed if the title is destroyed
+	hidden_effect = {
+		set_global_variable = {
+			name = restored_the_ck_patriarchy
+			value = yes
+		}
+	}
+	
+	every_character_struggle = {
+		limit = { phase_has_catalyst = catalyst_reformed_patriarchy }
+		activate_struggle_catalyst = {
+			catalyst = catalyst_reformed_patriarchy
+			character = root
+		}
+	}
+}
+ck_heaven_struggle.1000 = { # Give Lands to the Patriarchate
+	type = character_event
+	title = ck_heaven_struggle.1000.t
+	desc = ck_heaven_struggle.1000.desc
+	theme = ck_imperial
+	override_background = {
+		reference = courtyard
+	}
+	left_portrait = {
+		character = root
+		animation = personality_zealous
+		camera = camera_event_right_forward
+	}
+	trigger = {
+		NOT = {
+			exists = global_var:restored_the_ck_patriarchy
+		}
+		exists = scope:ck_chose_my_lands
+		faith = {
+			has_doctrine = special_doctrine_ecumenical_christian
+		}
+		# OR = {
+			NOT = { exists = faith.religious_head }
+			# title:k_calradic ?= {
+			# 	NOT = {
+			# 		has_variable = ck_hm_disabled_patriarch
+			# 	}
+			# }
+		# }
+	}
+	immediate = {
+		ck_hm_struggle_1000_create_patriarchate_effect = yes
+		# Pull the de jure duchies both without holders and 3 counties
+		primary_title = {
+			every_in_de_facto_hierarchy = {
+				limit = {
+					tier = tier_duchy
+					OR = {
+						NOT = { exists = holder } # Either doesn't exist
+						title_capital_county = { # Or does but isn't the capital of the player
+							AND = {
+								root.capital_county != this
+								holder = root # and the player holds it
+							}
+						}
+					}
+					any_de_jure_county = {
+						count >= 3
+						holder = root
+						this != root.capital_county
+					}
+				}
+				add_to_list = ck_hm_1000_duchies
+			}
+			every_in_de_jure_hierarchy = {
+				limit = {
+					tier = tier_duchy
+					NOT = { is_in_list = ck_hm_1000_duchies }
+					OR = {
+						NOT = { exists = holder } # Either doesn't exist
+						title_capital_county = { # Or does but isn't the capital of the player
+							AND = {
+								root.capital_county != this
+								holder = root # and the player holds it
+							}
+						}
+					}
+					any_de_jure_county = {
+						count >= 3
+						holder = root
+						this != root.capital_county
+					}
+				}
+				add_to_list = ck_hm_1000_duchies
+			}
+		}
+		if = {
+			limit = {
+				any_in_list = {
+					list = ck_hm_1000_duchies
+					count > 1 # Check for more than one qualifying duchy
+				}
+			} # Scope the first one
+			random_in_list = {
+				list = ck_hm_1000_duchies
+				save_scope_as = ck_hm_1000_option_A
+			} # Scope the second one
+			random_in_list = {
+				list = ck_hm_1000_duchies
+				limit = {
+					this != scope:ck_hm_1000_option_A
+				}
+				save_scope_as = ck_hm_1000_option_B
+			} # Scope a third one, if it even exists
+			if = {
+				limit = {
+					any_in_list = {
+						list = ck_hm_1000_duchies
+						count >= 3
+					}
+				}
+				random_in_list = {
+					list = ck_hm_1000_duchies
+					limit = {
+						NOR = {
+							this = scope:ck_hm_1000_option_A
+							this = scope:ck_hm_1000_option_B
+						}
+					}
+					save_scope_as = ck_hm_1000_option_C
+				}
+			}
+		}
+		else = { # Just scope the one otherwise
+			random_in_list = {
+				list = ck_hm_1000_duchies
+				save_scope_as = ck_hm_1000_option_A
+			}
+		}
+	}
+	option = {
+		name = ck_heaven_struggle.1000.a
+		trigger = {
+			exists = scope:ck_hm_1000_option_A
+			piety >= ck_hm_piety_cost_mine
+		}
+		show_as_unavailable = {
+			exists = scope:ck_hm_1000_option_A
+			piety < ck_hm_piety_cost_mine
+		}
+		add_prestige = 1000
+		add_legitimacy_effect = { LEGITIMACY = ck_hm_legitimacy_cost } # For some reason, it's not a perfect 100 when added in
+		ck_hm_1000_grant_patriarchate_effect = yes
+		
+		title:k_calradic = {
+			set_capital_county = scope:ck_hm_1000_option_A.title_capital_county
+		}
+		create_title_and_vassal_change = {
+			type = granted
+			save_scope_as = change
+			add_claim_on_loss = no
+		}
+		scope:ck_hm_1000_option_A = {
+			change_title_holder = {
+				holder = scope:ck_hm_patriarch_candidate
+				change = scope:change
+			}
+			scope:ck_hm_patriarch_candidate = {
+				change_liege = {
+					liege = root
+					change = scope:change
+				}
+			}
+			every_de_jure_county = {
+				limit = {
+					holder = root
+				}
+				change_title_holder = {
+					holder = scope:ck_hm_patriarch_candidate
+					change = scope:change
+					take_baronies = yes
+				}
+			}
+		}
+		resolve_title_and_vassal_change = scope:change
+		hidden_effect = {
+			save_scope_as = ck_patriarch_reformer
+		}
+	}
+	option = { # Two options
+		name = ck_heaven_struggle.1000.b
+		trigger = {
+			exists = scope:ck_hm_1000_option_B
+			piety >= ck_hm_piety_cost_mine
+		}
+		show_as_unavailable = {
+			exists = scope:ck_hm_1000_option_B
+			piety < ck_hm_piety_cost_mine
+		}
+		add_prestige = 1000
+		add_legitimacy_effect = { LEGITIMACY = ck_hm_legitimacy_cost } # For some reason, it's not a perfect 100 when added in
+		ck_hm_1000_grant_patriarchate_effect = yes
+		
+		title:k_calradic = {
+			set_capital_county = scope:ck_hm_1000_option_B.title_capital_county
+		}
+		create_title_and_vassal_change = {
+			type = granted
+			save_scope_as = change
+			add_claim_on_loss = no
+		}
+		scope:ck_hm_1000_option_B = {
+			change_title_holder = {
+				holder = scope:ck_hm_patriarch_candidate
+				change = scope:change
+			}
+			scope:ck_hm_patriarch_candidate = {
+				change_liege = {
+					liege = root
+					change = scope:change
+				}
+			}
+			every_de_jure_county = {
+				limit = {
+					holder = root
+				}
+				change_title_holder = {
+					holder = scope:ck_hm_patriarch_candidate
+					change = scope:change
+					take_baronies = yes
+				}
+			}
+		}
+		resolve_title_and_vassal_change = scope:change
+		hidden_effect = {
+			save_scope_as = ck_patriarch_reformer
+		}
+	}
+	option = { # Three Options
+		name = ck_heaven_struggle.1000.c
+		trigger = {
+			exists = scope:ck_hm_1000_option_C
+			piety >= ck_hm_piety_cost_mine
+		}
+		show_as_unavailable = {
+			exists = scope:ck_hm_1000_option_C
+			piety < ck_hm_piety_cost_mine
+		}
+		add_prestige = 1000
+		add_legitimacy_effect = { LEGITIMACY = ck_hm_legitimacy_cost } # For some reason, it's not a perfect 100 when added in
+		ck_hm_1000_grant_patriarchate_effect = yes
+
+		title:k_calradic = {
+			set_capital_county = scope:ck_hm_1000_option_C.title_capital_county
+		}
+		create_title_and_vassal_change = {
+			type = granted
+			save_scope_as = change
+			add_claim_on_loss = no
+		}
+		scope:ck_hm_1000_option_C = {
+			change_title_holder = {
+				holder = scope:ck_hm_patriarch_candidate
+				change = scope:change
+			}
+			scope:ck_hm_patriarch_candidate = {
+				change_liege = {
+					liege = root
+					change = scope:change
+				}
+			}
+			every_de_jure_county = {
+				limit = {
+					holder = root
+				}
+				change_title_holder = {
+					holder = scope:ck_hm_patriarch_candidate
+					change = scope:change
+					take_baronies = yes
+				}
+			}
+		}
+		resolve_title_and_vassal_change = scope:change
+		hidden_effect = {
+			save_scope_as = ck_patriarch_reformer
+		}
+	}
+	option = { # Nevermind
+		name = ck_heaven_struggle.1000.d
+		flavor = ck_heaven_struggle.1000.d.tt
+
+		# Give 'em their deposit back.
+		if = {
+			limit = {
+				has_treasury = yes
+			}
+			add_treasury = var:ck_hm_gold_cost
+		}
+		else = {
+			add_gold = var:ck_hm_gold_cost
+		}
+	}
+}
+ck_heaven_struggle.1001 = { # Restore Patriarch in Lycaron, Diathma, or Charas (Hidden)
+	hidden = yes
+
+	trigger = {
+		exists = scope:ck_patriarch_reformer
+	}
+	immediate = {
+		save_scope_as = ck_patriarch_ruler
+		# Setup the Patriarch character / Used the scripted_effect from above
+		ck_hm_struggle_1000_create_patriarchate_effect = yes
+
+		# Give the Patriarch the Calradic HoF title
+		ck_hm_1000_grant_patriarchate_effect = yes
+		# Check to see what option was selected & Setup the Patriarchate there
+
+		## Lycaron
+		if = {
+			limit = {
+				exists = scope:ck_chose_lycaron
+				this = scope:ck_chose_lycaron
+			}
+			title:k_calradic ?= {
+				set_capital_county = title:c_lycaron
+			}
+			title:d_lycaria ?= {
+				save_scope_as = ck_chosen_patriarchate
+			}
+			if = {
+				limit = {
+					exists = scope:ck_chosen_patriarchate
+				}
+				create_title_and_vassal_change = {
+					type = granted
+					save_scope_as = change
+					add_claim_on_loss = no
+				}
+				scope:ck_chosen_patriarchate = {
+					change_title_holder = {
+						holder = scope:ck_hm_patriarch_candidate
+						change = scope:change
+					}
+					scope:ck_hm_patriarch_candidate = {
+						change_liege = {
+							liege = root
+							change = scope:change
+						}
+					}
+					every_de_jure_county = {
+						limit = {
+							holder = {
+								OR = {
+									this = root
+									is_ai = yes
+								}
+							}
+							target_is_de_facto_liege_or_above = root.primary_title
+						}
+						change_title_holder = {
+							holder = scope:ck_hm_patriarch_candidate
+							change = scope:change
+							take_baronies = yes
+						}
+					}
+				}
+			}
+			else = {
+				create_title_and_vassal_change = {
+					type = created
+					save_scope_as = change
+					add_claim_on_loss = no
+				}
+				scope:ck_chosen_patriarchate = {
+					change_title_holder = {
+						holder = scope:ck_hm_patriarch_candidate
+						change = scope:change
+					}
+					scope:ck_hm_patriarch_candidate = {
+						change_liege = {
+							liege = root
+							change = scope:change
+						}
+					}
+					every_de_jure_county = {
+						limit = {
+							holder = {
+								OR = {
+									this = root
+									is_ai = yes
+								}
+							}
+							target_is_de_facto_liege_or_above = root.primary_title
+						}
+						change_title_holder = {
+							holder = scope:ck_hm_patriarch_candidate
+							change = scope:change
+							take_baronies = yes
+						}
+					}
+				}
+			}
+			resolve_title_and_vassal_change = scope:change
+		}
+
+		## Diathma
+		else_if = {
+			limit = {
+				exists = scope:ck_chose_diathma
+				this = scope:ck_chose_diathma
+			}
+			title:k_calradic ?= {
+				set_capital_county = title:c_diathma
+			}
+			title:d_diathma ?= {
+				save_scope_as = ck_chosen_patriarchate
+			}
+			if = {
+				limit = {
+					exists = scope:ck_chosen_patriarchate
+				}
+				create_title_and_vassal_change = {
+					type = granted
+					save_scope_as = change
+					add_claim_on_loss = no
+				}
+				scope:ck_chosen_patriarchate = {
+					change_title_holder = {
+						holder = scope:ck_hm_patriarch_candidate
+						change = scope:change
+					}
+					scope:ck_hm_patriarch_candidate = {
+						change_liege = {
+							liege = root
+							change = scope:change
+						}
+					}
+					every_de_jure_county = {
+						limit = {
+							holder = {
+								OR = {
+									this = root
+									is_ai = yes
+								}
+							}
+							target_is_de_facto_liege_or_above = root.primary_title
+						}
+						change_title_holder = {
+							holder = scope:ck_hm_patriarch_candidate
+							change = scope:change
+							take_baronies = yes
+						}
+					}
+				}
+			}
+			else = {
+				create_title_and_vassal_change = {
+					type = created
+					save_scope_as = change
+					add_claim_on_loss = no
+				}
+				scope:ck_chosen_patriarchate = {
+					change_title_holder = {
+						holder = scope:ck_hm_patriarch_candidate
+						change = scope:change
+					}
+					scope:ck_hm_patriarch_candidate = {
+						change_liege = {
+							liege = root
+							change = scope:change
+						}
+					}
+					every_de_jure_county = {
+						limit = {
+							holder = {
+								OR = {
+									this = root
+									is_ai = yes
+								}
+							}
+							target_is_de_facto_liege_or_above = root.primary_title
+						}
+						change_title_holder = {
+							holder = scope:ck_hm_patriarch_candidate
+							change = scope:change
+							take_baronies = yes
+						}
+					}
+				}
+			}
+			resolve_title_and_vassal_change = scope:change
+		}
+
+		## Charas
+		else_if = {
+			limit = {
+				exists = scope:ck_chose_charas
+				this = scope:ck_chose_charas
+			}
+			title:k_calradic ?= {
+				set_capital_county = title:c_charas
+			}
+			title:d_charas ?= {
+				save_scope_as = ck_chosen_patriarchate
+			}
+			if = {
+				limit = {
+					exists = scope:ck_chosen_patriarchate
+				}
+				create_title_and_vassal_change = {
+					type = granted
+					save_scope_as = change
+					add_claim_on_loss = no
+				}
+				scope:ck_chosen_patriarchate = {
+					change_title_holder = {
+						holder = scope:ck_hm_patriarch_candidate
+						change = scope:change
+					}
+					scope:ck_hm_patriarch_candidate = {
+						change_liege = {
+							liege = root
+							change = scope:change
+						}
+					}
+					every_de_jure_county = {
+						limit = {
+							holder = {
+								OR = {
+									this = root
+									is_ai = yes
+								}
+							}
+							target_is_de_facto_liege_or_above = root.primary_title
+						}
+						change_title_holder = {
+							holder = scope:ck_hm_patriarch_candidate
+							change = scope:change
+							take_baronies = yes
+						}
+					}
+				}
+			}
+			else = {
+				create_title_and_vassal_change = {
+					type = created
+					save_scope_as = change
+					add_claim_on_loss = no
+				}
+				scope:ck_chosen_patriarchate = {
+					change_title_holder = {
+						holder = scope:ck_hm_patriarch_candidate
+						change = scope:change
+					}
+					scope:ck_hm_patriarch_candidate = {
+						change_liege = {
+							liege = root
+							change = scope:change
+						}
+					}
+					every_de_jure_county = {
+						limit = {
+							holder = {
+								OR = {
+									this = root
+									is_ai = yes
+								}
+							}
+							target_is_de_facto_liege_or_above = root.primary_title
+						}
+						change_title_holder = {
+							holder = scope:ck_hm_patriarch_candidate
+							change = scope:change
+							take_baronies = yes
+						}
+					}
+				}
+			}
+			resolve_title_and_vassal_change = scope:change
+		}
+	
+		# Inform everyone	
+		every_player = {
+			limit = {
+				OR = {
+					any_character_struggle = {
+						is_struggle_type = heaven_mandate_struggle
+					}
+					any_neighboring_and_across_water_top_liege_realm_owner = {
+						this != scope:ck_patriarch_reformer
+						highest_held_title_tier >= tier_duchy
+					}
+					faith = {
+						religion_tag = calradian_religion
+					}
+				}
+			}
+			trigger_event = ck_heaven_struggle.1002
+		}
+	}
+
+}
+ck_heaven_struggle.1002 = { # Restoration of Patriarchate general notification / Fires for those inside the Struggle region, bordering the restorer, and those of the same religion (not necessarily same faith)
+	type = character_event
+	title = ck_heaven_struggle.1002.t
+	desc = {
+		first_valid = {
+			triggered_desc = {
+				trigger = {
+					root = scope:ck_patriarch_ruler
+				}
+				desc = ck_heaven_struggle.1002.desc.restorer
+			}
+			triggered_desc = {
+				trigger = {
+					faith = { has_doctrine = special_doctrine_ecumenical_christian }
+				}
+				desc = ck_heaven_struggle.1002.desc.mandatist
+			}
+			triggered_desc = {
+				trigger = {
+					faith = faith:kholradya
+				}
+				desc = ck_heaven_struggle.1002.desc.mandatist
+			}
+			triggered_desc = {
+				trigger = {
+					faith = {
+						religion_tag = calradian_religion
+						NOR = {
+							this = faith:kholradya
+							has_doctrine = special_doctrine_ecumenical_christian
+						}
+					}
+				}
+				desc = ck_heaven_struggle.1002.desc.other_calradic
+			}
+			triggered_desc = {
+				trigger = {
+					faith = {
+						NOT = {
+							religion_tag = calradian_religion
+						}
+					}
+				}
+				desc = ck_heaven_struggle.1002.desc.everyone_else
+			}
+		}
+	}
+	theme = ck_imperial
+	override_background = {
+		reference = courtyard
+	}
+	left_portrait = {
+		character = scope:ck_patriarch_ruler
+		animation = personality_zealous
+		camera = camera_event_right_forward
+	}
+	# trigger = {
+	# 	exists = scope:ck_patriarch_reformer
+	# }
+	immediate = {
+		if = {
+			limit = {
+				faith = {
+					religion_tag = calradian_religion
+					NOT = {
+						this = faith:kholradya # They view this as a threat
+					}
+				}
+			}
+			play_music_cue = "mx_ck_calradian_war"
+		}
+		else = { play_music_cue = "mx_cue_combat_2" }
+	}
+	option = {
+		name = { 
+			trigger = {
+				OR = {
+					root = scope:ck_patriarch_ruler
+					faith = { has_doctrine = special_doctrine_ecumenical_christian }
+				}
+			}
+			text = ck_heaven_struggle.1002.a.1
+		}
+		name = { 
+			trigger = {
+				faith = faith:kholradya
+			}
+			text = ck_heaven_struggle.1002.a.2
+		}
+		name = { 
+			trigger = {
+				faith = {
+					faith.religion = religion:calradian_religion
+					NOR = {
+						this = faith:kholradya
+						has_doctrine = special_doctrine_ecumenical_christian
+					}
+				}
+			}
+			text = ck_heaven_struggle.1002.a.3
+		}
+		name = { 
+			trigger = {
+				faith.religion != religion:calradian_religion
+			}
+			text = ck_heaven_struggle.1002.a.4
+		}
+		flavor = {
+			first_valid = {
+				triggered_desc = {
+					trigger = { root = scope:ck_patriarch_ruler }
+					desc = ck_additional_requirement_ce
+				}
+			}
+		}
+	}
+}
+## Restore the Calradian Empire - WB
+ck_heaven_struggle.1003 = {
+	type = character_event
+	window = fullscreen_event
+	title = ck_heaven_struggle.1003.t
+	desc = ck_heaven_struggle.1003.desc
+	theme = ck_imperial
+	override_background = {
+		reference = ck_fullscreen_calradian_empire
+	}
+	immediate = {
+		save_scope_as = scoped_emperor
+		play_music_cue = "mx_ck_calradian_war"
+	}
+
+	option = {
+		name = ck_heaven_struggle.1003.a
+	}
+	option = {
+		name = ck_heaven_struggle.1003.b
+		flavor = ck_heaven_struggle.1003.b.flavor
+		if = {
+			limit = { has_dlc_feature = admin_gov }
+			convert_to_administrative_from_feudalism_effect = { GOVERNMENT_TO_ADOPT = flag:administrative }
+		}
+	}
+
+	after = {
+		create_calradian_empire_wb_scripted_effect = yes
+		set_nickname_effect = { NICKNAME = nick_the_glorious }
+		# Send narrative fluff to other players (if any).
+		every_player = {
+			limit = {
+				this != root
+			}
+			trigger_event = ck_heaven_struggle.1004 
+		}
+	}
+}
+# Someone restored the Calradian Empire
+ck_heaven_struggle.1004 = {
+	type = character_event
+	window = fullscreen_event
+	title = ck_heaven_struggle.1004.t
+	theme = ck_imperial
+	desc = {
+		desc = ck_heaven_struggle.1004.intro
+		first_valid = {
+			triggered_desc = { # Emperor restored the Patriarchy
+				trigger = {
+					scope:scoped_emperor = {
+						faith = {
+							has_doctrine = special_doctrine_ecumenical_christian
+						}
+						any_vassal_or_below = {
+							faith = {
+								has_doctrine = special_doctrine_ecumenical_christian
+							}
+							any_held_title = { is_head_of_faith = yes }
+						}
+					}
+				}
+				desc = ck_heaven_struggle.1004.patriarch
+			}
+			desc = ep3_roman_restoration.0101.fallback
+		}
+		desc = ep3_roman_restoration.0101.outro
+	}
+	
+	immediate = {
+		#Same-faith non-empire tier rulers are over-awed.
+		if = {
+			limit = { faith.religion = scope:scoped_emperor.faith.religion }
+			play_music_cue = "mx_ck_calradian_war"
+		}
+		#Otherwise, this is a tacit statement of imperial threat.
+		else = { play_music_cue = "mx_cue_combat_2" }
+	}
+
+	option = { 
+		name = ep3_roman_restoration.0101.a
+	}
+}
+### STRUGGLE ENDINGS
+## Supremacy
+ck_heaven_struggle.1005 = {
+	type = character_event
+	window = fullscreen_event
+	theme = ck_imperial
+	override_background = { reference = fp2_fullscreen_hostility }
+	override_sound = { reference = "event:/DLC/FP2/SFX/UI/fp2_struggle_ui_intro_end_animate" }
+	title = ck_heaven_struggle.1005.t
+	desc = {
+		first_valid = {
+			triggered_desc = {
+				trigger = {
+					# Calradian Heritage (Perasoi)
+					culture = {
+						has_cultural_pillar = heritage_calradian
+					}
+				}
+				desc = ck_heaven_struggle.1005.opening.calradian
+			}
+			triggered_desc = {
+				trigger = {
+					# Esvulgeste/Valanscau Heritage
+					culture = {
+						OR = {
+							has_cultural_pillar = heritage_esvulgeste
+							has_cultural_pillar = heritage_valanscau
+						}
+					}
+				}
+				desc = ck_heaven_struggle.1005.opening.esvulgeste
+			}
+			triggered_desc = {
+				trigger = {
+					# Borteq Heritage (Kholradyan/Ochikhagyan)
+					culture = {
+						has_cultural_pillar = heritage_khuzic
+					}
+				}
+				desc = ck_heaven_struggle.1005.opening.borteq
+			}
+			desc = ck_heaven_struggle.1005.opening
+		}
+		desc = ck_heaven_struggle.1005.desc
+	}
+
+	immediate = {
+		# Add all involved rulers to a list, for ping event
+		play_music_cue = "mx_Struggle_ending_compromise"
+		ck_hm_struggle_ending_involved_list_effect = yes
+		hidden_effect = {
+			set_global_variable = {
+				name = hm_struggle_supremacy_ending
+				value = yes
+			}
+		}
+		dynasty = { add_dynasty_prestige = 5000 }
+		ck_end_struggle_form_provinces = yes
+	}
+
+	option = {
+		name = ck_heaven_struggle.1005.a
+		if = {
+			limit = { exists = house }
+			house = {
+				add_house_modifier = {
+					modifier = ck_hm_supremacy_house_faith_modifier
+				}
+			}
+		}
+		# Piety reward for faith victory
+		add_piety = 1000
+		custom_description_no_bullet = { text = fp2_struggle_house_tt }
+		custom_tooltip = fp2_struggle_hostility_holy_cb_tt
+		custom_tooltip = ck_heaven_struggle.1005.faith_speed_tt
+		stress_impact = {
+			cynical = medium_stress_impact_gain
+		}
+		ai_chance = {
+			base = 100
+			ai_value_modifier = {
+				ai_zeal = 1
+			}
+		}
+	}
+	option = {
+		name = ck_heaven_struggle.1005.b
+		# Renown reward for culture victory
+		if = {
+			limit = { exists = house }
+			dynasty = { add_dynasty_prestige = 1000 }
+			house = {
+				add_house_modifier = {
+					modifier = ck_hm_supremacy_house_culture_modifier
+				}
+			}
+		}
+		custom_description_no_bullet = { text = fp2_struggle_house_tt }
+		custom_tooltip = fp2_struggle_hostility_culture_cb_tt
+		custom_tooltip = ck_heaven_struggle.1005.culture_speed_tt
+
+		custom_tooltip = {
+			text = fp2_struggle_hostility_culture_tt
+			ck_struggle_supremacy_cultural_acceptance_effect = yes
+		}
+		stress_impact = {
+			humble = medium_stress_impact_gain
+		}
+		ai_chance = {
+			base = 100
+		}
+	}
+
+	# Combined victory
+	option = {
+		name = ck_heaven_struggle.1005.c
+		# Reduced renown and piety rewards for combined
+		if = {
+			limit = { exists = house }
+			house = {
+				add_house_modifier = {
+					modifier = ck_hm_supremacy_house_combined_modifier
+					years = 200
+				}
+			}
+		}
+		add_prestige = 3000
+		custom_description_no_bullet = { text = fp2_struggle_house_tt }
+		custom_tooltip = fp2_struggle_hostility_holy_cb_tt
+		custom_tooltip = culture_parameter_cb_lower_piety_level_requirement
+		custom_tooltip = fp2_struggle_hostility_culture_cb_tt
+		custom_tooltip = ck_heaven_struggle.1005.faith_speed_tt
+		custom_tooltip = ck_heaven_struggle.1005.culture_speed_tt
+		# All Involved cultures lose acceptance of each other
+		custom_tooltip = {
+			text = fp2_struggle_hostility_culture_large_tt 
+			ck_struggle_supremacy_cultural_acceptance_large_effect = yes
+		}
+		stress_impact = {
+			humble = medium_stress_impact_gain
+			cynical = medium_stress_impact_gain
+		}
+		ai_chance = {
+			base = 100
+			ai_value_modifier = {
+				ai_zeal = 2
+				ai_boldness = 1
+			}
+		}
+	}
+
+	after = {
+		# Notify & End Struggle
+		save_scope_as = hm_loc_struggle_ender # Loc used to use root, this fixes it
+		every_player = {
+			limit = { fp2_does_this_player_care_about_the_fate_of_iberia = yes } # Needs to be checked before the struggle ends due to race condition issues
+			add_to_list = player_to_notify # Making a list so stuff is triggered after the struggle ends, to make extra sure I don't break anything.
+		}
+
+		struggle:heaven_mandate_struggle = { end_struggle = end_the_struggle_supremacy }
+		every_in_list = { # Then we *actually* notify palyers, making sure the struggle has already ended
+			list = player_to_notify
+			trigger_event = ck_heaven_struggle.1006
+		}
+	}
+}
+# Notification to everyone
+ck_heaven_struggle.1006 = {
+	type = character_event
+	window = fullscreen_event
+	title = ck_heaven_struggle.1006.t
+	desc = {
+		desc = ck_heaven_struggle.1006.opening
+		desc = ck_heaven_struggle.1006.desc
+		first_valid = {
+		    triggered_desc = {
+		        trigger = {
+		        	scope:struggle_ender.house = { has_house_modifier = ck_hm_supremacy_house_faith_modifier }
+		        }
+		        desc = ck_heaven_struggle.1006.closing.faith
+		    }
+		    triggered_desc = {
+		        trigger = {
+		        	scope:struggle_ender.house = { has_house_modifier = ck_hm_supremacy_house_culture_modifier }
+		        }
+		        desc = ck_heaven_struggle.1006.closing.culture
+		    }
+		    desc = ck_heaven_struggle.1006.closing.combined
+		}
+	}
+	theme = court
+	override_background = { reference = fp2_fullscreen_hostility }
+	override_sound = { reference = "event:/DLC/FP2/SFX/UI/fp2_struggle_ui_intro_end_animate" }
+
+	immediate = {
+		play_music_cue = "mx_Struggle_ending_compromise"
+		##### Major Effects #####
+		show_as_tooltip = {
+			scope:struggle_ender = {
+				dynasty = { add_dynasty_prestige = 5000 }
+				# fp2_struggle_hostility_ender_effect = yes
+			}
+		}
+		custom_tooltip = ck_heaven_struggle.1003.a.tt
+		custom_tooltip = ck_hm_struggle_ending_unlock_form_province
+		# Choose Holy War boost, Culture War boost, or both
+		scope:struggle_ender.house = {
+			switch = {
+				trigger = has_house_modifier
+				ck_hm_supremacy_house_faith_modifier = {
+					show_as_tooltip = { add_house_modifier = ck_hm_supremacy_house_faith_modifier }
+					custom_description_no_bullet = { text = fp2_struggle_house_tt }
+					custom_tooltip = fp2_struggle_hostility_holy_cb_tt
+				}
+				ck_hm_supremacy_house_culture_modifier = {
+					show_as_tooltip = { add_house_modifier = ck_hm_supremacy_house_culture_modifier }
+					custom_description_no_bullet = { text = fp2_struggle_house_tt }
+					custom_tooltip = fp2_struggle_hostility_culture_cb_tt
+					custom_tooltip = fp2_struggle_hostility_culture_tt
+				}
+				ck_hm_supremacy_house_combined_modifier = {
+					show_as_tooltip = { add_house_modifier = ck_hm_supremacy_house_combined_modifier }
+					custom_description_no_bullet = { text = fp2_struggle_house_tt }
+					custom_tooltip = fp2_struggle_hostility_holy_cb_tt
+					custom_tooltip = fp2_struggle_hostility_culture_cb_tt
+					custom_tooltip = fp2_struggle_hostility_culture_large_tt
+				}
+			}
+		}
+	}
+
+	# Ok
+	option = {
+		name = {
+			text = ck_heaven_struggle.1006.a
+			trigger = { is_in_list = struggle_involvees }
+		}
+		name = {
+			text = ck_heaven_struggle.1006.b
+			trigger = {
+				NOT = { is_in_list = struggle_involvees }
+			}
+		}
+	}
+}
+
+## Compromise (Reflavored Conciliation)
+ck_heaven_struggle.1007 = {
+	type = character_event
+	window = fullscreen_event
+	title = ck_heaven_struggle.1007.t
+	desc = {
+		first_valid = {
+			triggered_desc = {
+				trigger = {
+					# Calradian Heritage (Perasoi)
+					culture = {
+						has_cultural_pillar = heritage_calradian
+					}
+				}
+				desc = ck_heaven_struggle.1007.opening.calradian
+			}
+			triggered_desc = {
+				trigger = {
+					# Esvulgeste/Valanscau Heritage
+					culture = {
+						OR = {
+							has_cultural_pillar = heritage_esvulgeste
+							has_cultural_pillar = heritage_valanscau
+						}
+					}
+				}
+				desc = ck_heaven_struggle.1007.opening.esvulgeste
+			}
+			triggered_desc = {
+				trigger = {
+					# Borteq Heritage (Kholradyan/Ochikhagyan)
+					culture = {
+						has_cultural_pillar = heritage_khuzic
+					}
+				}
+				desc = ck_heaven_struggle.1007.opening.borteq
+			}
+		}
+		desc = ck_heaven_struggle.1007.opening
+	}
+	theme = court
+	override_background = { reference = fp2_fullscreen_conciliation }
+	override_sound = { reference = "event:/DLC/FP2/SFX/UI/fp2_struggle_ui_intro_end_animate" }
+
+	immediate = {
+		play_music_cue = "mx_Struggle_ending_conciliation"
+		set_global_variable = {
+			name = hm_struggle_compromise_ending
+			value = yes
+		}
+		# Add all involved rulers to a list, for ping event
+		ck_hm_struggle_ending_involved_list_effect = yes
+
+		# Add all involved cultures with counties to a list, for marriage and holy war checks
+		ck_hm_struggle_ending_culture_list_effect = yes
+
+		# Change cultural acceptance
+		ck_hm_struggle_conciliation_cultural_acceptance_effect = yes
+
+		##### Major Effects #####
+		hm_struggle_compromise_ender_effect = yes
+		ck_hm_struggle_compromise_tooltip_effect = yes
+		hm_struggle_conciliation_modifier_rewards_effect = yes
+	}
+
+	option = {
+		name = fp2_struggle.0902.a
+	}
+
+	after = {
+		stress_impact = {
+			arrogant = medium_stress_impact_gain
+			zealous = medium_stress_impact_gain
+		}
+
+		# Notify & End Struggle
+		save_scope_as = hm_loc_struggle_ender # Loc used to use root, this fixes it
+		every_player = {
+			limit = { fp2_does_this_player_care_about_the_fate_of_iberia = yes } # Needs to be checked before the struggle ends due to race condition issues
+			add_to_list = player_to_notify # Making a list so stuff is tiggered after the struggle ends, to make extra sure I don't break anything.
+		}
+
+		struggle:heaven_mandate_struggle = { end_struggle = end_the_struggle_compromise }
+		every_in_list = { # Then we *actually* notify palyers, making sure the struggle has already ended
+			list = player_to_notify
+			trigger_event = ck_heaven_struggle.1008
+		}
+	}
+}
+ck_heaven_struggle.1008 = {
+	type = character_event
+	window = fullscreen_event
+	title = ck_heaven_struggle.1007.t
+	desc = {
+		first_valid = {
+		    triggered_desc = {
+		        trigger = { is_in_list = struggle_involvees }
+		        desc = fp2_struggle.0910.opening.involved
+		    }
+		    desc = ck_heaven_struggle.1008.opening
+		}
+		desc = ck_heaven_struggle.1008.desc
+	}
+	theme = court
+	override_background = { reference = fp2_fullscreen_conciliation }
+	override_sound = { reference = "event:/DLC/FP2/SFX/UI/fp2_struggle_ui_intro_end_animate" }
+
+	immediate = {
+		play_music_cue = "mx_Struggle_ending_conciliation"
+		##### Major Effects #####
+		show_as_tooltip = {
+			scope:struggle_ender = { hm_struggle_compromise_ender_effect = yes }
+		}
+		ck_hm_struggle_compromise_tooltip_effect = yes
+
+		##### Minor Effects #####
+		# All involved rulers gain diff culture opinion and learn language scheme power
+		if = {
+			limit = { is_in_list = struggle_involvees }
+			show_as_tooltip = { hm_struggle_conciliation_modifier_rewards_effect = yes }
+		}
+	}
+
+	# Ok
+	option = {
+		name = {
+			text = fp2_struggle.0912.a
+			trigger = { is_in_list = struggle_involvees }
+		}
+		name = {
+			text = fp2_struggle.0910.b
+			trigger = {
+				NOT = { is_in_list = struggle_involvees }
+			}
+		}
+	}
+}
+ck_heaven_struggle.1009 = { # Chaos Ending
+	type = character_event
+	window = fullscreen_event
+	title = ck_heaven_struggle.1009.t
+	desc = {
+		first_valid = {
+			triggered_desc = {
+				trigger = {
+					# Calradian Heritage (Perasoi)
+					culture = {
+						has_cultural_pillar = heritage_calradian
+					}
+				}
+				desc = ck_heaven_struggle.1009.opening.calradian
+			}
+			triggered_desc = {
+				trigger = {
+					# Esvulgeste/Valanscau Heritage
+					culture = {
+						OR = {
+							has_cultural_pillar = heritage_esvulgeste
+							has_cultural_pillar = heritage_valanscau
+						}
+					}
+				}
+				desc = ck_heaven_struggle.1009.opening.esvulgeste
+			}
+			triggered_desc = {
+				trigger = {
+					# Borteq Heritage (Kholradyan/Ochikhagyan)
+					culture = {
+						has_cultural_pillar = heritage_khuzic
+					}
+				}
+				desc = ck_heaven_struggle.1009.opening.borteq
+			}
+		}
+		desc = ck_heaven_struggle.1009.opening
+	}
+	theme = court
+	override_background = { reference = ck_fullscreen_chaos_hm }
+	override_sound = { reference = "event:/DLC/FP2/SFX/UI/fp2_struggle_ui_intro_end_animate" }
+
+	immediate = {
+		play_music_cue = "mx_Struggle_ending_hostility"
+		# Independent/Split De Jure Duchies will become De Jure Kingdoms
+		if = {
+			limit = {
+				any_county_in_region = {
+					region = ck_wb_imperial_boundaries
+					duchy = { ck_chaos_independent_duchy_trigger = yes }
+				}
+			}
+			custom_tooltip = {
+				text = ck_hm_struggle_chaos_create_new_kingdoms_tt
+				ck_hm_chaos_duchies_to_kingdoms_effect = yes
+			}
+		}
+		# Move duchies to right kingdoms
+		ck_hm_chaos_transfer_duchies_effect = yes
+		# Turn kingdoms to empires
+		ck_hm_struggle_chaos_kingdoms_to_empires_effect = yes
+		# distribute small kingdoms
+		ck_hm_struggle_chaos_distribute_kingdoms_to_neighbouring_empires_effect = yes
+		# assign the new title to existing characters
+		ck_hm_struggle_chaos_distribute_the_actual_titles = yes
+
+		##### Major Effects #####
+		hm_struggle_chaos_ender_effect = yes
+
+		# All Involved cultures lose acceptance of each other
+		custom_tooltip = {
+			text = fp2_struggle_hostility_culture_large_tt 
+			ck_struggle_chaos_cultural_acceptance_large_effect = yes
+		}
+
+		# Tooltips!
+		ck_hm_struggle_chaos_tooltip_effect = yes
+		# Minor Effects
+		hm_struggle_chaos_modifier_rewards_effect = yes
+		set_global_variable = {
+			name = ck_hm_struggle_chaos_ending
+			value = yes
+		}
+		
+		# Add all involved rulers to a list, for ping event
+		ck_hm_struggle_ending_involved_list_effect = yes
+	}
+
+	# Ok
+	option = {
+		name = fp2_struggle.0901.a
+		if = {
+			limit = {
+				any_in_list = {
+					list = kingdom_empire
+					this = root.primary_title
+				}
+			}
+			custom_tooltip = fp2_struggle.0901.tt
+		}
+	}
+
+	after = {
+		stress_impact = {
+			ambitious = major_stress_impact_gain
+			arbitrary = medium_stress_impact_loss
+			lunatic_1 = medium_stress_impact_loss
+			lunatic_genetic = medium_stress_impact_loss
+			just = medium_stress_impact_gain
+		}
+
+		# Notify & End Struggle
+		save_scope_as = hm_loc_struggle_ender # Loc used to use root, this fixes it
+		every_player = {
+			limit = { fp2_does_this_player_care_about_the_fate_of_iberia = yes } # Needs to be checked before the struggle ends due to race condition issues
+			add_to_list = player_to_notify # Making a list so stuff is tiggered after the struggle ends, to make extra sure I don't break anything.
+		}
+
+		struggle:heaven_mandate_struggle = { end_struggle = end_the_struggle_chaos }
+		every_in_list = { # Then we *actually* notify palyers, making sure the struggle has already ended
+			list = player_to_notify
+			trigger_event = ck_heaven_struggle.1010
+		}
+	}
+}
+ck_heaven_struggle.1010 = {
+	type = character_event
+	window = fullscreen_event
+	title = ck_heaven_struggle.1009.t
+	desc = {
+		first_valid = {
+		    triggered_desc = {
+		        trigger = { is_in_list = struggle_involvees }
+		        desc = fp2_struggle.0910.opening.involved
+		    }
+		    desc = fp2_struggle.0910.opening.involved
+		}
+		desc = ck_heaven_struggle.1010.desc
+	}
+	theme = court
+	override_background = { reference = ck_fullscreen_chaos_hm }
+	override_sound = { reference = "event:/DLC/FP2/SFX/UI/fp2_struggle_ui_intro_end_animate" }
+
+	immediate = {
+		play_music_cue = "mx_Struggle_ending_hostility"
+		##### Major Effects #####
+		show_as_tooltip = {
+			scope:struggle_ender = { hm_struggle_chaos_ender_effect = yes }
+		}
+		# Independent/Split De Jure Duchies will become De Jure Kingdoms
+		custom_tooltip = ck_hm_struggle_chaos_create_new_kingdoms_tt
+		# RIP Calradia
+		ck_hm_struggle_chaos_tooltip_effect = yes
+
+		##### Minor Effects #####
+		if = {
+			limit = {
+				any_in_list = {
+					list = kingdom_empire
+					OR = {
+						this = root.primary_title
+						this = root.primary_title.de_jure_liege
+						this = root.primary_title.de_jure_liege.de_jure_liege
+					}
+				}
+			}
+			custom_tooltip = fp2_struggle.0901.tt
+		}
+		if = {
+			limit = { is_in_list = struggle_involvees }
+			show_as_tooltip = {
+				ck_hm_struggle_chaos_modifier_rewards_involved_house_effect = yes
+				ck_hm_struggle_chaos_county_modifier_reward_effect = yes
+			}
+		}
+		custom_tooltip = fp2_struggle_hostility_culture_large_tt
+	}
+
+	# Ok
+	option = {
+		name = {
+			text = ck_heaven_struggle.1010.a
+			trigger = { is_in_list = struggle_involvees }
+		}
+		name = {
+			text = fp2_struggle.0910.b
+			trigger = {
+				NOT = { is_in_list = struggle_involvees }
+			}
+		}
+	}
+}

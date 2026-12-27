@@ -1,0 +1,1853 @@
+﻿namespace = eastwood_flavor
+
+### Some of these were pulled from the new events Bannerlord added
+
+## Educational Advancements - Well-educated man offers to teach children to read
+eastwood_flavor.0001 = {
+	type = character_event
+	title = eastwood_flavor.0001.t
+	desc = {
+		desc = eastwood_flavor.0001.desc
+		first_valid = {
+			triggered_desc = {
+				trigger = {
+					scope:fascinated_child_ck ?= {
+						is_child_of = root
+					}
+				}
+				desc = eastwood_flavor.0001.desc.my_child
+			}
+			triggered_desc = {
+				trigger = {
+					scope:fascinated_child_ck ?= {
+						NOT = {
+							is_child_of = root
+						}
+					}
+				}
+				desc = eastwood_flavor.0001.desc.random_child
+			}
+		}
+	}
+	theme = realm
+
+	left_portrait = {
+		trigger = { # Child must exists
+			exists = scope:fascinated_child_ck
+		}
+		character = scope:fascinated_child_ck
+		animation = happiness
+	}
+	right_portrait = {
+		character = scope:wandering_educator_ck
+		animation = debating
+	}
+	override_background = {
+		reference = terrain_scope
+	}
+
+	trigger = {
+		is_ai = no # Sooooo many heresiarchs across the world without this
+		is_landed = yes
+		highest_held_title_tier >= tier_county
+		NOR = {
+			any_courtier = { # Don't trigger if you have a courtier with the character flag
+				has_character_flag = ew_flavor_0001_flag
+			}
+		}
+	}
+
+	cooldown = {
+		years = 3
+	}
+	
+	immediate = {
+		capital_province ?= {
+			save_scope_as = background_terrain_scope
+		}
+		# Create the educated man & save him as a scope
+		create_character = {
+			template = ck_wandering_educator_template
+			dynasty = none
+			location = root.capital_province
+			gender_female_chance = root_faith_dominant_gender_female_chance
+			save_scope_as = wandering_educator_ck
+			after_creation = {
+				add_trait = scholar
+				add_trait = heresiarch
+			}
+		}
+		# Pull a random child from court, if one exists. Prioritize your own children first
+		if = {
+			limit = {
+				any_child = {
+					is_adult = no
+					is_ai = yes
+					age >= 10
+				}
+			}
+			random_child = {
+				limit = {
+					is_adult = no
+					is_ai = yes
+					age >= 10
+				}
+				save_scope_as = fascinated_child_ck
+			}
+		}
+		else_if = {
+			limit = {
+				any_courtier_or_guest = {
+					is_adult = no
+					is_ai = yes
+					age >= 10
+				}
+			}
+			random_courtier_or_guest = {
+				limit = {
+					is_adult = no
+					is_ai = yes
+					age >= 10
+				}
+				save_scope_as = fascinated_child_ck
+			}
+		}
+	}
+
+	option = { # Let him stay
+		name = eastwood_flavor.0001.a
+		# Add neutral modifier to increase hostile scheme success against you and decreases county control
+		add_character_modifier = {
+			modifier = ck_hired_wandering_educator
+			years = 2
+		}
+		# Child is happy at this news
+		if = {
+			limit = {
+				exists = scope:fascinated_child_ck
+			}
+			reverse_add_opinion = {
+				modifier = grateful_opinion
+				target = scope:fascinated_child_ck
+				opinion = 30
+			}
+			# Give the child two increases to a single stat
+			scope:fascinated_child_ck = {
+				random_list = {
+					1 = {
+						add_stewardship_skill = 1
+					}
+					1 = {
+						add_learning_skill = 1
+					}
+					1 = {
+						add_martial_skill = 1
+					}
+					1 = {
+						add_diplomacy_skill = 1
+					}
+					1 = {
+						add_intrigue_skill = 1
+					}
+				}
+				if = {
+					limit = {
+						NOT = {
+							has_trait = zealous
+						}
+					}
+					custom_tooltip = {
+						text = eastwood_flavor.0001.a.tt
+						random_list = {
+							75 = {
+								show_chance = no
+							}
+							25 = {
+								show_chance = no
+								add_trait = zealous
+							}
+						}
+					}
+				}
+				set_relation_friend = {
+					target = scope:wandering_educator_ck
+					reason = friend_old_mentor
+				}
+			}
+		}
+		# The man's preachings are causing discontent
+		capital_county = {
+			change_county_control = -15
+			add_county_modifier = {
+				modifier = ck_paid_wandering_education
+				years = 2
+			}
+		}
+		# Hire the man
+		add_courtier = scope:wandering_educator_ck
+		# If you have an empty tutor spot, fill it.
+		if = {
+			limit = {
+				is_valid_to_hire_court_position_type = court_tutor_court_position
+				NOT = { employs_court_position = court_tutor_court_position }
+			}
+			appoint_court_position = {
+				recipient = scope:wandering_educator_ck
+				court_position = court_tutor_court_position
+			}
+		}
+		hidden_effect = {
+			scope:wandering_educator_ck = {
+				add_character_flag = ew_flavor_0001_flag
+			}
+		}
+	}
+	
+	option = { # Kick him out (text depends on arrogance)
+		name = {
+			text = {
+				first_valid = {
+					triggered_desc = {
+						trigger = {
+							has_trait = arrogant
+						}
+						desc = eastwood_flavor.0001.b.arrogant
+					}
+					triggered_desc = {
+						trigger = {
+							has_trait = zealous
+						}
+						desc = eastwood_flavor.0001.b.zealous
+					}
+					desc = eastwood_flavor.0001.b.normal
+				}
+			}
+		}
+		# Child is upset
+		if = {
+			limit = {
+				exists = scope:fascinated_child_ck
+			}
+			reverse_add_opinion = {
+				modifier = upset_opinion
+				target = scope:fascinated_child_ck
+				opinion = -20
+			}
+		}
+		# With the man's preachings gone, the county is a bit more stable
+		capital_county = {
+			change_county_control = 5
+		}
+		# Make him disappear
+		custom_tooltip = {
+			text = eastwood_flavor.0001.b.tt
+			scope:wandering_educator_ck = {
+				silent_disappearance_effect = yes
+			}
+		}
+		# Cooldown
+	}
+	option = { # Pay him to shut his heretical mouth up
+		name = eastwood_flavor.0001.c
+		custom_tooltip = eastwood_flavor.0001.c.tt
+		# Pay out gold, county gets positive modifier for increased development, you get a positive modifier for children education
+		pay_short_term_gold = {
+			target = scope:wandering_educator_ck
+			gold = 100
+		}
+		# The man stops preaching and starts helping with development and tutoring
+		capital_county = {
+			add_county_modifier = {
+				modifier = ck_paid_wandering_education
+				years = 2
+			}
+		}
+		add_character_modifier = {
+			modifier = ck_hired_wandering_educator_positive
+			years = 2
+		}
+		# Hire the man
+		add_courtier = scope:wandering_educator_ck
+		# If you have an empty tutor spot, fill it.
+		if = {
+			limit = {
+				is_valid_to_hire_court_position_type = court_tutor_court_position
+				NOT = { employs_court_position = court_tutor_court_position }
+			}
+			appoint_court_position = {
+				recipient = scope:wandering_educator_ck
+				court_position = court_tutor_court_position
+			}
+		}
+		# Child is happy
+		if = {
+			limit = {
+				exists = scope:fascinated_child_ck
+			}
+			reverse_add_opinion = {
+				modifier = grateful_opinion
+				target = scope:fascinated_child_ck
+				opinion = 30
+			}
+			# Give the child two increases to a single stat
+			scope:fascinated_child_ck = {
+				random_list = {
+					1 = {
+						add_stewardship_skill = 2
+					}
+					1 = {
+						add_learning_skill = 2
+					}
+					1 = {
+						add_martial_skill = 2
+					}
+					1 = {
+						add_diplomacy_skill = 2
+					}
+					1 = {
+						add_intrigue_skill = 2
+					}
+				}
+				set_relation_friend = {
+					target = scope:wandering_educator_ck
+					reason = friend_old_mentor
+				}
+			}
+		}
+		# All is forgiven?
+		scope:wandering_educator_ck = {
+			remove_trait_force_tooltip = heresiarch
+		}
+		hidden_effect = {
+			scope:wandering_educator_ck = {
+				add_character_flag = ew_flavor_0001_flag
+			}
+		}
+	}
+}
+
+scripted_trigger eastwood_flavor_0002_nomad_trigger = {
+	OR = {
+		holder ?= { # If anyone has a herder or nomadic government
+			OR = {
+				government_has_flag = government_is_herder
+				government_has_flag = government_is_nomadic
+			}
+		}
+		culture = { # If the culture has one of the big nomadic cultures
+			OR = {
+				has_cultural_pillar = heritage_khuzic
+				has_cultural_pillar = heritage_khiindai
+				has_cultural_pillar = heritage_lir_ovus
+				has_cultural_parameter = unlock_maa_horse_archers
+			}
+		}
+	}
+}
+### Nomads Wish to Settle
+eastwood_flavor.0002 = {
+	type = character_event
+	title = eastwood_flavor.0002.t
+	desc = eastwood_flavor.0002.desc
+	theme = nomads
+
+	left_portrait = {
+		character = root
+		animation = thinking
+		camera = camera_event_center
+	}
+
+	lower_right_portrait = {
+		character = scope:ck_0002_nomad_2
+		animation = personality_bold
+	}
+	lower_center_portrait = {
+		character = scope:ck_0002_nomad_1
+		animation = beg
+	}
+	lower_left_portrait = {
+		character = scope:ck_0002_nomad_3
+		animation = personality_rational
+	}
+
+	override_background = {
+		reference = terrain_scope
+	}
+	
+	trigger = {
+		# is_ai = no ## Give AI a chance here but make it rare for them
+		is_landed = yes
+		highest_held_title_tier >= tier_county
+		NOR = {
+			has_character_flag = ew_flavor_0002_cooldown # Cooldown trigger
+			
+			government_has_flag = government_is_nomadic # Makes no sense you'd be settling other nomads as a nomad
+		}
+		any_held_title = {
+			title_tier = county
+			any_neighboring_county = {
+				eastwood_flavor_0002_nomad_trigger = yes
+			}
+		}
+		culture = { # Not a nomadic culture yourself
+			NOR = {
+				has_cultural_pillar = heritage_khuzic
+				has_cultural_pillar = heritage_khiindai
+				has_cultural_pillar = heritage_lir_ovus
+				has_cultural_parameter = unlock_maa_horse_archers
+			}
+		}
+	}
+
+	immediate = {
+		capital_county = {
+			save_scope_as = root_capital_county
+		}
+		# Find that neighboring realm and scope it
+		random_held_title = {
+			title_tier = county
+			limit = {
+				any_neighboring_county = {
+					eastwood_flavor_0002_nomad_trigger = yes
+				}
+			}
+			random_neighboring_county = {
+				limit = {
+					OR = {
+						holder = { # If anyone has a herder or nomadic government
+							OR = {
+								government_has_flag = government_is_herder
+								government_has_flag = government_is_nomadic
+							}
+						}
+						culture = { # If the culture has one of the big nomadic cultures
+							OR = {
+								has_cultural_pillar = heritage_khuzic
+								has_cultural_pillar = heritage_khiindai
+								has_cultural_pillar = heritage_lir_ovus
+								has_cultural_parameter = unlock_maa_horse_archers
+							}
+						}
+					}
+				}
+				save_scope_as = ew_0002_nomad_county
+			}
+		}
+		faith = { save_scope_as = root_faith_ck }
+		# Create three nomad characters from this county and give them the appropriate nomadic traits
+		# First character - Father
+		# Second character - Mother
+		create_character = {
+			location = root.location
+			template = ck_nomadic_wanderer_0002
+			culture = scope:ew_0002_nomad_county.culture
+			faith = scope:ew_0002_nomad_county.faith
+			gender = female
+			age = { 38 45 }
+			save_scope_as = ck_0002_nomad_2
+		}
+		create_character = {
+			location = root.location
+			template = ck_nomadic_wanderer_0002
+			culture = scope:ew_0002_nomad_county.culture
+			faith = scope:ew_0002_nomad_county.faith
+			gender = male
+			age = { 38 45 }
+			save_scope_as = ck_0002_nomad_1
+			after_creation = { marry = scope:ck_0002_nomad_2 }
+		}
+		# Third character - Child
+		create_character = {
+			location = root.location
+			template = ck_nomadic_wanderer_0002
+			culture = scope:ew_0002_nomad_county.culture
+			faith = scope:ew_0002_nomad_county.faith
+			gender_female_chance = 50
+			age = { 16 21 }
+			father = scope:ck_0002_nomad_1
+			mother = scope:ck_0002_nomad_2
+			save_scope_as = ck_0002_nomad_3
+		}
+	}
+
+	# Welcome them openly / Malus to control / Increased development / Cost ( 300 / Paid out in thirds to each )
+	option = {
+		name = eastwood_flavor_0002.a
+
+		show_as_tooltip = {
+			pay_short_term_gold = {
+				target = scope:ck_0002_nomad_1
+				gold = 300
+			}
+		}
+		capital_county = {
+			add_county_modifier = {
+				modifier = ck_settled_nomads_2
+				years = 2
+			}
+		}
+		# Setup Unique Nomadic MAA's below:
+		# Khuzic MAAs
+		if = {
+			limit = {
+				scope:ck_0002_nomad_1.culture = {
+					has_cultural_pillar = heritage_khuzic # unique maa's
+				}
+			}
+			hidden_effect = {
+				add_character_flag = ck_can_recruit_khuzic_maas
+			}
+		}
+		# County Changes
+		capital_county = {
+			change_county_control = -10
+			change_development_level = 3
+		}
+		# Add Courtiers
+		add_courtier = scope:ck_0002_nomad_1
+		add_courtier = scope:ck_0002_nomad_2
+		add_courtier = scope:ck_0002_nomad_3
+		# Inform Player of Recruitment Choice
+		send_interface_message = {
+			type = msg_troops_gained
+			title = eastwood_flavor_0002.a.recruit_nomads
+			left_icon = root
+			right_icon = scope:ck_0002_nomad_1
+		}
+		# Payout Gold and Add Event Cooldown
+		hidden_effect = {
+			pay_short_term_gold = {
+				target = scope:ck_0002_nomad_1
+				gold = 100
+			}
+			pay_short_term_gold = {
+				target = scope:ck_0002_nomad_2
+				gold = 100
+			}
+			pay_short_term_gold = {
+				target = scope:ck_0002_nomad_3
+				gold = 100
+			}
+			add_character_flag = {
+				flag = ew_flavor_0002_cooldown
+				years = 20
+			} 
+			add_character_modifier = {
+				modifier = ck_settled_nomads_character
+				years = 2
+			}
+		}
+	}
+	# Welcome them but demand faith conversion / No Cost / Increased Development / No MAAs
+	option = {
+		name = eastwood_flavor_0002.b
+		if = {
+			limit = {
+				scope:ck_0002_nomad_1.faith != root.faith
+			}
+			custom_tooltip = {
+				text = eastwood_flavor_0002.b.tt
+				scope:ck_0002_nomad_1 = {
+					set_character_faith = root.faith
+				}
+				scope:ck_0002_nomad_2 = {
+					set_character_faith = root.faith
+				}
+				scope:ck_0002_nomad_3 = {
+					set_character_faith = root.faith
+				}
+				add_courtier = scope:ck_0002_nomad_1
+				add_courtier = scope:ck_0002_nomad_2
+				add_courtier = scope:ck_0002_nomad_3
+			}
+		}
+		capital_county = {
+			change_development_level = 3
+			add_county_modifier = {
+				modifier = ck_settled_nomads
+				years = 2
+			}
+		}
+		hidden_effect = {
+			add_character_flag = {
+				flag = ew_flavor_0002_cooldown
+				years = 10
+			} 
+		}
+	}
+	# Kick them out / Longer cooldown / May cause trouble in a neighboring county, regardless of if it's yours
+	option = {
+		name = eastwood_flavor_0002.c
+		duel = {
+			target = scope:ck_0002_nomad_1
+			skill = martial
+			40 = {
+				desc = eastwood_flavor_0002.c.success
+				compare_modifier = {
+					value = scope:duel_value
+					multiplier = 3
+					min = -49
+				}
+				send_interface_toast = {
+					type = event_toast_effect_good
+					title = eastwood_flavor_0002.c.success
+					left_icon = root
+					right_icon = scope:ck_0002_nomad_1
+				}
+			}
+			60 = {
+				desc = eastwood_flavor_0002.c.failure
+				compare_modifier = {
+					value = scope:duel_value
+					multiplier = 3
+					min = -49
+				}
+				send_interface_toast = {
+					type = event_toast_effect_bad
+					title = eastwood_flavor_0002.c.failure
+					left_icon = root
+					right_icon = scope:ck_0002_nomad_1
+					add_prestige = medium_prestige_loss
+					root.capital_county = {
+						add_county_modifier = {
+							modifier = ck_expelled_nomads
+							months = 18
+						}
+						change_county_control = -15
+					}
+				}
+			}
+		}
+		hidden_effect = {
+			add_character_flag = {
+				flag = ew_flavor_0002_cooldown
+				years = 10
+			} 
+			scope:ck_0002_nomad_1 = {
+				silent_disappearance_effect = yes
+			}
+			scope:ck_0002_nomad_2 = {
+				silent_disappearance_effect = yes
+			}
+			scope:ck_0002_nomad_3 = {
+				silent_disappearance_effect = yes
+			}
+		}
+	}
+
+}
+
+## HAUNTED DREAMS  -  Get a nightmare from a defeat in battle
+eastwood_flavor.0003 = {
+	type = character_event
+	title = eastwood_flavor.0003.t
+	desc = eastwood_flavor.0003.desc
+	theme = mental_health
+	override_background = {
+		reference = bedchamber
+	}
+	left_portrait = {
+		character = root
+		animation = fear
+	}
+
+	trigger = {
+		is_adult = yes
+		is_ai = no
+		has_character_flag = ck_battle_wipe_nightmare_flag
+		NOT = {
+			has_character_flag = ck_battle_wipe_nightmare_cooldown
+		}
+	}
+
+	immediate = {
+		play_music_cue = "mx_cue_stress"
+	}
+
+	option = {
+		name = eastwood_flavor.0003.a
+
+		if = {
+			limit = {
+				faith = {
+					NOR = {
+						has_doctrine = tenet_pacifism
+						has_doctrine = tenet_dharmic_pacifism
+					}
+				}
+			}
+			custom_tooltip = {
+				text = eastwood_flavor.0003.a.tt_discount
+				add_character_flag = { # Add character flag for discount on pacifism tenets
+					flag = eastwood_flavor_3_a_flag
+					years = 5
+				}
+			}
+		}
+
+		if = {
+			limit = {
+				faith = {
+					trait_is_virtue = brave
+				}
+			}
+			add_piety = medium_piety_loss
+		}
+			
+		stress_impact = {
+			zealous = medium_stress_impact_gain
+		}
+
+		add_character_modifier = {
+			modifier = pacifist_mindset_modifier
+			years = 5
+		}
+
+		# Add the cooldown
+		hidden_effect = {
+			add_character_flag = {
+				flag = ck_battle_wipe_nightmare_cooldown
+				years = 8
+			}
+		}
+
+		ai_chance = {
+			base = 100
+			modifier = {
+				faith = {
+					OR = {
+						has_doctrine = tenet_pacifism
+						has_doctrine = tenet_dharmic_pacifism
+					}
+				}
+				add = 15
+			}
+			modifier = {
+				factor = 0.5
+				faith = {
+					trait_is_virtue = brave
+				}
+			}
+		}
+	}
+	option = {
+		name = eastwood_flavor.0003.b
+		
+		if = {
+			limit = {
+				faith = {
+					trait_is_virtue = brave
+				}
+			}
+			add_piety = medium_piety_gain
+		}
+		if = { # To hell with pacifism I guess? If you had it
+			limit = {
+				has_character_modifier = pacifist_mindset_modifier
+			}
+			remove_character_modifier = pacifist_mindset_modifier
+		}
+		
+		# If your faith is Pacifist, gain stress for being zealous
+		if = {
+			limit = {
+				faith = {
+					OR = {
+						has_doctrine = tenet_pacifism
+						has_doctrine = tenet_dharmic_pacifism
+					}
+				}
+			}
+			add_piety = major_piety_loss
+			stress_impact = {
+				zealous = massive_stress_impact_gain
+			}
+		}
+		# If your faith is not pacifist, get some prestige
+		if = {
+			limit = {
+				faith = {
+					NOR = {
+						has_doctrine = tenet_pacifism
+						has_doctrine = tenet_dharmic_pacifism
+					}
+				}
+			}
+			add_prestige = medium_prestige_gain
+		}
+
+		# Add the cooldown
+		hidden_effect = {
+			add_character_flag = {
+				flag = ck_battle_wipe_nightmare_cooldown
+				years = 8
+			}
+		}
+		ai_chance = {
+			base = 100
+			modifier = {
+				# If your faith is Pacifist, gain stress for being zealous
+				faith = {
+					OR = {
+						has_doctrine = tenet_pacifism
+						has_doctrine = tenet_dharmic_pacifism
+					}
+				}
+				factor = 0.25
+			}
+			modifier = {
+				faith = {
+					trait_is_virtue = brave
+				}
+				add = 10
+			}
+		}
+	}
+	option = {
+		name = eastwood_flavor.0003.c
+
+		# Add the cooldown
+		hidden_effect = {
+			add_character_flag = {
+				flag = ck_battle_wipe_nightmare_cooldown
+				years = 8
+			}
+		}
+		stress_impact = {
+			cynical = minor_stress_impact_loss
+		}
+		ai_chance = {
+			base = 100
+			modifier = {
+				factor = 2
+				has_trait = cynical
+			}
+		}
+	}
+}
+
+## FERTILITY FESTIVAL - Palaic county itself & you are Calradic
+eastwood_flavor.0004 = {
+	type = character_event
+	title = eastwood_flavor.0004.t
+	desc = eastwood_flavor.0004.desc
+	theme = cultural_festival
+
+	cooldown = { years = 10 }
+
+	override_background = {
+		reference = market
+	}
+
+	left_portrait = {
+		character = root
+		animation = thinking
+	}
+
+	trigger = {
+		is_adult = yes
+		is_landed = yes # Need to be landed
+
+		# Check for a Palaic county, whether neighboring or owned by you
+		any_held_county = {
+			culture = {
+				has_cultural_pillar = heritage_palaic
+			}
+		}
+		# Ensure your Calradic, or a denomination of it
+		faith = {
+			religion_tag = calradian_religion
+		}
+	}
+
+	immediate = {
+		# Scope the Palaic county
+		random_held_county = {
+			limit = {
+				culture = { has_cultural_pillar = heritage_palaic }
+			}
+			save_scope_as = ck_ew_0004_county
+		}
+		# Scope the county's culture
+		scope:ck_ew_0004_county.culture = {
+			save_scope_as = ck_ew_0004_culture
+		}
+	}
+
+	## Option A: Offer wine to the locals
+	option = {
+		name = eastwood_flavor_0004.a
+
+		remove_short_term_gold = medium_gold_value
+		stress_impact = {
+			zealous = medium_stress_impact_gain
+		}
+		scope:ck_ew_0004_county = {
+			add_county_modifier = {
+				modifier = ew_0004_modifier_A
+				years = 5
+			}
+		}
+
+		# Stress impacts
+		stress_impact = {
+			gregarious = minor_stress_impact_loss
+			zealous = medium_stress_impact_gain
+			lifestyle_reveler = miniscule_stress_impact_loss
+		}
+		# AI chances
+		ai_chance = {
+			base = 50
+			ai_value_modifier = {
+   				ai_compassion = 1
+   				ai_zeal = -2
+   				ai_boldness = 2
+			}
+			modifier = {	#Weight down for stress.
+				add = -15
+				has_trait = zealous
+			}
+			modifier = {
+				add = 5
+				has_trait = gregarious
+			}
+			modifier = {
+				add = 5
+				has_trait = lifestyle_reveler
+			}
+			modifier = {
+				factor = 0
+				gold < medium_gold_value
+			}
+		}
+	}
+	## Option B: Lecture the villagers on proper customs and worship
+	option = {
+		name = eastwood_flavor_0004.b
+
+		add_piety = minor_piety_gain
+
+		stress_impact = {
+			zealous = medium_stress_impact_loss
+		}
+		scope:ck_ew_0004_county = {
+			add_county_modifier = {
+				modifier = ew_0004_modifier_B
+				years = 5
+			}
+		}
+
+		# Stress impacts
+		stress_impact = {
+			zealous = minor_stress_impact_loss
+			lifestyle_reveler = minor_stress_impact_gain
+		}
+		# AI chances
+		ai_chance = {
+			base = 100
+			ai_value_modifier = {
+   				ai_compassion = -1
+   				ai_zeal = 2
+   				ai_boldness = -1
+			}
+			modifier = {
+				add = 15
+				has_trait = zealous
+			}
+			modifier = {
+				add = -5
+				has_trait = lifestyle_reveler
+			}
+			modifier = {
+				factor = 0
+				gold < medium_gold_value
+			}
+		}
+	}
+	## Option C: Don't offer anything but have them keep things discrete
+	option = {
+		name = eastwood_flavor_0004.c
+
+		stress_impact = {
+			zealous = miniscule_stress_impact_gain
+		}
+		scope:ck_ew_0004_county = {
+			add_county_modifier = {
+				modifier = ew_0004_modifier_C
+				years = 5
+			}
+		}
+		ai_chance = {
+			base = 100
+			modifier = {	#Weight down for stress.
+				add = -5
+				has_trait = zealous
+			}
+		}
+	}
+}
+
+# scripted_effect eastwood_flavor_0005_fling_effect = {
+# 	# Courtier might sleep with entertainer
+# 	if = {
+# 		limit = { exists = scope:ck_fawning_courtier }
+# 		scope:ck_fawning_courtier = {
+# 			add_character_flag = {
+# 				flag = ck_ew_flavor_flag_0005
+# 				years = 30
+# 			}
+# 			random = {
+# 				chance = 70
+# 				random_list = {
+# 					50 = {}
+# 					50 = {
+# 						# Was it a fling or something deeper?
+# 						progress_towards_lover_effect = {
+# 							CHARACTER = scope:ck_entertainer
+# 							REASON = lover_seducing_courtier
+# 							OPINION = default_lover_opinion
+# 						}
+# 					}
+# 				}
+# 				had_sex_with_effect = { CHARACTER = scope:ck_entertainer PREGNANCY_CHANCE = $PREGNANCY_CHANCE$ }
+# 				root = {
+# 					trigger_event = {
+# 						id = eastwood_flavor.0006
+# 						days = $DELAY_DAYS$
+# 					}
+# 				}
+# 			}
+# 		}
+# 	}
+# }
+scripted_effect eastwood_flavor_0005_delay_days_effect = {
+	current_travel_plan = {
+		delay_travel_plan = { days = $DELAY_DAYS$ }
+		# Opinion for paying for partying
+		every_entourage_character = {
+			custom = eastwood_flavor.entourage.tt
+			limit = {
+				this != root
+				is_adult = yes
+			}
+			add_opinion = {
+				target = root
+				modifier = ew_0005_opinion_$MODIFIER_TYPE$
+			}
+		}
+	}
+}
+
+
+## The Pavillion - Enticing Entertainers
+eastwood_flavor.0005 = {
+	type = character_event
+	title = eastwood_flavor.0005.t
+	desc = {
+		desc = eastwood_flavor.0005.desc
+		first_valid = {
+			triggered_desc = {
+				trigger = {
+					scope:ck_fawning_courtier ?= {
+						is_of_major_interest_trigger = { CHARACTER = root }
+					}
+				}
+				desc = eastwood_flavor.0005.desc.fawning
+			}
+			triggered_desc = { # Fallback
+				trigger = {
+					scope:ck_fawning_courtier ?= {
+						NOT = { is_of_major_interest_trigger = { CHARACTER = root } }
+					}
+				}
+				desc = eastwood_flavor.0005.desc.fawning_no_relation
+			}
+		}
+	}
+	
+	theme = travel
+	override_background = { reference = ep2_village_festival }
+
+	cooldown = { years = 10 }
+
+	left_portrait = {
+		character = scope:left_portrait_scope
+		triggered_animation = {
+			trigger = {
+				exists = scope:ck_fawning_courtier
+			}
+			animation = love
+		}
+		animation = personality_bold
+	}
+	right_portrait = {
+		character = scope:ck_entertainer
+		animation = flirtation_left
+		hide_info = yes
+	}
+	trigger = {
+		# For debugging: is_ai = no
+		is_ai = no
+		is_available_travelling_adult = yes
+		is_playable_character = yes
+		is_location_valid_for_travel_event_on_land = yes
+		# Don't want those ladies standing out in the cold
+		middle_of_year_season_trigger = yes
+		location = { # "As you leave town" - Needs a holding
+			has_holding = yes
+		}
+	}
+
+	immediate = {
+		# Scope the county holder
+		location.county.holder = {
+			save_scope_as = county_holder
+		}
+		# Create a beautiful entertainer, remove her after the event | COMMENTED OUT: "unless a courtier falls in love"
+		create_character = {
+			location = root.location
+			age = { 19 32 }
+			template = bard_template
+			gender_female_chance = 100
+			culture = location.county.holder.culture
+			faith = location.county.holder.faith
+			random_traits = no
+			random_traits_list = {
+				count = 2
+				deceitful = {}
+				brave = {}
+				gregarious = {}
+				ambitious = {}
+				vengeful = {}
+				gluttonous = {}
+				temperate  = {}
+				greedy = {}
+				generous = {}
+				diligent = {}
+				calm = {}
+				patient = {}
+				honest = {}
+				arbitrary = {}
+				just = {}
+				paranoid = {}
+				trusting = {}
+				compassionate = {}
+				stubborn = {}
+				fickle = {}
+				forgiving = {}
+			}
+			trait = education_intrigue_4
+			trait = lustful
+			trait = shrewd
+			trait = beauty_good_3
+			save_scope_as = ck_entertainer
+		}
+		# If you have courtiers in your entourage, pull the first one that's lustful, regardless of whether they are married or not (excluding loyal trait). Else pull from any other unmarried. Otherwise, don't scope anything
+		current_travel_plan = {
+			random_entourage_character = {
+				limit = { # Find lustful w/o loyal
+					is_adult = yes
+					is_ai = yes
+					this != root
+					# Must be attracted to the entertainer
+					is_attracted_to_gender_of = scope:ck_entertainer
+					# Lustful and not Loyal
+					AND = {
+						has_trait = lustful
+						NOT = { has_trait = loyal }
+					}
+					# Avoid back to back fawning for the same character
+					NOT = {
+						has_character_flag = ck_ew_flavor_flag_0005
+					}
+				}
+				alternative_limit = { # Find any other unmarried courtiers attracted to entertainer
+					is_adult = yes
+					is_ai = yes
+					this != root
+					is_married = no
+					# Must be attracted to the entertainer
+					is_attracted_to_gender_of = scope:ck_entertainer
+					# Avoid back to back fawning for the same character
+					NOT = {
+						has_character_flag = ck_ew_flavor_flag_0005
+					}
+				}
+				save_scope_as = ck_fawning_courtier
+			}
+		}
+
+		# Scope Portraits
+		if = {
+			limit = {
+				exists = scope:ck_fawning_courtier
+			}
+			scope:ck_fawning_courtier = {
+				save_scope_as = left_portrait_scope
+			}
+		}
+		else = {
+			root = {
+				save_scope_as = left_portrait_scope
+			}
+		}
+	}
+
+	option = { # Steer clear
+		name = ck_flavor.0005.a
+
+		# Upset the fawning courtier
+		if = {
+			limit = { exists = scope:ck_fawning_courtier }
+			scope:ck_fawning_courtier = {
+				add_opinion = {
+					target = root
+					modifier = disappointed_opinion
+					opinion = -10
+				}
+			}
+		}
+
+		add_prestige = minor_prestige_loss
+
+		# Stress impacts
+		stress_impact = {
+			gregarious = miniscule_stress_impact_gain
+			shy = medium_stress_impact_loss
+			lifestyle_reveler = miniscule_stress_impact_gain
+		}
+		# AI chances
+		ai_chance = {
+			base = 50
+			modifier = {
+				factor = 0.5
+				has_trait = lifestyle_reveler
+			}
+			modifier = {
+				factor = 2
+				has_trait = shy
+			}
+		}
+	}
+	option = { # Allow the men their fun - COMMENTED OUT: "chance of preganancy if courtier sleeps with the entertainer"
+		name = ck_flavor.0005.b
+
+		add_character_modifier = {
+			modifier = ew_0005_modifier_B
+			months = 18
+		}
+		add_prestige = minor_prestige_gain
+		eastwood_flavor_0005_delay_days_effect = { DELAY_DAYS = 5  MODIFIER_TYPE = B }
+		hidden_effect = {
+			# eastwood_flavor_0005_fling_effect = { PREGNANCY_CHANCE = 20 DELAY_DAYS = 5 }
+
+			# Disappear the entertainer
+			scope:ck_entertainer = {
+				silent_disappearance_effect = yes
+			}
+		}
+
+		# Stress impacts
+		stress_impact = {
+			gregarious = minor_stress_impact_loss
+			shy = minor_stress_impact_gain
+			lifestyle_reveler = miniscule_stress_impact_loss
+		}
+		# AI chances
+		ai_chance = {
+			base = 50
+			modifier = {
+				add = 10
+				has_trait = lifestyle_reveler
+			}
+			modifier = {
+				factor = 0.25
+				has_trait = shy
+			}
+			modifier = {
+				factor = 0
+				gold < medium_gold_value
+			}
+		}
+	}
+	option = { # Pay for men's fun. Higher morale - COMMENTED OUT: "higher chance of pregnancy if courtier sleeps with the entertainer (more time for symptoms to occur)"
+		name = ck_flavor.0005.c
+
+		remove_short_term_gold = major_gold_value
+
+		add_character_modifier = {
+			modifier = ew_0005_modifier_C
+			months = 18
+		}
+		add_prestige = medium_prestige_gain
+		# A lot of partying, bigger delay
+		eastwood_flavor_0005_delay_days_effect = { DELAY_DAYS = 20  MODIFIER_TYPE = C }
+		hidden_effect = {
+			# eastwood_flavor_0005_fling_effect = { PREGNANCY_CHANCE = 50 DELAY_DAYS = 20 }
+
+			# Disappear the entertainer
+			scope:ck_entertainer = {
+				silent_disappearance_effect = yes
+			}
+		}
+
+		# Stress impacts
+		stress_impact = {
+			gregarious = medium_stress_impact_loss
+			greedy = major_stress_impact_gain
+			shy = minor_stress_impact_gain
+			lifestyle_reveler = minor_stress_impact_loss
+		}
+		# AI chances
+		ai_chance = {
+			base = 30
+			modifier = {
+				factor = 0.25
+				has_trait = shy
+			}
+			modifier = {
+				OR = {
+					has_trait = compassionate
+					has_trait = generous
+				}
+				add = 10
+			}
+			modifier = {
+				factor = 2
+				has_trait = lifestyle_reveler
+			}
+			modifier = {
+				factor = 0
+				gold < medium_gold_value
+			}
+		}
+
+	}
+	option = { # Rob the entertainers
+		name = ck_flavor.0005.d
+
+		# Upset the county holder
+		scope:county_holder = {
+			add_opinion = {
+				target = root
+				modifier = ew_0005_opinion_robbed
+			}
+		}
+		add_prestige = medium_prestige_loss
+		# Upset the fawning courtier, less of an opinion malus if they're callous (considering this is afterall a callous action to take)
+		if = {
+			limit = {
+				scope:ck_fawning_courtier ?= {
+					NOT = {
+						has_trait = callous
+					}
+				}
+			}
+			scope:ck_fawning_courtier = {
+				add_opinion = {
+					target = root
+					modifier = disappointed_opinion
+					opinion = -20
+				}
+			}
+		}
+		else_if = {
+			limit = {
+				scope:ck_fawning_courtier ?= {
+					has_trait = callous
+				}
+			}
+			scope:ck_fawning_courtier = {
+				add_opinion = {
+					target = root
+					modifier = disappointed_opinion
+					opinion = -15
+				}
+			}
+		}
+		## You stole! THIEF!
+		if = {
+			limit = {
+				NOT = { has_trait = gallowsbait }
+			}
+			add_trait = gallowsbait
+		}
+		add_trait_xp = {
+			trait = gallowsbait
+			track = thief
+			value = 15
+		}
+		add_gold = { 20 80 }
+		hidden_effect = {
+			# Disappear the entertainer
+			scope:ck_entertainer = {
+				silent_disappearance_effect = yes
+			}
+		}
+
+		# Stress impacts
+		stress_impact = {
+			callous = medium_stress_impact_loss
+			sadistic = medium_stress_impact_loss
+			compassionate = major_stress_impact_gain
+			generous = minor_stress_impact_gain
+			gallowsbait = miniscule_stress_impact_loss
+		}
+		# AI chances
+		ai_chance = {
+			base = 10
+			modifier = {
+				factor = 0.25
+				has_trait = shy
+			}
+			modifier = {
+				OR = {
+					has_trait = compassionate
+					has_trait = generous
+				}
+				factor = 0
+			}
+			modifier = {
+				add = 20
+				AND = {
+					has_trait = gallowsbait
+					has_trait_xp = {
+						trait = gallowsbait
+						track = thief
+						value >= 10
+					}
+				}
+			}
+		}
+	}
+	after = {
+		hidden_effect = {
+			add_character_flag = {
+				flag = ck_ew_flavor_flag_0005
+				years = 30
+			}
+		}
+	}
+}
+## The Pavillion - Enticing Entertainers (Part II) - Entourage member brings back the entertainer with excuses varying
+# eastwood_flavor.0006 = {
+# 	type = character_event
+# 	title = eastwood_flavor.0006.t
+# 	desc = {
+# 		# Is she pregnant or not?
+# 		first_valid = {
+# 			triggered_desc = {
+# 				trigger = {
+# 					exists = ew_flavor_0006_pregnant
+# 				}
+# 				desc = eastwood_flavor.0006.desc.preamble_pregnant
+# 			}
+# 			triggered_desc = {
+# 				trigger = {
+# 					NOT = {
+# 						exists = ew_flavor_0006_pregnant
+# 					}
+# 					exists = scope:ew_flavor_0006_lovers
+# 				}
+# 				desc = eastwood_flavor.0006.desc.preamble_lovers
+# 			}
+# 		}
+# 		first_valid = {
+# 			# Pregnant:
+# 			triggered_desc = {
+# 				# Pregnant, Lovers
+# 				trigger = {
+# 					exists = ew_flavor_0006_pregnant
+# 					exists = scope:ew_flavor_0006_lovers
+# 				}
+# 			}
+# 			triggered_desc = {
+# 				# Pregnant, Non-Lovers, Physician Exists
+# 				trigger = {
+# 					exists = ew_flavor_0006_pregnant
+# 					NOT = {
+# 						exists = scope:ew_flavor_0006_lovers
+# 					}
+# 				}
+# 			}
+# 			triggered_desc = {
+# 				# Pregnant, Non-Lovers, No Physician
+# 				trigger = {
+# 					exists = ew_flavor_0006_pregnant
+# 				}
+# 			}
+# 			# Lovers:
+# 		}
+# 	}
+	
+# 	eastwood_flavor.0006.desc
+# 	theme = travel
+# 	override_background = { reference = ep2_village_festival }
+
+# 	immediate = {
+# 		# Scope the current location
+# 		location = {
+# 			save_scope_as = current_location
+# 		}
+# 		if = {
+# 			limit = {
+# 				exists = scope:ck_entertainer
+# 				exists = scope:ck_fawning_courtier
+# 			}
+# 			if = {
+# 				limit = { # Check if the courtier is in love with the entertainer
+# 					scope:ck_fawning_courtier = {
+# 						has_relation_lover = scope:ck_entertainer
+# 					}
+# 				}
+# 				scope:ck_fawning_courtier = {
+# 					save_scope_as = ew_flavor_0006_lovers
+# 				}
+# 			}
+# 			if = { # Check if she's pregnant and if the courtier is in the list of possible fathers
+# 				limit = {
+# 					scope:ck_entertainer = {
+# 						is_pregnant = yes
+# 						is_target_in_variable_list = {
+# 							name = potential_father_variable_list
+# 							target = scope:ck_fawning_courtier
+# 						}
+# 					}
+# 				}
+# 				scope:ck_entertainer = {
+# 					save_scope_as = ew_flavor_0006_pregnant
+# 				}
+# 			}
+# 		}
+# 	}
+
+# 	option = { # Accept her into the court, apply appropriate adulterer effects
+# 		name = eastwood_flavor.0006.a
+# 	}
+
+# 	option = { # Give her some coin to leave and shut her up
+# 		name = eastwood_flavor.0006.b
+# 	}
+
+# 	option = { # Forcefully kick her out, chance of secret leaking
+# 		name = eastwood_flavor.0006.c
+# 	}
+# }
+
+eastwood_flavor.0006 = {
+	scope = combat_side
+	hidden = yes
+
+	cooldown = { years = 50 }
+
+	trigger = {		
+		# Only if you commanded the army yourself
+		side_commander = side_primary_participant
+		side_primary_participant ?= {
+			is_ai = no # Don't want numerous Wise Men coming out of the woods across the continent now do we? Besides, if we make it a global flag that expires, it could be forever before you get a chance to have this event if the AI can have it too
+		}
+	}
+	immediate = {
+		
+		combat.location = {
+			save_scope_as = combat_location
+		}
+
+		side_primary_participant = {
+			trigger_event = { id = eastwood_flavor.0007 }
+		}
+
+	}
+}
+
+## Saint of the Woods - Man in white robes approaches victorious army and requests you leave an offering to Hageos at a local shrine to feed the poor
+eastwood_flavor.0007 = {
+	type = character_event
+	title = eastwood_flavor.0007.t
+	desc = eastwood_flavor.0007.desc
+	theme = battle
+	override_background = { reference = battlefield  }
+
+	left_portrait = {
+		character = root
+		animation = marshal_random_weapon
+	}
+	right_portrait = {
+		character = scope:ck_holy_man
+		animation = personality_zealous
+		hide_info = yes
+	}
+	trigger = {
+		# Will eventually be an OR = {} when the 976 startdate is added and Hageos has a chance to gain sainthood ## CK_976
+		game_start_date >= 1000.6.27 # Date Hageos became a saint
+		# You don't need to be Calradic, but you do get increased piety and stress loss if so
+		# Must be in an area of influence where Hageos' legend would've reasonably spread to
+		scope:combat_location = {
+			county = {
+				faith = { religion_tag = calradian_religion }
+				NOR = {
+					has_county_modifier = ew_0007_modifier_A
+					has_county_modifier = ew_0007_modifier_D
+				}
+			}
+			OR = {
+				geographical_region = region_imperial_calradia
+				geographical_region = region_vlandia
+			}
+		}
+	}
+
+	immediate = {
+		# Scope the location exactly
+		# Create the old stranger
+		create_character = {
+			age = { 53 73 }
+			dynasty = none
+			trait = education_learning_4
+			trait = zealous
+			trait = generous
+			trait = compassionate
+			trait = devoted
+			faith = scope:combat_location.county.faith
+			culture = scope:combat_location.county.culture
+			location = scope:combat_location
+			gender_female_chance = 0
+			save_scope_as = ck_holy_man
+		}
+	}
+
+	option = {
+		name = ck_flavor.0007.a
+		remove_short_term_gold = medium_gold_value
+		add_prestige = miniscule_prestige_value
+
+		scope:combat_location.county = {
+			change_county_control = minor_county_control_gain
+			change_development_level = 1
+			add_county_modifier = {
+				modifier = ew_0007_modifier_A
+				months = 30
+			}
+		}
+		if = {
+			limit = {
+				faith = { religion_tag = calradian_religion }
+			}
+			add_piety = major_piety_value
+			stress_impact = {
+				zealous = medium_stress_impact_loss
+			}
+		}
+		else = {
+			add_piety = minor_piety_gain
+			stress_impact = {
+				zealous = miniscule_stress_impact_gain
+			}
+		}
+		stress_impact = {
+			greedy = minor_stress_impact_gain
+			arrogant = miniscule_stress_impact_gain
+			compassionate = medium_stress_impact_loss
+		}
+		ai_chance = {
+			base = 100
+			modifier = {
+				AND = {
+					faith = { religion_tag = calradian_religion }
+					has_trait = zealous
+				}
+				add = 30
+			}
+			modifier = {
+				add = 15
+				has_trait = compassionate
+			}
+			modifier = {
+				add = -20
+				has_trait = greedy
+			}
+			modifier = {
+				add = -15
+				has_trait = arrogant
+			}
+			modifier = {
+				factor = 0
+				gold < medium_gold_value
+			}
+		}
+	}
+
+	option = {
+		name = ck_flavor.0007.b
+		flavor = ck_flavor.0007.b.tt
+		add_character_modifier = {
+			modifier = ew_0007_modifier_B
+			months = 30
+		}
+		remove_short_term_gold = medium_gold_value
+		add_prestige = minor_prestige_gain
+
+		if = {
+			limit = {
+				faith = { religion_tag = calradian_religion }
+			}
+			add_piety = medium_piety_loss
+			stress_impact = {
+				zealous = medium_stress_impact_gain
+			}
+		}
+		else = {
+			add_piety = minor_piety_loss
+			stress_impact = {
+				zealous = miniscule_stress_impact_loss
+			}
+		}
+		stress_impact = {
+			greedy = minor_stress_impact_loss
+			arrogant = miniscule_stress_impact_loss
+			compassionate = medium_stress_impact_gain
+		}
+		ai_chance = {
+			base = 100
+			modifier = {
+				AND = {
+					faith = { religion_tag = calradian_religion }
+					has_trait = zealous
+				}
+				add = -50
+			}
+			modifier = {
+				has_trait = compassionate
+				add = -20
+			}
+			modifier = {
+				has_trait = greedy
+				add = 10
+			}
+			modifier = {
+				has_trait = arrogant
+				add = 10
+			}
+			modifier = {
+				gold < medium_gold_value
+				factor = 0
+			}
+		}
+	}
+
+	option = {
+		name = ck_flavor.0007.c
+		add_character_modifier = {
+			modifier = ew_0007_modifier_C
+			months = 30
+		}
+		add_gold = medium_gold_value
+		add_prestige = minor_prestige_loss
+		if = {
+			limit = {
+				faith = { religion_tag = calradian_religion }
+			}
+			add_piety = medium_piety_loss
+			stress_impact = {
+				zealous = major_stress_impact_gain
+			}
+		}
+		else = {
+			add_piety = minor_piety_loss
+			stress_impact = {
+				zealous = miniscule_stress_impact_loss
+			}
+		}
+		stress_impact = {
+			arrogant = medium_stress_impact_loss
+			greedy = medium_stress_impact_loss
+			humble = medium_stress_impact_gain
+			compassionate = major_stress_impact_gain
+		}
+		ai_chance = {
+			base = 100
+			modifier = {
+				AND = {
+					faith = { religion_tag = calradian_religion }
+					has_trait = zealous
+				}
+				add = -50
+			}
+			modifier = {
+				has_trait = compassionate
+				add = -15
+			}
+			modifier = {
+				has_trait = humble
+				add = -15
+			}
+			modifier = {
+				has_trait = greedy
+				add = 10
+			}
+			modifier = {
+				has_trait = arrogant
+				add = 20
+			}
+			modifier = {
+				gold < 0 # You really need that gold right about now
+				add = 50
+			}
+		}
+	}
+
+	option = { # Only available if Calradian Religion & Zealous
+		name = ck_flavor.0007.d
+		flavor = ck_flavor.0007.d.tt
+		trigger = {
+			faith = { religion_tag = calradian_religion }
+			has_trait = zealous
+		}
+		remove_short_term_gold = massive_gold_value
+		add_piety = massive_piety_gain
+		add_prestige = minor_prestige_loss
+
+		scope:combat_location.county = {
+			change_county_control = major_county_control_gain
+			change_development_level = 2
+			add_county_modifier = {
+				modifier = ew_0007_modifier_D
+				months = 30
+			}
+		}
+
+		ai_chance = {
+			base = 100
+			modifier = {
+				AND = {
+					faith = { religion_tag = calradian_religion }
+					has_trait = zealous
+				}
+				add = 50
+			}
+			modifier = {
+				has_trait = humble
+				add = 30
+			}
+			modifier = {
+				has_trait = greedy
+				add = -50
+			}
+			modifier = {
+				has_trait = arrogant
+				add = -30
+			}
+			modifier = {
+				gold < massive_gold_value
+				factor = 0
+			}
+		}
+	}
+	after = {
+		hidden_effect = {
+			scope:ck_holy_man = {
+				silent_disappearance_effect = yes
+			}
+		}
+	}
+}

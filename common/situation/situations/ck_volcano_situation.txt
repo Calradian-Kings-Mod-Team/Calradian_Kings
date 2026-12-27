@@ -1,0 +1,936 @@
+﻿@volcano_eruption_points = 10
+ck_volcano_situation = {
+
+	gui_window_name = "window_the_volcano"
+	illustration = "gfx/interface/illustrations/terrain_types/mpo_season_abudant_grazing.dds"
+	situation_group_type = major
+	map_mode = sub_regions
+
+	is_unique = yes
+	keep_full_history = yes 
+
+	##################################################
+	# Regions
+	##################################################
+	sub_regions = {
+		al_ifrit = {
+			map_color = { 120 40 25 }
+			geographical_regions = { region_volcano }
+		}
+	}
+
+	##################################################
+	# On Actions
+	##################################################
+	on_monthly = {
+		trigger_event = {
+			on_action = calking_volcano_monthly_pulse
+		}
+	}
+	
+	on_yearly = {
+		# trigger_event = {
+			# on_action = mpo_generic_nomadic_region_yearly_pulse
+		# }
+	}
+
+	##################################################
+	# Groups
+	##################################################
+	participant_groups = {
+		affected_rulers_capital = {
+			icon = "gfx/interface/icons/flat_icons/prestige.dds"
+			require_capital_in_sub_region = yes
+			require_realm_in_sub_region = yes
+			is_character_valid = {
+				highest_held_title_tier >= tier_county
+				any_realm_province = {
+					NOT = {
+						geographical_region = region_volcano_iderfani
+					}
+				}
+				capital_county ?= {
+					any_county_situation = {
+						this = situation:ck_volcano_situation
+					}
+				}
+			}
+
+			map_color = { 155 42 70 }
+		}
+		affected_rulers_realm = {
+			icon = "gfx/interface/icons/flat_icons/vassal.dds"
+			require_capital_in_sub_region = no
+			require_realm_in_sub_region = yes
+			is_character_valid = {
+				highest_held_title_tier >= tier_county
+				any_realm_province = {
+					NOT = {
+						geographical_region = region_volcano_iderfani
+					}
+				}
+				capital_county ?= {
+					NOT = {
+						any_county_situation = {
+							this = situation:ck_volcano_situation
+						}
+					}
+				}
+			}
+
+			map_color = { 96 93 127 }
+		}
+		iderfani_islanders = {
+			icon = "gfx/interface/icons/faith_doctrines/special_doctrine_west_nahasa.dds"
+			require_capital_in_sub_region = yes
+			is_character_valid = {
+				highest_held_title_tier >= tier_county
+				NOT = {
+					government_has_flag = government_is_landless_adventurer
+				}
+				capital_province = {
+					geographical_region = region_volcano_iderfani
+				}
+			}
+
+			map_color = { 255 127 80 }
+		}
+		traveller = {
+			icon = "gfx/interface/icons/volcano_phases/traveller_group.dds"
+			require_capital_in_sub_region = yes
+			is_character_valid = {
+				highest_held_title_tier >= tier_county
+
+				exists = domicile
+				is_independent_ruler = yes
+				domicile.domicile_location.county ?= {
+					any_county_situation = { this = situation:ck_volcano_situation }
+				}
+			}
+
+			map_color = { 107 200 24 }
+		}
+	}
+
+	##################################################
+	# Phases
+	##################################################
+	start_phase = phase_active_flows
+
+	phases = {
+		phase_active_flows = {
+
+			icon = "gfx/interface/icons/volcano_phases/everlasting_summer.dds"		
+			illustration = "gfx/interface/icons/volcano_phases/lava_flows.dds"
+			max_duration = { years = 80 }
+
+			# map_province_effect = summer
+			# map_province_effect_intensity = 0.6
+			
+			on_start = {
+				# Phase Change Event
+				scope:situation_sub_region = {
+					save_scope_as = my_subregion
+					every_situation_sub_region_participant_group = {
+						every_situation_group_participant = {
+							trigger_event = ck_volcano_event.0004
+						}
+					}
+				}
+			}
+			on_end = {
+				# Set variable to scope previous phase
+				# set_variable = {
+				# 	name = volcano_previous_phase
+				# 	value = flag:active_flows
+				# 	days = 5
+				# }
+			}
+
+			max_duration_next_phase = random_non_takeover
+
+			future_phases = {
+				phase_volcano_warning = {
+				}
+				phase_inactive = {
+				}
+			}
+
+			modifier_sets = {
+				situation_volcano_county_effects = {
+					icon = "gfx/interface/icons/situations/situation_modifier_fertility.dds"
+					
+					iderfani_islanders = {
+						county_modifier = {
+							county_fertility_growth_mult = cf_warm_nights_growth_mult_value
+						}
+					}
+
+					affected_rulers_capital = {
+						county_modifier = {
+							county_fertility_growth_mult = cf_sky_blessing_growth_mult_value
+						}
+					}
+				}
+				
+				situation_volcano_military_effects = {
+					icon = "gfx/interface/icons/situations/situation_modifier_military.dds"
+					
+					iderfani_islanders = {
+						character_modifier = {
+							raid_speed = 0.25
+						}
+					}
+				}
+				situation_volcano_personal_effects = {
+					icon = "gfx/interface/icons/situations/situation_modifier_character.dds"
+					iderfani_islanders = {
+						parameters = {
+							ck_hike_volcano_decision = yes
+							ck_perform_religious_ritual_izerfani = yes
+						}
+					}
+					traveller = {
+						parameters = {
+							ck_hike_volcano_decision = yes
+							ck_perform_religious_ritual_izerfani = yes
+						}
+					}
+				}
+				situation_volcano_religious_effects = {
+					icon = "gfx/interface/icons/volcano_phases/volcano_religious_effects.dds"
+					
+					iderfani_islanders = {
+						parameters = {
+							cheaper_zamazigh_pilgrimage = yes
+						}
+					}
+					traveller = {
+						parameters = {
+							cheaper_zamazigh_pilgrimage = yes
+						}
+					}
+				}
+			}
+		}
+
+		phase_volcano_warning = {
+			icon = "gfx/interface/icons/volcano_phases/everlasting_summer.dds"			
+			illustration = "gfx/interface/icons/volcano_phases/lava_flows.dds"
+			max_duration = { years = 1 }
+			
+			on_start = {
+				scope:situation_sub_region = {
+					save_scope_as = my_subregion
+					every_situation_sub_region_participant_group = {
+						limit = {
+							OR = {
+								participant_group_type = iderfani_islanders
+								participant_group_type = traveller
+							}
+						}
+						every_situation_group_participant = {
+							trigger_event = ck_volcano_event.0002
+						}
+					}
+				}
+
+				## Random Catalyst for which type of eruption, weighted towards major for mid-12th century
+				# every_ruler = { # Landed and Landless in the Ghilizi province
+				# 	if = {
+				# 		limit = {
+				# 			highest_held_title_tier >= tier_county
+				# 			location = {
+				# 				exists = county
+				# 				county = title:c_ghilizi
+				# 			}
+				# 		}
+				# 	}
+				# }
+				trigger_event = {
+					id = ck_volcano_event.0001
+					days = 20
+				}
+			}
+			on_end = {
+				# Set variable to scope previous phase
+				# set_variable = {
+				# 	name = volcano_previous_phase
+				# 	value = flag:warning_phase
+				# 	days = 5
+				# }
+			}
+
+			future_phases = {
+				phase_minor_eruption = {
+					takeover_type = points
+					takeover_points = 1
+				}
+				phase_major_eruption = {
+					takeover_type = points
+					takeover_points = 1
+				}
+			}
+
+			modifier_sets = {
+				situation_volcano_county_effects = {
+					icon = "gfx/interface/icons/situations/situation_modifier_fertility.dds"
+
+					# affected_rulers_capital = {
+					# 	county_modifier = {
+					# 		county_fertility_growth_mult = cf_warm_nights_growth_mult_value
+					# 	}
+					# }
+				}
+				
+				situation_volcano_military_effects = {
+					icon = "gfx/interface/icons/situations/situation_modifier_military.dds"
+					
+					# all_rulers_provinces = {
+					# 	province_modifier = {
+					# 		travel_danger
+					# 	}
+					# }
+				}
+			}
+		}
+
+		phase_minor_eruption = {
+			icon = "gfx/interface/icons/seasons/everlasting_summer.dds"			
+			illustration = "gfx/interface/icons/volcano_phases/minor_eruption.dds"
+			max_duration = { days = 60 }
+			
+			on_start = {
+				set_global_variable = {
+					name = ck_check_minor_eruption # Using this to ensure the proper monthly pulse effect is utilized
+					value = yes
+					years = 11 # Length of cloud covers + extra for cleanup
+				}
+				# Fire effects for everyone and everything on and near island
+				ck_volcano_eruption_effects = yes
+
+				scope:situation_sub_region = {
+					save_scope_as = my_subregion
+					every_situation_sub_region_participant_group = {
+						every_situation_group_participant = {
+							limit = {
+								NOR = {
+									has_character_flag = ck_volcano_helping_evacuate
+									has_character_flag = ck_volcano_stayed_behind
+									has_character_flag = ck_volcano_stayed_behind_lunatic
+								}
+							}
+							trigger_event = ck_volcano_event.0005
+						}
+					}
+				}
+
+				# Fire notification event for anyone on the island
+				every_ruler = {
+					limit = {
+						is_playable_character = yes
+						highest_held_title_tier >= tier_county
+						location.county ?= title:c_ghilizi
+						# OR = {
+						# 	has_character_flag = ck_volcano_helping_evacuate
+						# 	has_character_flag = ck_volcano_stayed_behind
+						# 	has_character_flag = ck_volcano_stayed_behind_lunatic
+						# }
+					}
+					trigger_event = ck_volcano_event.0010
+				}
+				
+				# Notify everyone in the wider region
+				every_ruler = {
+					limit = {
+						NOT = {
+							any_character_situation = {
+								situation_type = ck_volcano_situation
+							}
+						}
+						NOT = {
+							location.county = title:c_ghilizi
+						}
+						highest_held_title_tier >= tier_county
+						is_playable_character = yes
+						location = {
+							geographical_region = volcano_minor_eruption_notification
+						}
+					}
+					trigger_event = ck_volcano_event.0005
+				}
+			}
+			on_end = {
+				# Start ash spread
+				start_ash_phases_effect = yes
+				# Set variable to scope previous phase
+				# set_variable = {
+				# 	name = volcano_previous_phase
+				# 	value = flag:minor_eruption
+				# 	days = 5
+				# }
+			}
+
+			max_duration_next_phase = random_non_takeover
+
+			future_phases = {
+				phase_minor_ash_clouds = {}
+			}
+
+			modifier_sets = {
+				# situation_volcano_county_effects = {
+				# 	icon = "gfx/interface/icons/situations/situation_modifier_fertility.dds"
+
+				# 	affected_rulers_capital = {
+				# 		county_modifier = {
+				# 			county_fertility_growth_mult = cf_warm_nights_growth_mult_value
+				# 		}
+				# 	}
+				# }
+				
+				# situation_volcano_military_effects = {
+				# 	icon = "gfx/interface/icons/situations/situation_modifier_military.dds"
+					
+				# 	all_rulers_provinces = {
+				# 		province_modifier = {
+				# 			travel_danger
+				# 		}
+				# 	}
+				# }
+			}
+		}
+
+		phase_major_eruption = {
+			icon = "gfx/interface/icons/seasons/everlasting_summer.dds"			
+			illustration = "gfx/interface/icons/volcano_phases/major_eruption.dds"
+			max_duration = { days = 60 }
+			
+			on_start = {
+				set_global_variable = {
+					name = ck_check_major_eruption # Using this to ensure the proper monthly pulse effect is utilized
+					value = yes
+					years = 13 # Length of cloud covers + extra for cleanup
+				}
+				# Fire effects for everyone and everything on and near island
+				ck_volcano_eruption_effects = yes
+
+				scope:situation_sub_region = {
+					save_scope_as = my_subregion
+					every_situation_sub_region_participant_group = {
+						every_situation_group_participant = {
+							limit = {
+								NOR = {
+									has_character_flag = ck_volcano_helping_evacuate
+									has_character_flag = ck_volcano_stayed_behind
+									has_character_flag = ck_volcano_stayed_behind_lunatic
+								}
+							}
+							trigger_event = ck_volcano_event.0005
+						}
+					}
+				}
+				# Only one major eruption at least every 500 years
+				set_global_variable = {
+					name = ck_recent_major_eruption
+					value = yes
+					years = 500
+				}
+
+				# Fire notification event for anyone on the island
+				every_ruler = {
+					limit = {
+						is_playable_character = yes
+						highest_held_title_tier >= tier_county
+						location.county ?= title:c_ghilizi
+						# OR = {
+						# 	has_character_flag = ck_volcano_helping_evacuate
+						# 	has_character_flag = ck_volcano_stayed_behind
+						# 	has_character_flag = ck_volcano_stayed_behind_lunatic
+						# }
+					}
+					trigger_event = ck_volcano_event.0010
+				}
+				# Notify everyone in the wider region
+				every_ruler = {
+					limit = {
+						NOT = {
+							any_character_situation = {
+								situation_type = ck_volcano_situation
+							}
+						}
+						location.county != title:c_ghilizi
+						highest_held_title_tier >= tier_county
+						is_playable_character = yes
+						location = {
+							geographical_region = region_volcano_major_blast_sound
+						}
+					}
+					trigger_event = ck_volcano_event.0005
+				}
+
+
+			}
+			on_end = {
+				# Start ash spread
+				start_ash_phases_effect = yes
+				# Set variable to scope previous phase
+				# set_variable = {
+				# 	name = volcano_previous_phase
+				# 	value = flag:major_eruption
+				# 	days = 5
+				# }
+			}
+
+			max_duration_next_phase = random_non_takeover
+
+			future_phases = {
+				phase_major_ash_clouds = {}
+			}
+
+			modifier_sets = {
+
+			}
+		}
+		phase_major_ash_clouds = {
+			icon = "gfx/interface/icons/seasons/everlasting_summer.dds"			
+			illustration = "gfx/interface/icons/volcano_phases/inactive.dds"
+			max_duration = { years = 10 } # Overkill but once the volcano goes extinct, the situation will eventually end
+
+			on_start = {
+				# Phase Change Event
+				scope:situation_sub_region = {
+					save_scope_as = my_subregion
+					every_situation_sub_region_participant_group = {
+						limit = { participant_group_type = iderfani_islanders }
+						every_situation_group_participant = {
+							trigger_event = ck_volcano_event.0004
+							add_to_global_variable_list = {
+								name = ck_experienced_ash
+								target = this
+							}
+						}
+					}
+				}
+				scope:situation_sub_region = {
+					save_scope_as = my_subregion
+					every_situation_sub_region_participant_group = {
+						limit = {
+							OR = {
+								participant_group_type = affected_rulers_realm
+								participant_group_type = affected_rulers_capital
+								participant_group_type = traveller
+							}
+						}
+						every_situation_group_participant = {
+							trigger_event = ck_volcano_event.0008
+						}
+					}
+				}
+				# Set a buffer time before the plague can show up
+				set_global_variable = {
+					name = ck_pause_blue_death
+					value = yes
+					years = 3
+				}
+
+			}
+			on_end = {
+				ck_volcano_reverse_ash_spread = yes
+				# Set variable to scope previous phase
+				# set_variable = {
+				# 	name = volcano_previous_phase
+				# 	value = flag:major_ash
+				# 	days = 5
+				# }
+
+				every_in_global_list = {
+					variable = ck_experienced_ash
+					save_temporary_scope_as = char_temp
+					remove_list_global_variable = {
+						name = ck_experienced_ash
+						target = scope:char_temp
+					}
+				}
+			}
+			max_duration_next_phase = random_non_takeover
+
+			future_phases = {
+				phase_active_flows = {}
+				phase_inactive = {}
+				phase_extinct = {}
+			}
+
+			modifier_sets = {
+				situation_volcano_personal_effects = {
+					icon = "gfx/interface/icons/situations/situation_modifier_character.dds"
+					affected_rulers_capital = {
+						character_modifier = {
+							character_travel_speed = -15
+							monthly_legitimacy_add = -0.15
+							epidemic_resistance = -5
+							stress_gain_mult = 0.1
+						}
+						parameters = {
+							natural_disaster_governorships_more_easily_revoked = yes
+						}
+					}
+					affected_rulers_realm = {
+						character_modifier = {
+							character_travel_speed = -15
+							monthly_legitimacy_add = -0.15
+							stress_gain_mult = 0.1
+						}
+						parameters = {
+							natural_disaster_governorships_more_easily_revoked = yes
+						}
+					}
+
+					iderfani_islanders = {
+						character_modifier = {
+							character_travel_speed = -15
+							epidemic_resistance = -5
+							stress_gain_mult = 0.1
+						}
+					}
+					traveller = {
+						character_modifier = {
+							character_travel_speed = -15
+							epidemic_resistance = -5
+							stress_gain_mult = 0.1
+						}
+					}
+				}
+				situation_volcano_county_effects = {
+					icon = "gfx/interface/icons/situations/situation_modifier_fertility.dds"
+
+					affected_rulers_capital = {
+						county_modifier = {
+							county_fertility_decline_add = cf_havsarsan_decline_add_value
+							county_fertility_decline_mult = cf_havsarsan_decline_mult_value
+							county_fertility_growth_mult = cf_havsarsan_growth_mult_value
+						}
+					}
+					iderfani_islanders = {
+						county_modifier = {
+							county_fertility_decline_add = cf_havsarsan_decline_add_value
+							county_fertility_decline_mult = cf_havsarsan_decline_mult_value
+							county_fertility_growth_mult = cf_havsarsan_growth_mult_value
+						}
+					}
+				}
+				
+				situation_volcano_military_effects = {
+					icon = "gfx/interface/icons/situations/situation_modifier_military.dds"
+					
+					affected_rulers_capital = {
+						character_modifier = {
+							siege_phase_time = -0.15
+							raid_speed = -0.25
+						}
+					}
+					iderfani_islanders = {
+						character_modifier = {
+							raid_speed = -0.25
+						}
+					}
+				}
+			}
+		}
+		phase_minor_ash_clouds = {
+			icon = "gfx/interface/icons/seasons/everlasting_summer.dds"			
+			illustration = "gfx/interface/icons/volcano_phases/inactive.dds"
+			max_duration = { years = 8 } # Overkill but once the volcano goes extinct, the situation will eventually end
+
+			on_start = {
+				# Phase Change Event
+				scope:situation_sub_region = {
+					save_scope_as = my_subregion
+					every_situation_sub_region_participant_group = {
+						limit = {
+							NOR = {
+								participant_group_type = affected_rulers_realm
+								participant_group_type = affected_rulers_capital
+								participant_group_type = traveller
+							}
+						}
+						every_situation_group_participant = {
+							trigger_event = ck_volcano_event.0004
+						}
+					}
+					every_situation_sub_region_participant_group = {
+						limit = {
+							OR = {
+								participant_group_type = affected_rulers_realm
+								participant_group_type = affected_rulers_capital
+								participant_group_type = traveller
+							}
+						}
+						every_situation_group_participant = {
+							trigger_event = ck_volcano_event.0008
+						}
+					}
+				}
+
+			}
+			on_end = {
+				ck_volcano_reverse_ash_spread = yes
+				# Set variable to scope previous phase
+				# set_variable = {
+				# 	name = volcano_previous_phase
+				# 	value = flag:minor_ash
+				# 	days = 5
+				# }
+				
+				every_in_global_list = {
+					variable = ck_experienced_ash
+					save_temporary_scope_as = char_temp
+					remove_list_global_variable = {
+						name = ck_experienced_ash
+						target = scope:char_temp
+					}
+				}
+			}
+			max_duration_next_phase = random_non_takeover
+
+			future_phases = {
+				phase_active_flows = {}
+				phase_inactive = {}
+			}
+
+			modifier_sets = {
+				situation_volcano_personal_effects = {
+					icon = "gfx/interface/icons/situations/situation_modifier_character.dds"
+					affected_rulers_capital = {
+						character_modifier = {
+							character_travel_speed = -5
+							monthly_legitimacy_add = -0.05
+							epidemic_resistance = -2
+							stress_gain_mult = 0.05
+						}
+						parameters = {
+							natural_disaster_governorships_more_easily_revoked = yes
+						}
+					}
+					affected_rulers_realm = {
+						character_modifier = {
+							character_travel_speed = -5
+							monthly_legitimacy_add = -0.05
+							stress_gain_mult = 0.05
+						}
+						parameters = {
+							natural_disaster_governorships_more_easily_revoked = yes
+						}
+					}
+					iderfani_islanders = {
+						character_modifier = {
+							character_travel_speed = -5
+							epidemic_resistance = -2
+							stress_gain_mult = 0.05
+						}
+					}
+					traveller = {
+						character_modifier = {
+							character_travel_speed = -5
+							epidemic_resistance = -2
+							stress_gain_mult = 0.05
+						}
+					}
+				}
+				situation_volcano_county_effects = {
+					icon = "gfx/interface/icons/situations/situation_modifier_fertility.dds"
+
+					affected_rulers_capital = {
+						county_modifier = {
+							county_fertility_decline_add = 0.6
+							county_fertility_decline_mult = 0.6
+							county_fertility_growth_mult = -2
+						}
+					}
+					iderfani_islanders = {
+						county_modifier = {
+							county_fertility_decline_add = 0.6
+							county_fertility_decline_mult = 0.6
+							county_fertility_growth_mult = -2
+						}
+					}
+				}
+				
+				situation_volcano_military_effects = {
+					icon = "gfx/interface/icons/situations/situation_modifier_military.dds"
+					
+					affected_rulers_capital = {
+						character_modifier = {
+							siege_phase_time = -0.15
+							raid_speed = -0.1
+						}
+					}
+					iderfani_islanders = {
+						character_modifier = {
+							raid_speed = -0.1
+						}
+					}
+				}
+			}
+		}
+		phase_extinct = {
+			icon = "gfx/interface/icons/seasons/everlasting_summer.dds"			
+			illustration = "gfx/interface/icons/volcano_phases/inactive.dds"
+			max_duration = { years = 500 } # Overkill but once the volcano goes extinct, the situation will eventually end
+			
+			on_start = {
+				# Phase Change Event
+				scope:situation_sub_region = {
+					save_scope_as = my_subregion
+					every_situation_sub_region_participant_group = {
+						every_situation_group_participant = {
+							trigger_event = ck_volcano_event.0004
+						}
+					}
+				}
+				trigger_event = {
+					id = ck_volcano_event.1000
+					years = 40
+				}
+			}
+
+
+			future_phases = {
+			}
+
+			modifier_sets = {
+				# situation_volcano_county_effects = {
+				# 	icon = "gfx/interface/icons/situations/situation_modifier_fertility.dds"
+
+				# 	affected_rulers_capital = {
+				# 		county_modifier = {
+				# 			county_fertility_growth_mult = cf_warm_nights_growth_mult_value
+				# 		}
+				# 	}
+				# }
+				
+				# situation_volcano_military_effects = {
+				# 	icon = "gfx/interface/icons/situations/situation_modifier_military.dds"
+					
+				# 	all_rulers_provinces = {
+				# 		province_modifier = {
+				# 			travel_danger
+				# 		}
+				# 	}
+				# }
+				situation_volcano_personal_effects = {
+					icon = "gfx/interface/icons/situations/situation_modifier_character.dds"
+					iderfani_islanders = {
+						parameters = {
+							ck_hike_volcano_decision = yes
+						}
+					}
+					traveller = {
+						parameters = {
+							ck_hike_volcano_decision = yes
+						}
+					}
+				}
+				
+				situation_volcano_religious_effects = {
+					icon = "gfx/interface/icons/volcano_phases/volcano_religious_effects.dds"
+					
+					iderfani_islanders = {
+						character_modifier = {
+							faith_conversion_piety_cost_mult = -0.2
+						}
+					}
+				}
+			}
+		}
+		phase_inactive = {
+			icon = "gfx/interface/icons/seasons/everlasting_summer.dds"			
+			illustration = "gfx/interface/icons/volcano_phases/inactive.dds"
+			max_duration = { years = 40 }
+			
+			on_start = {
+				# Phase Change Event
+				scope:situation_sub_region = {
+					save_scope_as = my_subregion
+					every_situation_sub_region_participant_group = {
+						every_situation_group_participant = {
+							trigger_event = ck_volcano_event.0004
+						}
+					}
+				}
+			}
+			on_end = {
+				# Set variable to scope previous phase
+				# set_variable = {
+				# 	name = volcano_previous_phase
+				# 	value = flag:inactive_phase
+				# 	days = 5
+				# }
+			}
+
+			max_duration_next_phase = random_non_takeover
+
+			future_phases = {
+				phase_active_flows = {
+					# takeover_type = points
+					# takeover_points = 50
+				}
+				phase_volcano_warning = {
+				# 	takeover_type = points
+				# 	takeover_points = 50
+				}
+			}
+
+			modifier_sets = {
+				situation_volcano_county_effects = {
+					icon = "gfx/interface/icons/situations/situation_modifier_fertility.dds"
+					
+					iderfani_islanders = {
+						county_modifier = {
+							county_fertility_growth_mult = cf_abundant_grazing_growth_mult_value
+						}
+					}
+
+					affected_rulers_capital = {
+						county_modifier = {
+							county_fertility_growth_mult = cf_abundant_grazing_growth_mult_value
+						}
+					}
+				}
+				
+				situation_volcano_military_effects = {
+					icon = "gfx/interface/icons/situations/situation_modifier_military.dds"
+					
+				}
+				situation_volcano_personal_effects = {
+					icon = "gfx/interface/icons/situations/situation_modifier_character.dds"
+					iderfani_islanders = {
+						parameters = {
+							ck_hike_volcano_decision = yes
+							ck_perform_religious_ritual_izerfani = yes
+						}
+					}
+					traveller = {
+						parameters = {
+							ck_hike_volcano_decision = yes
+							ck_perform_religious_ritual_izerfani = yes
+						}
+					}
+				}
+				situation_volcano_religious_effects = {
+					icon = "gfx/interface/icons/volcano_phases/volcano_religious_effects.dds"
+					
+					iderfani_islanders = {
+						parameters = {
+							cheaper_zamazigh_pilgrimage = yes
+						}
+					}
+					traveller = {
+						parameters = {
+							cheaper_zamazigh_pilgrimage = yes
+						}
+					}
+				}
+			}
+		}
+	}
+}

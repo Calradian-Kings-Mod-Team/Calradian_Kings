@@ -603,51 +603,50 @@ task_develop_county = {
 				}
 				
 				# Struggle Catalyst
-				# if = {
-				# 	limit = {
-				# 		exists = scope:county
-				# 		# target someone from diff faith or culture
-				# 		scope:county = {
-				# 			NAND = {
-				# 				faith = scope:councillor_liege.faith
-				# 				culture = scope:councillor_liege.culture
-				# 			}
-				# 		}
+				if = {
+					limit = {
+						exists = scope:county
+						# target someone from diff faith or culture
+						scope:county = {
+							NAND = {
+								faith = scope:councillor_liege.faith
+								culture = scope:councillor_liege.culture
+							}
+						}
+						any_character_struggle = {
+							involvement = involved
+							phase_has_catalyst = catalyst_improve_development_vassal_diff_faith_culture
+						}
+					}
+					scope:councillor_liege = {
+						every_character_struggle = {
+							involvement = involved
+							activate_struggle_catalyst = {
+								catalyst = catalyst_improve_development_vassal_diff_faith_culture
+								character = scope:councillor_liege
+							}
+						}
+					}
+					# Struggle Parameter
+					if = {
+						limit = {
+							scope:county.culture != scope:councillor_liege.culture
+							any_character_struggle = {
+								involvement = involved
+								has_struggle_phase_parameter = gain_acceptance_when_developing_other_culture_county
+							}
+						}
+						scope:county.culture = {
+							save_scope_as = current_culture
+							change_cultural_acceptance = {
+								target = scope:councillor_liege.culture
+								value =	miniscule_cultural_acceptance_value
+								desc = cultural_acceptance_gain_from_phase_effects
+							}
+						}
+					}
 
-			# 			any_character_struggle = {
-			# 				involvement = involved
-			# 				phase_has_catalyst = catalyst_improve_prosperity_vassal_diff_faith_culture
-			# 			}
-			# 		}
-			# 		scope:councillor_liege = {
-			# 			every_character_struggle = {
-			# 				involvement = involved
-			# 				activate_struggle_catalyst = {
-			# 					catalyst = catalyst_improve_prosperity_vassal_diff_faith_culture
-			# 					character = scope:councillor_liege
-			# 				}
-			# 			}
-			# 		}
-			# 		# Struggle Parameter
-			# 		if = {
-			# 			limit = {
-			# 				scope:county.culture != scope:councillor_liege.culture
-			# 				any_character_struggle = {
-			# 					involvement = involved
-			# 					has_struggle_phase_parameter = gain_acceptance_when_developing_other_culture_county
-			# 				}
-			# 			}
-			# 			scope:county.culture = {
-			# 				save_scope_as = current_culture
-			# 				change_cultural_acceptance = {
-			# 					target = scope:councillor_liege.culture
-			# 					value =	miniscule_cultural_acceptance_value
-			# 					desc = cultural_acceptance_gain_from_phase_effects
-			# 				}
-			# 			}
-			# 		}
-
-			# 	# }
+				}
 			}
 			else_if = { # fallback for previous save: the effect would trigger a month later
 				limit = {
@@ -1239,25 +1238,43 @@ task_promote_culture = {
 			}
 		}
 		# Faster conversion for FP2 Hostility ending, if county is in Iberia and culture was involved
-		# if = {
-		# 	limit = {
-		# 		any_in_global_list = {
-		# 			variable = fp2_struggle_ending_culture_list
-		# 			this = scope:county.culture
-		# 		}
-		# 		scope:county.title_province = { geographical_region = region_perassic_isles }
-		# 		scope:councillor.liege.house = {
-		# 			OR = {
-		# 				has_house_modifier = fp2_struggle_hostility_house_culture_modifier
-		# 				has_house_modifier = fp2_struggle_hostility_house_combined_modifier
-		# 			}
-		# 		}
-		# 	}
-		# 	multiply = {
-		# 		value = fp2_struggle_hostility_conversion_value
-		# 		desc = fp2_struggle_hostility_culture_conversion_task_desc
-		# 	}
-		# }
+		if = {
+			limit = {
+				any_in_global_list = {
+					variable = ck_hm_struggle_ending_culture_list
+					this = scope:county.culture
+				}
+				scope:county.title_province = { geographical_region = region_imperial_calradia }
+				scope:councillor.liege.house = {
+					OR = {
+						has_house_modifier = ck_hm_supremacy_house_culture_modifier
+						has_house_modifier = ck_hm_supremacy_house_combined_modifier
+					}
+				}
+			}
+			multiply = {
+				value = fp2_struggle_hostility_conversion_value
+				desc = fp2_struggle_hostility_culture_conversion_task_desc
+			}
+		}
+		# Slower conversion if took the Chaos ending
+		if = {
+			limit = {
+				any_in_global_list = {
+					variable = ck_hm_struggle_ending_culture_list
+					this = scope:county.culture
+				}
+				scope:county.title_province = { geographical_region = region_imperial_calradia }
+				scope:councillor.liege.house = {
+					has_house_modifier = hm_struggle_chaos_involved_house_reward_modifier
+				}
+			}
+			divide = {
+				value = ck_hm_struggle_chaos_conversion_value
+				desc = ck_hm_struggle_chaos_culture_conversion_task_desc
+			}
+			
+		}
 		if = {
 			limit = {
 				scope:councillor_liege = {
@@ -1833,7 +1850,10 @@ task_promote_culture = {
 						has_cultural_pillar = heritage_calradian
 					}
 					scope:county.culture = {
-						has_cultural_pillar = heritage_balian
+						OR = {
+							has_cultural_pillar = heritage_balian
+							has_cultural_pillar = heritage_esbalian # Placeholder
+						}
 					}
 				}
 				culture = {
@@ -2224,31 +2244,31 @@ task_promote_culture = {
 			add = 200
 		}
 		# Motivate the AI with an escalation agenda to take this task
-		# if = {
-		# 	limit = {
-		# 		has_character_flag = agenda_towards_escalation
-		# 	}
-		# 	add = 500
-		# }
-		# else_if = {
-		# 	limit = {
-		# 		has_character_flag = agenda_towards_deescalation
-		# 	}
-		# 	add = -250
-		# }
+		if = {
+			limit = {
+				has_character_flag = agenda_towards_escalation
+			}
+			add = 500
+		}
+		else_if = {
+			limit = {
+				has_character_flag = agenda_towards_deescalation
+			}
+			add = -250
+		}
 		if = {
 			# Don't do this too often
 			limit = {
 				scope:councillor_liege = {
 					has_character_flag = no_ai_culture_convert
-					# NAND = { # ignore it if in Hostility with escalation
-					# 	has_character_flag = agenda_towards_escalation
-					# 	any_character_struggle = {
-					# 		involvement = involved
-					# 		is_struggle_type = iberian_struggle
-					# 		is_struggle_phase = struggle_iberia_phase_hostility
-					# 	}
-					# }
+					NAND = { # ignore it if in Hostility with escalation
+						has_character_flag = agenda_towards_escalation
+						any_character_struggle = {
+							involvement = involved
+							is_struggle_type = heaven_mandate_struggle
+							is_struggle_phase = struggle_heaven_phase_chaos
+						}
+					}
 				}
 			}
 			multiply = 0

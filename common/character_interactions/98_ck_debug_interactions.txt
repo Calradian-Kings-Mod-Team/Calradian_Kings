@@ -9,10 +9,15 @@
 	is_shown = {
 		debug_only = yes
 		scope:recipient ?= {
-			is_ruler = no
 			OR = {
-				character_is_wb_claimant = yes
-				has_variable = companion_recruitable_var
+				this = scope:actor
+				AND = {
+					is_ruler = no
+					OR = {
+						character_is_wb_claimant = yes
+						has_variable = companion_recruitable_var
+					}
+				}
 			}
 		}
 	}
@@ -55,17 +60,37 @@
 				}
 			}
 		}
-		scope:recipient = {
-			set_location_to_default = yes
-			remove_character_flag = ck_companion_recruited
-			if = {
-				limit = {
-					has_variable = companion_recruitable_var
-				}
-				set_random_location_companion_effect = yes
+		if = {
+			limit = {
+				scope:recipient = scope:actor
 			}
-			else = {
-				set_random_location_claimant_effect = yes
+			every_living_character = {
+				limit = {
+					is_ruler = no
+					OR = {
+						has_variable = companion_recruitable_var
+						has_variable = wb_claimant
+					}
+				}
+				visit_court_of = scope:actor
+			}
+			scope:actor = {
+				open_view_data = { view = court_window }
+			}
+		}
+		else = {
+			scope:recipient = {
+				set_location_to_default = yes
+				remove_character_flag = ck_companion_recruited
+				if = {
+					limit = {
+						has_variable = companion_recruitable_var
+					}
+					set_random_location_companion_effect = yes
+				}
+				else = {
+					set_random_location_claimant_effect = yes
+				}
 			}
 		}
 	}
@@ -184,6 +209,98 @@ debug_change_the_great_desert = {
 				situation:game_rule_extra_nomads_arabs = {
 					every_situation_sub_region = {
 						change_phase = { phase = situation_steppe_warm_nights_season }
+					}
+				}
+			}
+		}
+	}
+}
+debug_change_the_volcano_situation = {
+	category = interaction_debug_calking
+	use_diplomatic_range = no
+	ignores_pending_interaction_block = yes
+	common_interaction = yes
+	icon = travel_mixed
+
+	interface_priority = -1
+	auto_accept = yes
+
+	is_shown = {
+		debug_only = yes
+		scope:recipient = {
+			is_ruler = yes
+			any_character_situation = {
+				situation_type = ck_volcano_situation
+			}
+		}
+	}
+	should_use_extra_icon = {
+		scope:actor = {
+			any_character_situation = { 
+				this = situation:ck_volcano_situation
+			}
+		}
+	}
+	extra_icon = "gfx/interface/icons/domicile_building/domicile_camel_yurt.dds"
+	send_option = {
+		flag = grazing
+		localization = debug_change_active_flows
+		starts_enabled = {
+			always = yes
+		}
+	}
+	send_option = {
+		flag = drought
+		localization = debug_change_warning_phase
+		# starts_enabled = {
+		# 	situation:game_rule_extra_nomads_arabs ?= {
+		# 		any_situation_sub_region = {
+		# 			sub_region_current_phase = situation_steppe_severe_drought_season
+		# 		}
+		# 	}
+		# }
+	}
+	send_option = {
+		flag = summer
+		localization = debug_change_inactive_phase
+		# starts_enabled = {
+		# 	situation:game_rule_extra_nomads_arabs ?= {
+		# 		any_situation_sub_region = {
+		# 			sub_region_current_phase = situation_steppe_warm_nights_season
+		# 		}
+		# 	}
+		# }
+	}
+	on_accept = {
+		if = {
+			limit = {
+				NOT = { exists = situation:ck_volcano_situation }
+			}
+			start_situation = {
+				type = ck_volcano_situation
+				start_phase = phase_active_flows
+			}
+		}
+		switch = {
+			trigger = yes
+			scope:grazing = {
+				situation:ck_volcano_situation ?= {
+					every_situation_sub_region = {
+						change_phase = { phase = phase_active_flows }
+					}
+				}
+			}
+			scope:drought = {
+				situation:ck_volcano_situation ?= {
+					every_situation_sub_region = {
+						change_phase = { phase = phase_volcano_warning }
+					}
+				}
+			}
+			scope:summer = {
+				situation:ck_volcano_situation = {
+					every_situation_sub_region = {
+						change_phase = { phase = phase_inactive }
 					}
 				}
 			}

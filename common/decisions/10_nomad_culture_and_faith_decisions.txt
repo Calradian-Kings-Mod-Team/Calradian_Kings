@@ -9,7 +9,7 @@
 				trigger = {
 					OR = {
 						culture = { has_cultural_pillar = heritage_khiindai }
-						domicile.domicile_culture = { has_cultural_pillar = heritage_khiindai }
+						domicile.domicile_culture ?= { has_cultural_pillar = heritage_khiindai }
 					}
 				}
 				desc = embrace_tenger_decision_guzzic
@@ -24,7 +24,7 @@
 				trigger = {
 					OR = {
 						culture = { has_cultural_pillar = heritage_khuzic }
-						domicile.domicile_culture = { has_cultural_pillar = heritage_khuzic }
+						domicile.domicile_culture ?= { has_cultural_pillar = heritage_khuzic }
 					}
 				}
 				desc = ck_steppe_events.0001.desc
@@ -33,7 +33,7 @@
 				trigger = {
 					OR = {
 						culture = { has_cultural_pillar = heritage_khiindai }
-						domicile.domicile_culture = { has_cultural_pillar = heritage_khiindai }
+						domicile.domicile_culture ?= { has_cultural_pillar = heritage_khiindai }
 					}
 				}
 				desc = ck_steppe_events.0002.desc
@@ -47,8 +47,18 @@
 		OR = {
 			culture = { has_cultural_pillar = heritage_khiindai }
 			culture = { has_cultural_pillar = heritage_khuzic }
-			domicile.domicile_culture = { has_cultural_pillar = heritage_khiindai }
-			domicile.domicile_culture = { has_cultural_pillar = heritage_khuzic }
+			trigger_if = {
+				limit = {
+					domicile ?= { domicile_uses_culture_and_faith = yes }
+				}
+				domicile.domicile_culture = {
+					OR = {
+						has_cultural_pillar = heritage_khuzic
+						has_cultural_pillar = heritage_khiindai
+						# has_cultural_pillar = heritage_lir_ovus
+					}
+				}
+			}
 		}
 		#Cheaper to just switch to domicile's tengriism
 		trigger_if = {
@@ -74,6 +84,10 @@
 		}
 		faith ?= {
 			NOT = { has_doctrine = tenger_unreformed_faith_doctrine }
+		}
+		NOR = {
+			exists = secret_faith
+			government_allows = state_faith
 		}
 	}
 
@@ -114,7 +128,7 @@
 				}
 				OR = {
 					culture = { has_cultural_pillar = heritage_khuzic }
-					domicile.domicile_culture = { has_cultural_pillar = heritage_khuzic }
+					domicile.domicile_culture ?= { has_cultural_pillar = heritage_khuzic }
 				}
 			}
 			is_valid = {
@@ -133,7 +147,7 @@
 				rite:arkits_rite ?= { is_rite_enabled = yes }
 				OR = {
 					culture = { has_cultural_pillar = heritage_khuzic }
-					domicile.domicile_culture = { has_cultural_pillar = heritage_khuzic }
+					domicile.domicile_culture ?= { has_cultural_pillar = heritage_khuzic }
 				}
 			}
 			is_valid = {
@@ -151,7 +165,7 @@
 				OR = {
 					has_trait = giant # how virtuous of you
 					culture = { has_cultural_pillar = heritage_khuzic }
-					domicile.domicile_culture = { has_cultural_pillar = heritage_khuzic }
+					domicile.domicile_culture ?= { has_cultural_pillar = heritage_khuzic }
 				}
 			}
 			is_valid = {
@@ -169,7 +183,7 @@
 				OR = {
 					religion = religion:calradian_religion
 					culture = { has_cultural_pillar = heritage_calradian }
-					domicile.domicile_culture = { has_cultural_pillar = heritage_calradian }
+					domicile.domicile_culture ?= { has_cultural_pillar = heritage_calradian }
 				}
 			}
 			is_valid = {
@@ -186,7 +200,7 @@
 			is_shown = {
 				OR = {
 					culture = { has_cultural_pillar = heritage_khiindai }
-					domicile.domicile_culture = { has_cultural_pillar = heritage_khiindai }
+					domicile.domicile_culture ?= { has_cultural_pillar = heritage_khiindai }
 				}
 			}
 			is_valid = {
@@ -203,7 +217,7 @@
 			is_shown = {
 				OR = {
 					culture = { has_cultural_pillar = heritage_khiindai }
-					domicile.domicile_culture = { has_cultural_pillar = heritage_khiindai }
+					domicile.domicile_culture ?= { has_cultural_pillar = heritage_khiindai }
 				}
 			}
 			is_valid = {
@@ -257,12 +271,23 @@
 			}
 			every_held_title = {
 				limit = {
-					tier = tier_county
-					is_landless_type_title = no
-					culture = scope:domicile_culture
+					domicile ?= { domicile_uses_culture_and_faith = yes }
+				}
+				domicile ?= {
+					domicile_culture = { save_scope_as = domicile_culture }
+					set_domicile_faith = scope:conversion_faith
+				}
+				every_held_title = {
+					limit = {
+						tier = tier_county
+						is_landless_type_title = no
+						culture = scope:domicile_culture
+					}
+					set_county_faith = scope:conversion_faith
 				}
 				set_county_rite = scope:conversion_rite
 			}
+
 			# Spouses/concubines convert
 			every_consort = {
 				limit = {
@@ -332,8 +357,13 @@ proselytize_to_your_people_decision = {
 	}
 
 	is_valid_showing_failures_only = {
-		is_physically_able_adult = yes
-		is_at_war = no
+		is_available_quick = {
+			adult = yes
+			alive = yes
+			imprisoned = no
+			incapable = no
+			at_war = no
+		}
 	}
 
 	cost = {
@@ -431,8 +461,13 @@ adopt_domicile_faith_decision = {
 	}
 
 	is_valid_showing_failures_only = {
-		is_physically_able_adult = yes
-		is_at_war = no
+		is_available_quick = {
+			adult = yes
+			alive = yes
+			imprisoned = no
+			incapable = no
+			at_war = no
+		}
 	}
 
 	effect = {
@@ -509,12 +544,22 @@ adopt_domicile_culture_decision = {
 	}
 
 	is_valid_showing_failures_only = {
+		is_available_quick = {
+			adult = yes
+			alive = yes
+			imprisoned = no
+			incapable = no
+			at_war = no
+		}
 		is_physically_able_adult = yes
 		is_at_war = no
 	}
 
 	cost = {
-		prestige = 150
+		prestige = {
+			value = 150
+			add = dread
+		}
 	}
 
 	effect = {
@@ -573,8 +618,13 @@ blend_traditions_decision = {
 	}
 
 	is_valid_showing_failures_only = {
-		is_physically_able_adult = yes
-		is_at_war = no
+		is_available_quick = {
+			adult = yes
+			alive = yes
+			imprisoned = no
+			incapable = no
+			at_war = no
+		}
 		NOT = {
 			culture = {
 				has_same_culture_heritage = root.domicile.domicile_culture
@@ -722,8 +772,13 @@ enforce_traditions_decision = {
 	}
 
 	is_valid_showing_failures_only = {
-		is_physically_able_adult = yes
-		is_at_war = no
+		is_available_quick = {
+			adult = yes
+			alive = yes
+			imprisoned = no
+			incapable = no
+			at_war = no
+		}
 		custom_tooltip = {
 			text = same_heritage_or_steppe_heritage_ck_tt
 			culture = {

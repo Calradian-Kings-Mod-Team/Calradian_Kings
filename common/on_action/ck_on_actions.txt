@@ -1,4 +1,4 @@
-﻿on_game_start = {
+on_game_start = {
 	on_actions = {
 		ck_game_start
 	}
@@ -22,6 +22,7 @@ random_yearly_playable_pulse_ck = {
 		}
 		50 = ck_geroian_events
 		200 = ck_rhodok_events
+		100 = eastwood_flavor_events # Lower than the top two so they take priority
 	}
 }
 ck_game_start = {
@@ -328,7 +329,7 @@ ck_game_start = {
 			limit = {
 				current_year = 1084
 			}
-			title:e_calradian_empire = {
+			title:h_calradian_empire = {
 				every_in_de_jure_hierarchy = {
 					limit = {
 						OR = {
@@ -423,7 +424,7 @@ ck_game_start = {
 				has_ep3_dlc_trigger = yes
 				current_date >= 976.8.10
 			}
-			title:e_calradian_empire = { set_variable = founded_varangian_guard }
+			title:h_calradian_empire = { set_variable = founded_varangian_guard }
 		}
 		### Nomadic Culture traditions
 		if = {
@@ -559,7 +560,7 @@ ck_game_start = {
 					limit = {
 						has_game_rule = calradian_empire_name_of_southern_empire_1247
 					}
-					set_title_name = e_calradian_empire
+					set_title_name = h_calradian_empire
 				}
 			}
 		}
@@ -595,6 +596,17 @@ ck_game_start = {
 			}
 			# Title renamings
 			warband_title_renamings_effect = yes
+			# Black Death occurred this past century
+			if = {
+				limit = {
+					has_game_rule = bd_frequency_once
+				}
+				set_global_variable = black_death_happened
+			}
+			# Make the Calradic Patriarchate unreformable until a decision is taken
+			title:k_calradic = {
+				set_variable = { name = k_calradic_blocked_reformation }
+			}
 			# Change Swadian and Rhodok heritages to Esbalian
 			culture:swadian = {
 				set_heritage_from = culture:tyvallian
@@ -781,7 +793,6 @@ ck_game_start = {
 				add_culture_tradition = tradition_maritime_mercantilism 
 			}
 		}
-
 	}
 }
 
@@ -854,6 +865,480 @@ ck_widows_random_yearly = {
 			trigger_event = {
 				id = calradian_traits.0003
 				months = { 12 24 }
+			}
+		}
+	}
+}
+
+### Common Flavor Events
+eastwood_flavor_events = {
+	trigger = {
+		is_imprisoned = no
+	}
+	random_events = {
+		chance_of_no_event = {
+			value = 0
+			if = {
+				limit = {
+					is_ai = yes
+					highest_held_title_tier < tier_duchy
+				}
+				add = 50 # AI counts aren't particularly important
+			}	
+			if = {
+				limit = {
+					is_ai = yes
+				}
+				add = 10 # Reduce it generally for AI
+			}
+		}
+
+		90 = 0
+		5 = eastwood_flavor.0001 # Don't want to spam Heresiarch Educators everywhere
+		8 = eastwood_flavor.0002
+		5 = eastwood_flavor.0004
+		1000 = ck_imperial_events.0051 # If you have a Calradian advisor from the decision
+	}
+}
+ck_game_start_effects = {
+	effect = {
+	}
+}
+## Calradian Kings Global Pulse
+calking_global_pulse = {
+	effect = {
+		
+	}
+}
+## Volcano Yearly Pulse
+calking_volcano_yearly_pulse = {
+	effect = {
+		# if = {
+		# 	limit = {
+		# 		has_game_rule = volcano_situation_enabled
+		# 	}
+		# }
+	}
+}
+calking_volcano_monthly_pulse = {
+	effect = {
+		# Spread Volcano Ash based on type of eruption
+		# Major
+		if = {
+			limit = {
+				exists = global_var:ck_check_major_eruption
+			}
+			if = {
+				limit = {
+					situation_current_phase = phase_major_ash_clouds
+				}
+				situation_sub_region:al_ifrit = {
+					every_situation_sub_region_county = {
+						every_neighboring_county = {
+							limit = {
+								title_capital_county.title_province = {
+									geographical_region = region_volcano_spread
+								}
+								NOT = {
+									any_county_situation = {
+										situation_type = ck_volcano_situation
+									}
+								}
+							}
+							duchy = {
+								situation:ck_volcano_situation.situation_sub_region:al_ifrit = {
+									add_dejure_title_to_sub_region = prev
+								}
+							}
+						}
+					}
+					# Make sure these people are added AND fire an event when ash goes over
+					every_situation_sub_region_participant_group = {
+						limit = {
+							OR = {
+								participant_group_type = affected_rulers_realm
+								participant_group_type = affected_rulers_capital
+								participant_group_type = traveller
+							}
+						}
+						every_situation_group_participant = {
+							limit = {
+								NOT = {
+									any_in_global_list = {
+										variable = ck_experienced_ash
+										this = prev
+									}
+								}
+							}
+							trigger_event = ck_volcano_event.0008
+						}
+					}
+				}
+				## Get to the islands and across water crossings
+				if = {
+					limit = {
+						title:c_sanala = {
+							any_county_situation = {
+								situation_type = ck_volcano_situation
+							}
+						}
+						title:c_vivacel = {
+							NOT = {
+								any_county_situation = {
+									situation_type = ck_volcano_situation
+								}
+							}
+						}
+					}
+					title:c_vivacel = { # Allow Geroia spread
+						duchy = {
+							situation:ck_volcano_situation.situation_sub_region:al_ifrit = {
+								add_dejure_title_to_sub_region = prev
+							}
+						}
+					}
+				}
+				if = {
+					limit = {
+						title:c_alision = {
+							any_county_situation = {
+								situation_type = ck_volcano_situation
+							}
+						}
+						title:c_marcelak = {
+							NOT = {
+								any_county_situation = {
+									situation_type = ck_volcano_situation
+								}
+							}
+						}
+					}
+					title:c_marcelak = { # Allow Lotki spread
+						duchy = {
+							situation:ck_volcano_situation.situation_sub_region:al_ifrit = {
+								add_dejure_title_to_sub_region = prev
+							}
+						}
+					}
+				}
+				if = {
+					limit = {
+						title:c_ov_castle = {
+							any_county_situation = {
+								situation_type = ck_volcano_situation
+							}
+						}
+						title:c_dvorusta = {
+							NOT = {
+								any_county_situation = {
+									situation_type = ck_volcano_situation
+								}
+							}
+						}
+					}
+					title:c_dvorusta = { # Jump from Omor to Balgard
+						duchy = {
+							situation:ck_volcano_situation.situation_sub_region:al_ifrit = {
+								add_dejure_title_to_sub_region = prev
+							}
+						}
+					}
+				}
+				if = {
+					limit = {
+						title:c_quyaz = {
+							any_county_situation = {
+								situation_type = ck_volcano_situation
+							}
+						}
+						title:c_onium = {
+							NOT = {
+								any_county_situation = {
+									situation_type = ck_volcano_situation
+								}
+							}
+						}
+					}
+					title:c_onium = { # Allow Ostrias spread
+						duchy = {
+							situation:ck_volcano_situation.situation_sub_region:al_ifrit = {
+								add_dejure_title_to_sub_region = prev
+							}
+						}
+					}
+				}
+			}
+		}
+		# Minor Eruption
+		else_if = {
+			limit = {
+				exists = global_var:ck_check_minor_eruption
+			}
+			if = {
+				limit = {
+					situation_current_phase = phase_minor_ash_clouds
+				}
+				situation_sub_region:al_ifrit = {
+					every_situation_sub_region_county = {
+						every_neighboring_county = {
+							limit = {
+								title_capital_county.title_province = {
+									geographical_region = region_minor_volcano_spread
+								}
+								NOT = {
+									any_county_situation = {
+										situation_type = ck_volcano_situation
+									}
+								}
+							}
+							duchy = {
+								situation:ck_volcano_situation.situation_sub_region:al_ifrit = {
+									add_dejure_title_to_sub_region = prev
+								}
+							}
+						}
+					}
+					# Make sure these people are added AND fire an event when ash goes over
+					every_situation_sub_region_participant_group = {
+						limit = {
+							OR = {
+								participant_group_type = affected_rulers_realm
+								participant_group_type = affected_rulers_capital
+								participant_group_type = traveller
+							}
+						}
+						every_situation_group_participant = {
+							limit = {
+								NOT = {
+									any_in_global_list = {
+										variable = ck_experienced_ash
+										this = prev
+									}
+								}
+							}
+							trigger_event = ck_volcano_event.0008
+						}
+					}
+				}
+				## Get to the islands and across water crossings
+				if = {
+					limit = {
+						title:c_sanala = {
+							any_county_situation = {
+								situation_type = ck_volcano_situation
+							}
+						}
+						title:c_vivacel = {
+							NOT = {
+								any_county_situation = {
+									situation_type = ck_volcano_situation
+								}
+							}
+						}
+					}
+					title:c_vivacel = { # Allow Geroia spread
+						duchy = {
+							situation:ck_volcano_situation.situation_sub_region:al_ifrit = {
+								add_dejure_title_to_sub_region = prev
+							}
+						}
+					}
+				}
+				if = {
+					limit = {
+						title:c_quyaz = {
+							any_county_situation = {
+								situation_type = ck_volcano_situation
+							}
+						}
+						title:c_onium = {
+							NOT = {
+								any_county_situation = {
+									situation_type = ck_volcano_situation
+								}
+							}
+						}
+					}
+					title:c_onium = { # Allow Ostrias spread
+						duchy = {
+							situation:ck_volcano_situation.situation_sub_region:al_ifrit = {
+								add_dejure_title_to_sub_region = prev
+							}
+						}
+					}
+				}
+				if = {
+					limit = {
+						title:c_charas = {
+							NOT = {
+								any_county_situation = {
+									situation_type = ck_volcano_situation
+								}
+							}
+						}
+						title:c_martilet = {
+							any_county_situation = {
+								situation_type = ck_volcano_situation
+							}
+						}
+					}
+					title:c_martilet = {
+						duchy = {
+							situation:ck_volcano_situation.situation_sub_region:al_ifrit = {
+								add_dejure_title_to_sub_region = prev
+							}
+						}
+					}
+				}
+			}
+		}
+		# Remove ash spread
+		if = {
+			limit = {
+				exists = global_var:ck_ash_cleanup
+			}
+			every_county_in_region = {
+				region = region_volcano_spread
+				limit = {
+					NOT = {
+						any_county_situation = {
+							situation_type = ck_volcano_situation
+						}
+					}
+				}
+				every_neighboring_county = {
+					limit = {
+						title_capital_county.title_province = {
+							NOT = {
+								geographical_region = region_volcano_iderfani
+							}
+						}
+						any_county_situation = {
+							situation_type = ck_volcano_situation
+						}
+					}
+					duchy = {
+						situation:ck_volcano_situation.situation_sub_region:al_ifrit = {
+							remove_dejure_title_from_sub_region = prev
+						}
+					}
+				}
+			}
+			## Get to the islands and across water crossings
+			if = {
+				limit = {
+					title:c_sanala = {
+						NOT = {
+							any_county_situation = {
+								situation_type = ck_volcano_situation
+							}
+						}
+					}
+					title:c_vivacel = {
+						any_county_situation = {
+							situation_type = ck_volcano_situation
+						}
+					}
+				}
+				title:c_vivacel = { # Allow Geroia spread
+					duchy = {
+						situation:ck_volcano_situation.situation_sub_region:al_ifrit = {
+							remove_dejure_title_from_sub_region = prev
+						}
+					}
+				}
+			}
+			if = {
+				limit = {
+					title:c_alision = {
+						NOT = {
+							any_county_situation = {
+								situation_type = ck_volcano_situation
+							}
+						}
+					}
+					title:c_marcelak = {
+						any_county_situation = {
+							situation_type = ck_volcano_situation
+						}
+					}
+				}
+				title:c_marcelak = { # Allow Lotki spread
+					duchy = {
+						situation:ck_volcano_situation.situation_sub_region:al_ifrit = {
+							remove_dejure_title_from_sub_region = prev
+						}
+					}
+				}
+			}
+			if = {
+				limit = {
+					title:c_ov_castle = {
+						NOT = {
+							any_county_situation = {
+								situation_type = ck_volcano_situation
+							}
+						}
+					}
+					title:c_dvorusta = {
+						any_county_situation = {
+							situation_type = ck_volcano_situation
+						}
+					}
+				}
+				title:c_dvorusta = { # Jump from Omor to Balgard
+					duchy = {
+						situation:ck_volcano_situation.situation_sub_region:al_ifrit = {
+							remove_dejure_title_from_sub_region = prev
+						}
+					}
+				}
+			}
+			if = {
+				limit = {
+					title:c_quyaz = {
+						NOT = {
+							any_county_situation = {
+								situation_type = ck_volcano_situation
+							}
+						}
+					}
+					title:c_onium = {
+						any_county_situation = {
+							situation_type = ck_volcano_situation
+						}
+					}
+				}
+				title:c_onium = { # Allow Ostrias spread
+					duchy = {
+						situation:ck_volcano_situation.situation_sub_region:al_ifrit = {
+							remove_dejure_title_from_sub_region = prev
+						}
+					}
+				}
+			}
+			if = {
+				limit = {
+					title:c_charas = {
+						NOT = {
+							any_county_situation = {
+								situation_type = ck_volcano_situation
+							}
+						}
+					}
+					title:c_martilet = {
+						any_county_situation = {
+							situation_type = ck_volcano_situation
+						}
+					}
+				}
+				title:c_martilet = {
+					duchy = {
+						situation:ck_volcano_situation.situation_sub_region:al_ifrit = {
+							remove_dejure_title_from_sub_region = prev
+						}
+					}
+				}
 			}
 		}
 	}
@@ -1030,3 +1515,44 @@ ck_widows_random_yearly = {
 # 		}
 # 	}
 # }
+#### Path of the Mahdi Pilgrimage on_action's
+mahdi_arrival_events = { # Arriving at the holy site
+	trigger = {
+		religion = religion:west_nahasan_religion
+		involved_activity.activity_location = {
+			OR = {
+				county = title:c_barchaz # The Black Hill
+				county = title:c_ayyur # The Red Hill
+				county = title:c_indurar # The Green Hill
+				county = title:c_zejdada # The Blue Hill
+				county = title:c_dindoranir # The White Hill
+				county = title:c_ghilizi # al-Ifrit
+				county = title:c_ksiref # Mahdi's Grove - Ashtari Faith
+			}
+		}
+	}
+	random_events = {
+		100 = ck_pilgrimage.0002
+		100 = ck_pilgrimage.0003
+		100 = ck_pilgrimage.0004
+		100 = ck_pilgrimage.0005
+		100 = ck_pilgrimage.0006
+		100 = ck_pilgrimage.0007
+		100 = ck_pilgrimage.0008
+	}
+}
+mahdi_destination_events = { # Flavor events that occur while on site, eventually fire the trial
+	trigger = {
+		location = scope:activity.activity_location
+	}
+	random_events = {
+		# Trials - Flavor Events
+		# Visiting the Grove
+		1000 = ck_pilgrimage.0050
+		1000 = ck_pilgrimage.0051
+		1000 = ck_pilgrimage.0052
+		1000 = ck_pilgrimage.0053
+		1000 = ck_pilgrimage.0054
+		2000 = ck_pilgrimage.0055 # Conclusion
+	}
+}
