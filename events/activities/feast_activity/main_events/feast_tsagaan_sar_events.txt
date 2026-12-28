@@ -32,7 +32,7 @@
 ### 0320 - You choose to distribute gifts to the elders
 
 scripted_trigger in_tsaagan_sar_trigger = {
-    involved_activity = {
+    involved_activity ?= {
     	trigger_if = {
     		limit = {
     			has_activity_type = activity_feast
@@ -297,14 +297,14 @@ scripted_effect add_to_gift_pool_effect = {
         flag:herd = {
             change_variable = {
                 name = feast_herd_total
-                add = $AMOUNT$_herd_value
+                add = scope:giver.domicile.$AMOUNT$_herd_value
             }
             scope:giver = { pay_herd = { target = scope:recipient value = domicile.$AMOUNT$_herd_value } }
         }
         flag:gold = {
             change_variable = {
                 name = feast_gold_total
-                add = $AMOUNT$_gold_value
+                add = scope:giver.$AMOUNT$_gold_value #Unop Use the giver's value, which is what is paid
             }
             scope:giver = { pay_short_term_gold = { target = scope:recipient gold = $AMOUNT$_gold_value } }
         }
@@ -1280,7 +1280,6 @@ feast_tsagaan_sar_events.0004 = {
                 save_scope_as = artifact_3
             }
         }
-        involved_activity.var:host_var = { save_scope_as = unop_host_var } # Unop: Add this so we do not rely on the involved_activity property that is scope-dependent
     }
 
     # Gift artifact 1
@@ -1742,7 +1741,15 @@ feast_tsagaan_sar_events.0101 = {
                     left_icon = root
                     right_icon = scope:horse_haver
                     pay_short_term_gold = { target = scope:horse_haver gold = medium_gold_value }
-                    scope:horse_haver = { pay_herd = { target = root value = domicile.miniscule_herd_value } }
+                    if = {
+                        limit = { has_domicile = yes }
+                        scope:horse_haver = {
+                            pay_herd = {
+                                target = root
+                                value = domicile.miniscule_herd_value
+                            }
+                        }
+                    }
                     add_character_modifier = {
                         modifier = mpo_horse_ride_modifier
                         years = 3
@@ -1801,7 +1808,15 @@ feast_tsagaan_sar_events.0101 = {
                             CHARACTER = root
                             OPINION = -25
                         }
-                        pay_herd = { target = root value = domicile.miniscule_herd_value }
+                    }
+                    if = {
+                        limit = { has_domicile = yes }
+                        scope:horse_haver = {
+                            pay_herd = {
+                                target = root
+                                value = domicile.miniscule_herd_value
+                            }
+                        }
                     }
                     add_character_modifier = {
                         modifier = mpo_horse_ride_modifier
@@ -2291,10 +2306,7 @@ feast_tsagaan_sar_events.0210 = {
 }
 
 scripted_trigger is_eligible_target_ts_0202 = {
-    OR = {
-        has_relation_rival = root
-        has_relation_nemesis = root
-    }
+    has_relation_rival = root
     NOT = { has_trait = vengeful }
     is_ai = yes
 }
@@ -2587,6 +2599,7 @@ feast_tsagaan_sar_events.0230 = {
                 NOT = { this = root }
                 culture = {
                     OR = {
+                        has_cultural_pillar = heritage_lir_ovus
                         has_cultural_pillar = heritage_khiindai
                         has_cultural_pillar = heritage_khuzic
                     }
@@ -2605,6 +2618,7 @@ feast_tsagaan_sar_events.0230 = {
                     NOT = { this = root }
                     culture = {
                         OR = {
+                            has_cultural_pillar = heritage_lir_ovus
                             has_cultural_pillar = heritage_khiindai
                             has_cultural_pillar = heritage_khuzic
                         }
@@ -2660,6 +2674,7 @@ feast_tsagaan_sar_events.0230 = {
                     }
                     culture = {
                         OR = {
+                            has_cultural_pillar = heritage_lir_ovus
                             has_cultural_pillar = heritage_khiindai
                             has_cultural_pillar = heritage_khuzic
                         }
@@ -3485,18 +3500,18 @@ feast_tsagaan_sar_events.0251 = {
             animation = jockey_gallop
         }
         camera = camera_event_horse_left
-        animation = jockey_walk
+        animation = jockey_walk # always horse
     }
 
     center_portrait = {
         character = scope:horse_rider_1
-        animation = jockey_gallop
+        animation = jockey_gallop # always horse
         camera = camera_event_horse_right
     }
 
     right_portrait = {
         character = scope:horse_rider_2
-        animation = jockey_gallop
+        animation = jockey_gallop # always horse
         camera = camera_event_horse_right
     }
 
@@ -3882,10 +3897,10 @@ feast_tsagaan_sar_events.0252 = {
                 has_character_flag = in_horse_race
                 NOT = { has_character_flag = knocked_horse_race }
             }
-            animation = jockey_gallop
+            animation = jockey_gallop # always horse
         }
         camera = camera_event_horse_left
-        animation = jockey_walk
+        animation = jockey_walk # always horse
     }
 
     center_portrait = {
@@ -3900,9 +3915,9 @@ feast_tsagaan_sar_events.0252 = {
                     }
                 }
             }
-            animation = jockey_gallop
+            animation = jockey_gallop # always horse
         }
-        animation = jockey_walk
+        animation = jockey_walk # always horse
         camera = camera_event_horse_right
     }
 
@@ -3918,9 +3933,9 @@ feast_tsagaan_sar_events.0252 = {
                     }
                 }
             }
-            animation = jockey_gallop
+            animation = jockey_gallop # always horse
         }
-        animation = jockey_walk
+        animation = jockey_walk # always horse
         camera = camera_event_horse_right
     }
 
@@ -4115,13 +4130,13 @@ feast_tsagaan_sar_events.0253 = {
     left_portrait = {
         character = scope:rider_winner
         camera = camera_event_horse_left
-        animation = jockey_victory
+        animation = jockey_victory # always horse
     }
 
     right_portrait = {
         character = scope:rider_loser
         camera = camera_event_horse_right
-        animation = jockey_walk
+        animation = jockey_walk # always horse
     }
 
     # Okay
@@ -4818,10 +4833,7 @@ feast_tsagaan_sar_events.0290 = {
     trigger = {
         in_tsaagan_sar_trigger = yes
         involved_activity.activity_host ?= { government_has_flag = government_is_nomadic }
-        OR = {
-            faith.religion = religion:khuzait_religion
-            faith.religion = religion:guzzic_religion
-        }
+        rite ?= { rite_has_doctrine = tenger_unreformed_faith_doctrine }
         involved_activity = {
             any_attending_character = {
                 NOT = {
@@ -4829,10 +4841,7 @@ feast_tsagaan_sar_events.0290 = {
                 }
                 is_adult = yes
                 is_ai = yes
-                OR = {
-                    faith.religion = religion:khuzait_religion
-                    faith.religion = religion:guzzic_religion
-                }
+                rite ?= { rite_has_doctrine = tenger_unreformed_faith_doctrine }
             }
         }
     }
@@ -4846,10 +4855,7 @@ feast_tsagaan_sar_events.0290 = {
                     }
                     is_adult = yes
                     is_ai = yes
-                    OR = {
-                        faith.religion = religion:khuzait_religion
-                        faith.religion = religion:guzzic_religion
-                    }
+                    rite ?= { rite_has_doctrine = tenger_unreformed_faith_doctrine }
                 }
                 order_by = {
                     value = learning
@@ -5283,7 +5289,10 @@ feast_tsagaan_sar_events.0320 = {
             text = feast_tsagaan_sar_events.0320.a_tt
             involved_activity = {
                 every_attending_character = {
-                    limit = { age >= 50 }
+                    limit = {
+                        age >= 50
+                        this != root
+                    }
                     add_opinion = {
                         target = root
                         modifier = grateful_opinion

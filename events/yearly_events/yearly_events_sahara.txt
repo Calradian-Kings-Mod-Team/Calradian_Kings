@@ -23,12 +23,11 @@ namespace = yearly_saharan
 ##################################################
 
 scripted_trigger valid_faiths_scripted_trigger = {
-	faith = {
-		has_doctrine_parameter = unreformed
-		# OR = {
-			# religion_tag = jawwal_religion
-			religion_tag = aserai_religion
-		# }
+	rite ?= {
+		rite_has_parameter = unreformed
+	}
+	religion ?= {
+		is_in_family = rf_nahasan
 	}
 }
 
@@ -48,7 +47,7 @@ scripted_trigger neighbouring_proselytising_trader_province_scripted_trigger = {
 	faith = {
 		NOR = {
 			religion = { is_in_family = rf_pagan }
-			has_doctrine_parameter = unreformed
+			prev.rite = { rite_has_parameter = unreformed } #Unop: Check rite, not faith (main rite only)
 		}
 	}
 }
@@ -212,7 +211,7 @@ yearly_saharan.0001 = {
 				rite = {
 					NOR = {
 						rite_has_doctrine = doctrine_pluralism_pluralistic
-						rite_is_syncretic_with = { RITE = scope:source_county.location.rite }
+						rite_is_syncretic_with = { RITE = scope:source_county.rite }
 					}
 					# #Not syncretised with Judaism.
 					# AND = {
@@ -300,7 +299,7 @@ yearly_saharan.0002 = {
 			faith = {
 				NOR = {
 					religion = { is_in_family = rf_pagan }
-					has_doctrine_parameter = unreformed
+					prev.rite = { rite_has_parameter = unreformed } #Unop: Check rite, not faith (main rite only)
 				}
 			}
 		}
@@ -584,6 +583,7 @@ yearly_saharan.0005 = {
 			remove_county_modifier = foreign_trader_enclaves_saharan_modifier
 			faith = { save_scope_as = target_county_old_faith }
 			set_county_faith = scope:source_county.faith
+			set_county_rite = scope:source_county.rite
 		}
 	}
 
@@ -702,7 +702,7 @@ scripted_effect pick_nomad-appropriate_county_effect = {
 					multiply = 0.1
 				}
 			}
-			#Weight down higher change_prosperity_progress counties proportionally: both not the focus of the event, and less likely to be accepted by the player.
+			#High prosperity is not the focus and players rarely take it, so we weight those counties down
 			modifier = {
 				add = {
 					value = prosperity_level
@@ -850,7 +850,7 @@ yearly_saharan.0021 = {
 				modifier = enthusiastic_nomad_settlement_saharan_modifier
 				years = 30
 			}
-			set_county_culture = culture:nahrawi
+			set_county_culture = culture:nomad_leader.culture
 		}
 
 		stress_and_fulfillment_impact = { arrogant = minor_stress_impact_gain }
@@ -1039,8 +1039,8 @@ yearly_saharan.0031 = {
 		NOT = { has_character_flag = had_event_yearly_saharan_0031 }
 
 		#Has a state faith that allows for this.
-		faith = {
-			NOT = { has_doctrine_parameter = pacifist }
+		rite = { #Unop: Check rite, not faith (main rite only)
+			NOT = { rite_has_parameter = pacifist } #Unop: Rite check
 		}
 
 		#Has at least one domain county in the Sahel.

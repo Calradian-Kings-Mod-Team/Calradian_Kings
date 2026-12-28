@@ -310,6 +310,20 @@ pilgrimage.0500 = {
 	}
 	cooldown = { years = 10 }
 	trigger = {
+		is_available_healthy_adult = yes
+		#Forbidden from pilgrimages? No pilgrimage for you!
+		rite = { NOT = { rite_has_parameter = forbidden_from_pilgrimage } }
+		#This really should take care of most Hajj/Pilgrim-related trigger checks - if you don't have this trait, you haven't been pilgrimming before
+		NOT = { 
+			has_trait = pilgrim
+			# has_trait = hajjaj
+		}
+		#Only one modifier for _you_
+		NOR = {
+			has_character_modifier = ghost_pilgrimage_promised_modifier
+			has_character_modifier = hajj_promised_modifier
+			has_character_modifier = pilgrimage_promised_modifier
+		}
 		any_close_family_member = {
 			OR = {
 				has_any_good_relationship_with_character_trigger = { CHARACTER = root }
@@ -337,9 +351,6 @@ pilgrimage.0500 = {
 			faith = root.faith
 			has_trait = pilgrim
 		}
-		is_available_healthy_adult = yes
-		#Forbidden from pilgrimages? No pilgrimage for you!
-		rite = { NOT = { rite_has_parameter = forbidden_from_pilgrimage } }
 		faith = {
 			any_holy_site_barony = {
 				pilgrimage_0500_valid_holy_site_trigger = yes
@@ -349,16 +360,6 @@ pilgrimage.0500 = {
 				pilgrimage_0500_valid_holy_site_trigger = yes
 				this != scope:holy_site_check
 			}
-		}
-		#This really should take care of most Hajj/Pilgrim-related trigger checks - if you don't have this trait, you haven't been pilgrimming before
-		NOT = { 
-			has_trait = pilgrim
-		}
-		#Only one modifier for _you_
-		NOR = {
-			has_character_modifier = ghost_pilgrimage_promised_modifier
-			has_character_modifier = hajj_promised_modifier
-			has_character_modifier = pilgrimage_promised_modifier
 		}
 	}
 	immediate = {
@@ -812,11 +813,11 @@ pilgrimage.1100 = {
 	option = { # Sacrifice
 		name = pilgrimage.1100.c
 		trigger = {
-			faith = {
+			rite = { #Unop: Check rite, not faith (main rite only)
 				OR = {
-					has_doctrine = unreformed_faith_doctrine
-					has_doctrine_parameter = gruesome_festivals_active
-					has_doctrine_parameter = human_sacrifice_active
+					rite_has_parameter = unreformed
+					rite_has_parameter = gruesome_festivals_active #Unop: Rite check
+					rite_has_parameter = human_sacrifice_active #Unop: Rite check
 				}
 			}
 			exists = scope:sacrifice_pilgrim
@@ -1356,7 +1357,7 @@ pilgrimage.1110 = {
 				NOT = {
 					faith = { has_doctrine = unreformed_faith_doctrine }
 				}
-				scope:heathen_raider.faith = { has_doctrine_parameter = unreformed }
+				scope:heathen_raider.rite = { rite_has_parameter = unreformed }
 			}
 			text = pilgrimage.1110.b.unreformed
 		}
@@ -1365,9 +1366,9 @@ pilgrimage.1110 = {
 				religion != scope:heathen_raider.religion
 				NAND = {
 					NOT = {
-						faith = { has_doctrine_parameter = unreformed }
+						rite = { rite_has_parameter = unreformed }
 					}
-					scope:heathen_raider.faith = { has_doctrine_parameter = unreformed }
+					scope:heathen_raider.rite = { rite_has_parameter = unreformed }
 				}
 			}
 			text = pilgrimage.1110.b
@@ -1432,9 +1433,9 @@ pilgrimage.1110 = {
 			OR = {
 				AND = {
 					NOT = {
-						faith = { has_doctrine_parameter = unreformed }
+						rite = { rite_has_parameter = unreformed }
 					}
-					scope:heathen_raider.faith = { has_doctrine_parameter = unreformed }
+					scope:heathen_raider.rite = { rite_has_parameter = unreformed }
 				}
 				scope:heathen_raider.religion = root.religion
 			}
@@ -1459,6 +1460,7 @@ pilgrimage.1110 = {
 					scope:heathen_raider = {
 						hidden_effect = { set_character_faith_with_conversion = root.faith }
 						set_character_faith = root.faith
+						set_character_rite = root.rite
 					}
 					add_to_entourage_court_and_activity_effect = { 
 						CHAR_TO_ADD = scope:heathen_raider 
@@ -2850,9 +2852,18 @@ pilgrimage.2004 = {
 			target = scope:potential_friend
 			modifier = divine_blessing_friendship_opinion
 		}
-		add_to_entourage_court_and_activity_effect = { 
-			CHAR_TO_ADD = scope:potential_friend 
-			NEW_COURT_OWNER = root 
+		if = { #Unop Don't poach a spouse, heir, or employed courtier of another ruler
+			limit = {
+				scope:potential_friend = { is_ruler = no }
+				can_recruit_character_to_court_trigger = {
+					RECRUITER = root
+					RECRUITEE = scope:potential_friend
+				}
+			}
+			add_to_entourage_court_and_activity_effect = { 
+				CHAR_TO_ADD = scope:potential_friend 
+				NEW_COURT_OWNER = root 
+			}
 		}
 		hidden_effect = {
 			add_opinion = {
@@ -4447,6 +4458,7 @@ pilgrimage.2021 = {
 					root.faith != this.faith
 				}
 				set_character_faith = root.faith
+				set_character_rite = root.rite
 			}
 		}
 		stress_and_fulfillment_impact = {
@@ -4495,6 +4507,7 @@ pilgrimage.2021 = {
 					root.faith != this.faith
 				}
 				set_character_faith = root.faith
+				set_character_rite = root.rite
 			}
 			add_trait = flagellant
 			increase_wounds_no_death_effect = { REASON = flagellant }
@@ -5113,12 +5126,15 @@ pilgrimage.2050 = {
 				scope:third_pilgrim = { add_to_court_and_entourage_effect = yes }
 				scope:first_pilgrim = {
 					set_character_faith = root.faith
+					set_character_rite = root.rite
 				}
 				scope:second_pilgrim = {
 					set_character_faith = root.faith
+					set_character_rite = root.rite
 				}
 				scope:third_pilgrim = {
 					set_character_faith = root.faith
+					set_character_rite = root.rite
 				}
 			}
 			#Failure
@@ -7121,7 +7137,10 @@ pilgrimage.3003 = {
 	}
 	immediate = {
 		wayfarer_storyteller_fame_effect = { VALUE = roaming_reward_fame_small }
-		scope:naked_preacher = { set_character_faith = root.faith }
+		scope:naked_preacher = {
+			set_character_faith = root.faith
+			set_character_rite = root.rite
+		}
 		add_learning_lifestyle_xp = major_lifestyle_xp
 		add_piety = medium_piety_gain
 	}
@@ -8021,10 +8040,11 @@ pilgrimage.3202 = {
 scripted_trigger pilgrimage_6001_friend_trigger = {
 	is_available_ai_adult = yes
 	faith = root.faith
-	trigger_if = {
-		limit = { faith.religion = religion:aserai_religion }
-		has_trait = drunkard
-	}
+	drinks_alcohol_trigger = yes #Unop Also exclude other alcohol-forbidding faiths
+	# trigger_if = {
+	# 	limit = { faith.religion = religion:aserai_religion }
+	# 	has_trait = drunkard
+	# }
 }
 #Sneaking off to a tavern with your pal
 # by Chad Uhl
@@ -8046,10 +8066,11 @@ pilgrimage.6001 = {
 		has_bp1_dlc_trigger = yes
 		is_location_valid_for_travel_event_on_land = yes
 		current_travel_plan = { next_destination_progress > 0.5 }
-		trigger_if = {
-			limit = { faith.religion = religion:aserai_religion }
-			has_trait = drunkard
-		}
+		drinks_alcohol_trigger = yes #Unop Also exclude other alcohol-forbidding faiths
+		# trigger_if = {
+		# 	limit = { faith.religion = religion:aserai_religion }
+		# 	has_trait = drunkard
+		# }
 		any_relation = {
 			type = friend
 			pilgrimage_6001_friend_trigger = yes
@@ -8080,6 +8101,10 @@ pilgrimage.6001 = {
 		if = {
 			limit = {
 				scope:friend = { is_ruler = no }
+				can_recruit_character_to_court_trigger = { #Unop Don't poach a spouse, heir, or employed courtier of another ruler
+					RECRUITER = root
+					RECRUITEE = scope:friend
+				}
 			}
 			add_to_entourage_court_and_activity_effect = { 
 				CHAR_TO_ADD = scope:friend
@@ -8396,7 +8421,6 @@ pilgrimage.6003 = {
 		custom_tooltip = pilgrimage.6003.b.tt
 		remove_character_flag = in_pilgrimage_event_chain
 		current_travel_plan = { resume_travel_plan = yes }
-		remove_character_flag = in_pilgrimage_event_chain #Unop: Opt-out, clear the flag
 	}
 }
 
@@ -8736,7 +8760,6 @@ pilgrimage.6007 = {
 	right_portrait = {
 		character = scope:6007_healer
 		animation = admiration
-		outfit_tags = { monk_outfit }
 	}
 	cooldown = { years = 10 }
 	trigger = {
@@ -9547,6 +9570,10 @@ pilgrimage.4100 = {
 		position = lower_right_portrait
 		trigger = { exists = scope:badge_to_buy }
 	}
+	trigger = {
+		exists = involved_activity
+		location = involved_activity.activity_location
+	}
 	immediate = {
 		#Find a bystander
 		random_pool_character = {
@@ -9633,7 +9660,7 @@ pilgrimage.4100 = {
 	#No thanks
 	option = {
 		name = pilgrimage.4100.b
-		stress_impact = {
+		stress_and_fulfillment_impact = { #Unop Missed in vanilla's 1.20 conversion from stress_impact
 			greedy = minor_stress_impact_loss
 		}
 		ai_chance = { base = 50 }
@@ -13224,7 +13251,10 @@ pilgrimage.6790 = {
 			has_trait = lifestyle_mystic
 			has_trait = theologian
 		}
-		num_sinful_traits > 0 #you have something to change
+		any_character_trait = { #Unop Only personality sins can be flipped
+			has_trait_category = personality
+			root.rite = { trait_is_sin_rite = prev }
+		}
 		NOT = { has_variable = pilgrimage_6790_var } #once per lifetime
 	}
 	immediate = {
@@ -13663,11 +13693,9 @@ pilgrimage.6800 = {
 		}
 		else_if = {
 			limit = { can_set_relation_friend_trigger = { CHARACTER = scope:holy_site_owner } }
-			scope:holy_site_owner = {
-				set_relation_friend = {
-					reason = friend_holy_site_monk_monk
-					target = scope:bishop_pilgrim
-				}
+			set_relation_friend = {
+				reason = friend_holy_site_monk_monk
+				target = scope:holy_site_owner
 			}
 		}
 		else = {
@@ -13712,7 +13740,10 @@ scripted_effect pilgrimage_6810_friend_effect = {
 		}
 	}
 	else_if = { #if you can't be friends we make them endorse you
-		limit = { exists = scope:my_bishop }
+		limit = { # The caller can be their own bishop
+			exists = scope:my_bishop
+			scope:my_bishop != this
+		}
 		scope:my_bishop = {
 			add_opinion = {
 				target = prev #we use prev so we can use the effect with your heir too
@@ -15035,7 +15066,7 @@ pilgrimage.7000 = {
 	option = {
 		name = pilgrimage.7000.b
 		trigger = { # If it's Pious or Hajj we lower your Gallowsbait
-			has_ep3_dlc_trigger = yes
+			has_playable_adventurer_dlc_trigger = yes
 			has_trait = gallowsbait
 			has_any_gallowsbait_xp_trigger = yes
 			OR = {
@@ -15053,7 +15084,7 @@ pilgrimage.7000 = {
 				}
 			}
 		}
-		if = { # If you are a devoted Pilgrim you lose it entirely
+		if = { # If you are a devoted Pilgrim, and there is not too much left to answer for, you lose it entirely
 			limit = {
 				OR = {
 					AND = {
@@ -15066,6 +15097,7 @@ pilgrimage.7000 = {
 					has_character_flag = perfect_pious_reward
 					has_character_flag = high_pious_reward
 				}
+				notorious_gallowsbait_xp_trigger = no
 			}
 			remove_trait = gallowsbait
 		}

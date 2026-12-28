@@ -310,9 +310,9 @@ nomad_events.0001 = {
 		}
 		hidden_effect = {
 			scope:jealous_courtier = {
-				set_relation_grudge = {
-					target = scope:achmach_scope
-					reason = grudge_too_good
+				set_relation_grudge_effect = { 
+					TARGET = scope:achmach_scope 
+					REASON = grudge_too_good
 				}
 			}
 		}
@@ -735,9 +735,9 @@ nomad_events.0003 = {
 					}
 				}
 				scope:jealous_courtier_2 = {
-					set_relation_grudge = {
-						target = scope:achmach_scope
-						reason = grudge_too_good
+					set_relation_grudge_effect = { 
+					    TARGET = scope:achmach_scope
+					    REASON = grudge_too_good
 					}
 				}
 			}
@@ -2528,12 +2528,12 @@ nomad_events.0120 = {
 	
 	left_portrait = {
 		character = root
-		animation = jockey_walk
+		animation = jockey_walk # always horse
 		camera = camera_event_horse_left
 	}
 	right_portrait = {
 		character = scope:companion
-		animation = horse_surveying
+		animation = horse_surveying # always horse
 		camera = camera_event_horse_left
 	}
 	
@@ -2692,7 +2692,7 @@ nomad_events.0130 = {
 		has_mpo_dlc_trigger = yes
 		government_has_flag = government_is_nomadic
 		is_available_adult = yes
-		domicile = { herd < max_herd } # You are not at your Herd limit
+		domicile ?= { herd < max_herd } # You are not at your Herd limit
 	}
 	
 	immediate = {
@@ -2871,6 +2871,16 @@ nomad_events.0140 = {
 			}
 		}
 		else = {
+			# if = {
+			# 	limit = {
+			# 		has_global_variable = pam_great_schism_decision_taken
+			# 		NOT = { has_global_variable = pam_great_schism_prevented }
+			# 	}
+			# 	faith:catholic = { save_scope_as = western_christian_faith }
+			# }
+			# else = {
+			# 	faith:christian_faith = { save_scope_as = western_christian_faith }
+			# }
 			random_list = {
 				10 = {
 					modifier = {
@@ -2944,6 +2954,7 @@ nomad_events.0140 = {
 						save_scope_as = merchant
 					}
 				}
+				#CK_121 add zendar merchant instead?
 				1 = { # Fallback, rare
 					create_character = {
 						location = root.location
@@ -5119,15 +5130,15 @@ nomad_events.0250 = {
 	
 	option = { # Convert
 		name = nomad_events.0250.a
-		set_character_faith = scope:priest.faith
-		domicile = { set_domicile_faith = scope:priest.faith }
+		set_character_rite = scope:priest.rite
+		domicile = { set_domicile_rite = scope:priest.rite }
 		add_character_modifier = chosen_by_the_heavens_modifier
 		every_held_title = {
 			limit = {
 				tier = tier_county
 				is_landless_type_title = no
 			}
-			set_county_faith = scope:priest.faith
+			set_county_rite = scope:priest.rite
 		}
 		add_piety_level = 1
 		stress_and_fulfillment_impact = {
@@ -5146,8 +5157,8 @@ nomad_events.0250 = {
 			}
 			modifier = {
 				highest_held_title_tier >= tier_kingdom
-				faith = {
-					has_doctrine_parameter = unreformed
+				rite = { #Unop: Check rite, not faith (main rite only)
+					rite_has_parameter = unreformed #Unop: Rite check
 				}
 				factor = 4
 			}
@@ -5160,7 +5171,7 @@ nomad_events.0250 = {
 				factor = 2
 			}
 			modifier = {
-				scope:priest.faith = { has_doctrine_parameter = unreformed }
+				scope:priest.rite = { rite_has_parameter = unreformed } #Unop: Check rite, not faith (main rite only)
 				factor = 0
 			}
 			modifier = { # Non-steppe regions are stickier and convert less freely
@@ -5293,8 +5304,8 @@ scripted_trigger nomad_events_0260_ruler_trigger = {
 		culture = root.capital_county.culture
 		faith = root.faith
 		faith = root.capital_county.faith
-		faith = {
-			has_doctrine_parameter = unreformed
+		rite = { #Unop: Check rite, not faith (main rite only)
+			rite_has_parameter = unreformed #Unop: Rite check
 		}
 	}
 	highest_held_title_tier >= tier_kingdom
@@ -5348,25 +5359,25 @@ nomad_events.0260 = {
 	weight_multiplier = {
 		base = 1
 		modifier = { # Tier instead of Dominance because people outside of the Steppe don't care for that
-			faith = { has_doctrine_parameter = unreformed }
+			rite = { rite_has_parameter = unreformed } #Unop: Check rite, not faith (main rite only)
 			highest_held_title_tier >= tier_kingdom
 			factor = 3
 		}
 		modifier = {
-			faith = { has_doctrine_parameter = unreformed }
+			rite = { rite_has_parameter = unreformed } #Unop: Check rite, not faith (main rite only)
 			current_year > 1065
 			factor = 2
 		}
 		modifier = {
-			faith = { has_doctrine_parameter = unreformed }
+			rite = { rite_has_parameter = unreformed } #Unop: Check rite, not faith (main rite only)
 			current_year > 1150
 			factor = 2
 		}
 		modifier = {
 			is_ai = yes
 			NOT = {
-				faith = {
-					has_doctrine_parameter = unreformed
+				rite = { #Unop: Check rite, not faith (main rite only)
+					rite_has_parameter = unreformed #Unop: Rite check
 				}
 			}
 			factor = 0.1
@@ -5443,15 +5454,15 @@ nomad_events.0260 = {
 	
 	option = { # Convert
 		name = nomad_events.0260.b
-		set_character_faith = scope:priest.faith
-		domicile = { set_domicile_faith = scope:priest.faith }
+		set_character_rite = scope:priest.rite
+		domicile = { set_domicile_rite = scope:priest.rite }
 		add_character_modifier = chosen_by_the_heavens_modifier
 		every_held_title = {
 			limit = {
 				tier = tier_county
 				is_landless_type_title = no
 			}
-			set_county_faith = scope:priest.faith
+			set_county_rite = scope:priest.rite
 		}
 		add_courtier = scope:priest
 		add_piety_level = 1
@@ -5471,8 +5482,8 @@ nomad_events.0260 = {
 			}
 			modifier = {
 				highest_held_title_tier >= tier_kingdom
-				faith = {
-					has_doctrine_parameter = unreformed
+				rite = { #Unop: Check rite, not faith (main rite only)
+					rite_has_parameter = unreformed #Unop: Rite check
 				}
 				factor = 4
 			}
@@ -5501,8 +5512,8 @@ nomad_events.0260 = {
 				factor = 0
 			}
 			modifier = { # Non-steppe regions are stickier and convert less freely
-				faith = {
-					NOT = { has_doctrine_parameter = unreformed }
+				rite = { #Unop: Check rite, not faith (main rite only)
+					NOT = { rite_has_parameter = unreformed } #Unop: Rite check
 				}
 				any_character_situation = {
 					OR = {
@@ -5557,7 +5568,7 @@ nomad_events.0260 = {
 					title = nomad_events.0260.c.tt.failure
 					left_icon = scope:priest
 					add_learning_lifestyle_xp = medium_lifestyle_xp
-					add_prestige = minor_piety_loss # Everyone saw you suck
+					add_prestige = minor_prestige_loss # Everyone saw you suck
 				}
 			}
 		}

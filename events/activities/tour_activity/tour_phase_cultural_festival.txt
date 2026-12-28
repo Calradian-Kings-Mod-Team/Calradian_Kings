@@ -3445,12 +3445,14 @@ cultural_festival.2110 = {
 				any_child = {
 					is_adult = no
 					is_ai = yes
+					has_dog_trigger = no #Unop: A second dog story would share the name and modifiers kept on the owner
 				}
 			}
 			random_child = {
 				limit = {
 					is_adult = no
 					is_ai = yes
+					has_dog_trigger = no #Unop: A second dog story would share the name and modifiers kept on the owner
 				}
 				save_scope_as = my_heir
 			}
@@ -5050,7 +5052,7 @@ cultural_festival.3030 = {
 		remove_treasury_or_gold = minor_treasury_or_gold_value
 		scope:cultural_festival_scope = {
 			add_popular_opinion = 10
-			}
+		}
 		scope:visiting_liege = { trigger_event = cultural_festival.3031 }
 		stress_and_fulfillment_impact = {
 			greedy = minor_stress_impact_gain
@@ -6580,7 +6582,7 @@ cultural_festival.3070 = {
 
 	option = { # pick someone you dislike
 		name = cultural_festival.3070.a
-				scope:rival_jester = {
+		scope:rival_jester = {
 			if = {
 				limit = { has_relation_nemesis = root }
 				set_variable = {
@@ -7165,7 +7167,11 @@ cultural_festival.4000 = { #Liege: You end up in a conversation in a language yo
 					NOT = {
 						is_courtier_of = scope:visiting_liege
 					}
-					is_travelling = no
+					is_travelling = no #Unop: Ensure this character is not already traveling & can join our activity
+					OR = {
+						NOT = { exists = scope:activity }
+						can_join_activity = scope:activity
+					}
 				}
 			}
 			scope:local_translator_scope = {
@@ -7669,7 +7675,7 @@ scripted_effect parade_end_effect = { #rewards for vassal dependent on parade ty
 					years = 5
 				}
 			}
-			dynasty ?= { add_dynasty_prestige = minor_dynasty_prestige_gain }
+			dynasty ?= { add_dynasty_prestige = scope:stop_host_scope.dynasty.minor_dynasty_prestige_gain } #Unop: Fix add_dynasty_prestige gain from culture era
 			if = {
 				limit = { scope:visiting_liege = { has_character_flag = parade_liege_dissatisfaction_flag } }
 				negative_opinion_after_parade_effect = yes
@@ -7691,7 +7697,7 @@ scripted_effect parade_end_effect = { #rewards for vassal dependent on parade ty
 					years = 5
 				}
 			}
-			dynasty ?= { add_dynasty_prestige = minor_dynasty_prestige_gain }
+			dynasty ?= { add_dynasty_prestige = scope:stop_host_scope.minor_dynasty_prestige_gain } #Unop: Fix add_dynasty_prestige gain from culture era
 		}
 		else = {
 			scope:cultural_festival_scope = {
@@ -9016,7 +9022,7 @@ cultural_festival.4301 = { #Liege: Get the gift from vassal and decide to keep i
 			}
 			modifier = {
 				add = 100
-					has_relation_rival = scope:stop_host_scope
+				has_relation_rival = scope:stop_host_scope
 			}
 			modifier = {
 				add = 20
@@ -9092,12 +9098,12 @@ cultural_festival.4302 = { #Liege: Pick the gift for Vassal, mirror of cultural_
 	immediate = {
 		if = {
 			limit = {
-					has_any_artifact = yes
-					any_character_artifact = {
-						category = inventory
-						NOT = { has_variable = historical_unique_artifact }
-						NOT = { has_variable = received_as_cultural_gift } #make sure you don't give back the thing you just got
-						artifact_can_be_gift_to_trigger = { RECIPIENT = scope:stop_host_scope }
+				has_any_artifact = yes
+				any_character_artifact = {
+					category = inventory
+					NOT = { has_variable = historical_unique_artifact }
+					NOT = { has_variable = received_as_cultural_gift } #make sure you don't give back the thing you just got
+					artifact_can_be_gift_to_trigger = { RECIPIENT = scope:stop_host_scope }
 				}
 			}
 			random_character_artifact = {
@@ -9394,7 +9400,7 @@ cultural_festival.4303 = { #Vassal: Get the gift from liege, mirror of cultural_
 			}
 			modifier = {
 				add = 100
-					has_relation_rival = scope:stop_host_scope
+				has_relation_rival = scope:stop_host_scope
 			}
 			modifier = {
 				add = 20

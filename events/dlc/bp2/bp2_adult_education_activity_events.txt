@@ -34,6 +34,10 @@ scripted_trigger adult_education_teacher_would_leave_trigger = {
 	NOT = { # Don't poach player courtiers
 		liege ?= { is_ai = no }
 	}
+	trigger_if = { # Rulers cannot be added as courtiers
+		limit = { is_ruler = yes }
+		liege ?= root
+	}
 	OR = {
 		has_relation_friend = root
 		opinion = {
@@ -138,7 +142,10 @@ bp2_adult_education.0009 = {
 		}
 		name = bp2_adult_education.0009.b
 		hidden_effect = { 
-			current_travel_plan ?= { add_companion = scope:teacher_1 } 
+			if = {
+				limit = { scope:teacher_1 = { is_travelling = no } }
+				current_travel_plan ?= { add_companion = scope:teacher_1 }
+			}
 			if = {
 				limit = {
 					scope:teacher_1.liege != root
@@ -158,7 +165,10 @@ bp2_adult_education.0009 = {
 		}
 		name = bp2_adult_education.0009.c
 		hidden_effect = { 
-			current_travel_plan ?= { add_companion = scope:teacher_2 }
+			if = {
+				limit = { scope:teacher_2 = { is_travelling = no } }
+				current_travel_plan ?= { add_companion = scope:teacher_2 }
+			}
 			if = {
 				limit = {
 					scope:teacher_2.liege != root
@@ -193,11 +203,11 @@ bp2_adult_education.0009 = {
 			scope:activity = {
 				every_attending_character = {
 					limit = {
-						has_variable = {
-							name = teacher_1
-							name = teacher_2
-							name = student_1
-							name = student_2
+						OR = {
+							has_variable = teacher_1
+							has_variable = teacher_2
+							has_variable = student_1
+							has_variable = student_2
 						}
 					}
 					silent_disappearance_ai_if_created_effect = yes
@@ -281,9 +291,15 @@ bp2_adult_education.1000 = {
 		}
 		scope:activity = {
 			any_attending_character = {
-				has_variable = {
-					name = student_1
-					name = student_2
+				OR = {
+					has_variable = student_1
+					has_variable = student_2
+				}
+			}
+			any_attending_character = {
+				OR = {
+					has_variable = teacher_1
+					has_variable = teacher_2
 				}
 			}
 		}
@@ -295,18 +311,18 @@ bp2_adult_education.1000 = {
 			activity_location = { save_scope_as = location }
 			random_attending_character = {
 				limit = {
-					has_variable = {
-						name = student_1
-						name = student_2
+					OR = {
+						has_variable = student_1
+						has_variable = student_2
 					}
 				}
 				save_scope_as = student
 			}
 			random_attending_character = {
 				limit = {
-					has_variable = {
-						name = teacher_1
-						name = teacher_2
+					OR = {
+						has_variable = teacher_1
+						has_variable = teacher_2
 					}
 				}
 				save_scope_as = teacher
@@ -861,10 +877,8 @@ scripted_effect bp2_learn_lithurgical_language_effect = {
 	}
 	else_if = {
 		limit = {
-			OR = {
-				scope:activity.activity_location.county.faith = faith:adenmites
-				scope:activity.activity_location.county.faith = faith:darusan
-				scope:activity.activity_location.county.faith = faith:calradic
+			scope:activity.activity_location.county.rite = {
+				pam_greek_as_liturgical_language_trigger = yes
 			}
 		}
 		learn_language = language_calradic
@@ -887,6 +901,7 @@ scripted_effect bp2_learn_lithurgical_language_effect = {
 		}
 		learn_language = language_kartani
 	}
+	#CK TODO add all cases from GetFaithSacredLanguage where it actually adds different glossary/loc
 }
 
 bp2_adult_education.1011 = {
@@ -913,14 +928,9 @@ bp2_adult_education.1011 = {
 			scope:activity = { has_variable = has_had_event_1012 }
 		}
 		num_of_known_languages <= language_soft_cap
-		OR = {
-			scope:activity.activity_location.county.faith.religion = religion:aserai_religion
-			scope:activity.activity_location.county.faith.religion = religion:surrani_religion
-			scope:activity.activity_location.county.faith = faith:darusan
-			scope:activity.activity_location.county.faith = faith:calradic
-			scope:activity.activity_location.county.faith = faith:aren
-			scope:activity.activity_location.county.faith = faith:qvelgmerti
-			scope:activity.activity_location.county.faith = faith:adenmites
+		# if you have scriptures, you can probably learn something from them
+		scope:activity.activity_location.county.rite ?= {
+			rite_has_doctrine = doctrine_scriptural
 		}
 		trigger_if = {
 			limit = {
@@ -936,10 +946,8 @@ bp2_adult_education.1011 = {
 		}
 		trigger_else_if = {
 			limit = {
-				OR = {
-					scope:activity.activity_location.county.faith = faith:adenmites
-					scope:activity.activity_location.county.faith = faith:darusan
-					scope:activity.activity_location.county.faith = faith:calradic
+				scope:activity.activity_location.county.rite ?= {
+					pam_greek_as_liturgical_language_trigger = yes
 				}
 			}
 			NOT = {	knows_language = language_calradic }
@@ -1612,15 +1620,15 @@ bp2_adult_education.1020 = {
 		scope:activity.activity_location = { geographical_region = world_calradia }
 		scope:activity = {
 			any_attending_character = {
-				has_variable = {
-					name = student_1
-					name = student_2
+				OR = {
+					has_variable = student_1
+					has_variable = student_2
 				}
 			}
 			any_attending_character = {
-				has_variable = {
-					name = teacher_1
-					name = teacher_2
+				OR = {
+					has_variable = teacher_1
+					has_variable = teacher_2
 				}
 			}
 		}
@@ -1635,9 +1643,9 @@ bp2_adult_education.1020 = {
 			activity_location = { save_scope_as = location }
 			random_attending_character = {
 				limit = {
-					has_variable = {
-						name = student_1
-						name = student_2
+					OR = {
+						has_variable = student_1
+						has_variable = student_2
 					}
 				}
 				save_scope_as = student
@@ -1653,9 +1661,9 @@ bp2_adult_education.1020 = {
 			}
 			random_attending_character = {
 				limit = {
-					has_variable = {
-						name = teacher_1
-						name = teacher_2
+					OR = {
+						has_variable = teacher_1
+						has_variable = teacher_2
 					}
 				}
 				save_scope_as = teacher
@@ -2135,9 +2143,9 @@ bp2_adult_education.1040 = {
 					limit = {
 						can_set_relation_rival_trigger = { CHARACTER = scope:teacher_2 }
 					}
-					set_relation_rival = {
-						target = scope:teacher_2
-						reason = rival_grave_insult
+					set_relation_rival_effect = {
+					    TARGET = scope:teacher_2
+					    REASON = rival_grave_insult
 					}
 				}
 			}
@@ -3320,6 +3328,7 @@ bp2_adult_education.1080 = {
 			is_ai = no
 		}
 		set_character_faith = scope:teacher.faith
+		set_character_rite = scope:teacher.rite
 		if = {
 			limit = { 
 				scope:teacher.faith = { has_doctrine = doctrine_monotheist }

@@ -1965,7 +1965,7 @@ ep3_contract_event.0007 = {
 		}
 		change_treasure_type = yes
 		scope:newly_created_artifact = {
-			set_owner = scope:local_1
+			set_owner = root #Unop the player bought the artifact, so it should go to them, not back to the merchant
 		}
 
 		stress_and_fulfillment_impact = {
@@ -2486,6 +2486,12 @@ ep3_contract_event.0011 = {
 							transfer_dog_story_cycle_to_effect = {
 								CHARACTER = scope:task_contract_target
 								STORY = scope:escorted_story
+							}
+						}
+						scope:escorted_story = { #Unop Mark a gifted dog too, as for a cat, so it can't be offered in another A Living Gift contract
+							set_variable = {
+								name = gifted_pet_story
+								value = scope:task_contract_employer
 							}
 						}
 					}
@@ -3501,11 +3507,13 @@ ep3_contract_event.0030 = {
 			# Success.
 			AGENT_1 = agent_thief
 			AGENT_2 = agent_thug
+			AGENT_3 = agent_muscle #Unop: Since vanilla agent 4 & 5 are useless, reorder the agents to all have success first, speed second
 			# Speed.
-			AGENT_3 = agent_infiltrator
-			# Secrecy.
-			AGENT_4 = agent_lookout
-			AGENT_5 = agent_decoy
+			AGENT_4 = agent_infiltrator
+			AGENT_5 = agent_lookout_speed
+			# Secrecy. #Unop: This scheme was probably secret when it was created, then changed to not be secret anymore for unknown reason (since laamp_extra_contract_schemes.0011 is not adding secrecy bonus)
+			#AGENT_4 = agent_lookout
+			#AGENT_5 = agent_decoy
 		}
 		scope:task_contract.scheme = {
 			save_scope_as = scheme
@@ -3730,7 +3738,7 @@ ep3_contract_event.0041 = {
 	#Already paid for my domicile to travel. We're continuing!
 	option = {
 		name = travel_danger_events.1011.c
-		trigger = { 0040_traveling_towards_treasure_with_domicile_trigger = yes }
+		trigger = { 0040_traveling_towards_treasure_without_domicile_trigger = no } #Unop Keep up moving available unless traveling to the treasure location without domicile
 	}
 	after = { remove_variable ?= ep3_laamp_decision_1000_is_excavating }
 }
@@ -5012,7 +5020,7 @@ ep3_contract_event.0082 = {
 		else = {
 			start_travel_plan = {
 				destination = scope:task_contract_destination
-				on_arrival_destinations = all
+				on_arrival_destinations = all_but_last #Unop Don't fire the arrival event again on the return trip
 				on_arrival_event = ep3_contract_event.0083
 			}
 		}
@@ -5033,7 +5041,7 @@ ep3_contract_event.0082 = {
 		else = {
 			start_travel_plan = {
 				destination = scope:task_contract_councillor_liege.capital_province
-				on_arrival_destinations = all
+				on_arrival_destinations = all_but_last #Unop Don't fire the arrival event again on the return trip
 				on_arrival_event = ep3_contract_event.0084
 			}
 		}
@@ -8005,7 +8013,7 @@ ep3_contract_event.0095 = {
 			complete_task_contract = failure_standard
 		}
 		return_home = yes
-		stress_impact = {
+		stress_and_fulfillment_impact = { #Unop Missed in vanilla's 1.20 conversion from stress_impact
 			craven = minor_stress_impact_gain
 			lazy = minor_stress_impact_gain
 			brave = minor_stress_impact_loss

@@ -37,6 +37,9 @@ activity_system.0080 = {
 		character = scope:host
 		animation = personality_honorable
 	}
+	trigger = {
+		exists = involved_activity.activity_host
+	}
 	immediate = {
 		involved_activity.activity_host = { save_scope_as = host }
 	}
@@ -446,6 +449,10 @@ activity_system.0300 = {
 	}
 	lower_right_portrait = scope:war_opponent
 
+	trigger = {
+		exists = involved_activity
+	}
+
 	immediate = {
 		# Save scopes about the activity so they can be passed on to the follow-up event if needed
 		save_scope_as = target_activity_host
@@ -677,8 +684,11 @@ activity_system.0321 = {
 	theme = realm
 
 	left_portrait = {
-		character = scope:host
+		character = root
 		animation = worry
+		trigger = {
+			root != scope:host
+		}
 	}
 	right_portrait = {
 		character = scope:host
@@ -764,7 +774,10 @@ activity_system.0331 = {
 	}
 
 	immediate = {
-		scope:activity.activity_host ?= { save_scope_as = host }
+		scope:activity.activity_host ?= { 
+			save_scope_as = host
+			save_scope_as = new_host #Unop: Scope needed for the portrait above
+		}
 	}
 
 	option = {
@@ -842,6 +855,16 @@ activity_system.0400 = {
 	immediate = {
 		scope:activity.activity_host ?= { save_scope_as = host }
 		current_travel_plan.travel_leader ?= { save_scope_as = travel_leader }
+		if = { #Unop Set unop_days_late
+			limit = { scope:estimated_arrival_diff_days < 0 }
+			save_scope_value_as = {
+				name = unop_days_late
+				value = {
+					value = scope:estimated_arrival_diff_days
+					multiply = -1
+				}
+			}
+		}
 	}
 
 	#Push forward

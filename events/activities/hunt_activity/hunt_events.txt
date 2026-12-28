@@ -1758,36 +1758,36 @@ hunt.1337 = {
 		}
 		else = {
 			scope:activity.activity_location.county.holder = { save_scope_as = barony_holder }
-			}
-			scope:activity.activity_location.county.empire = {
-				random_in_de_jure_hierarchy = {
-					limit = {
-						holder ?= {
-							top_liege = scope:activity.activity_location.county.holder.top_liege
+		}
+		scope:activity.activity_location.county.empire = {
+			random_in_de_jure_hierarchy = {
+				limit = {
+					holder ?= {
+						top_liege = scope:activity.activity_location.county.holder.top_liege
 						any_sub_realm_county = { this = scope:activity.activity_location.county }
 						save_temporary_scope_as = holder_temp
-							OR = {
-								has_relation_friend = root
-								has_relation_lover = root
+						OR = {
+							has_relation_friend = root
+							has_relation_lover = root
 							root = { has_hook = scope:holder_temp }
-								opinion = {
-									target = root
-									value >= 50
-								}
+							opinion = {
+								target = root
+								value >= 50
 							}
 						}
 					}
+				}
 				holder = { save_scope_as = favor_to_call_in }
-				}
-			}
-			if = {
-				limit = {
-					exists = scope:favor_to_call_in
-					scope:favor_to_call_in != scope:barony_holder
-				}
-				scope:favor_to_call_in = { save_scope_as = center_portrait }
 			}
 		}
+		if = {
+			limit = {
+				exists = scope:favor_to_call_in
+				scope:favor_to_call_in != scope:barony_holder
+			}
+			scope:favor_to_call_in = { save_scope_as = center_portrait }
+		}
+	}
 
 	option = { # Call in favor
 		name = hunt.1337.a
@@ -3027,8 +3027,8 @@ hunt.0550 = {
 					has_activity_option = {
 						category = special_type
 						option = hunt_type_falconry
+					}
 				}
-			}
 			}
 			animation = hunting_falcon
 		}
@@ -5708,8 +5708,8 @@ hunt.1015 = {
 		animation = shock
 	}
 
-	immediate = {		
-	scope:murder_target = {
+	immediate = {
+		scope:murder_target = {
 			increase_wounds_effect = { REASON = hunting_mistakenly_shot }
 		}
 		hunt_activity_random_interest_participant_effect = {
@@ -10650,24 +10650,24 @@ hunt.2001 = {
 
 	immediate = {
 		hidden_effect = {
-					random_pool_guest = {
-						limit = { 
-							is_lowborn = yes
-							has_trait = lifestyle_hunter
+			random_pool_guest = {
+				limit = {
+					is_lowborn = yes
+					has_trait = lifestyle_hunter
+				}
+				weight = {
+					base = 1
+					modifier = {
+						factor = 2
+						has_trait_xp = {
+							trait = lifestyle_hunter
+							track = falconer
+							value >= 25
 						}
-						weight = {
-							base = 1
-							modifier = {
-								factor = 2
-								has_trait_xp = {
-									trait = lifestyle_hunter
-									track = falconer
-									value >= 25
-								}
-							}
-						}
-						save_scope_as = falcon_salesman
 					}
+				}
+				save_scope_as = falcon_salesman
+			}
 			if = {
 				limit = {
 					NOT = { exists = scope:falcon_salesman }
@@ -13001,7 +13001,7 @@ hunt.4003 = {
 					}
 					hidden_effect = {
 						hunter_progress_point_gain_effect = { CHANGE = 1 RANDOM_CHANGE = 1 } #Gives points towards ranking up the Hunter Lifestyle
-				}
+					}
 					stress_and_fulfillment_impact = {
 						just = minor_stress_impact_loss
 						vengeful = minor_stress_impact_gain
@@ -13053,7 +13053,7 @@ hunt.4003 = {
 						modifier = hunt_punished_locals_modifier
 						years = 10
 					}
-					}
+				}
 				root = {
 					stress_and_fulfillment_impact = {
 						forgiving = minor_stress_impact_gain
@@ -13252,7 +13252,7 @@ hunt.4003 = {
 #######################
 
 scripted_trigger can_eat_boar_trigger = {
-	NOT = { culture = { has_cultural_tradition = tradition_vegetarianism } }
+	is_vegetarian_trigger = no #Unop: Also exclude faiths that forbid meat
 	NAND = {
 		scope:activity.var:animal_type = flag:boar
 		faith = {
@@ -15059,25 +15059,25 @@ hunt.4900 = {
 				}				
 				if = {
 					limit = { scope:host = { is_alive = yes } }
-				scope:activity = {
-					add_activity_log_entry = {
-						key = hunt_rampage_fought_log
-						score = 25
-						tags = { random bad }
-						character = root
-						target = scope:similar_participant
+					scope:activity = {
+						add_activity_log_entry = {
+							key = hunt_rampage_fought_log
+							score = 25
+							tags = { random bad }
+							character = root
+							target = scope:similar_participant
 
-						#Effect
-						root = {
-							if = {
-								limit = { is_alive = yes }
-								hunt_friendly_intent_effect = {
-									TARGET = scope:similar_participant
-									REASON = lover_hunt_saved_from_rampaging_animal
-								}
-								stress_and_fulfillment_impact = {
-									craven = medium_stress_impact_gain
-								}
+							#Effect
+							root = {
+								if = {
+									limit = { is_alive = yes }
+									hunt_friendly_intent_effect = {
+										TARGET = scope:similar_participant
+										REASON = lover_hunt_saved_from_rampaging_animal
+									}
+									stress_and_fulfillment_impact = {
+										craven = medium_stress_impact_gain
+									}
 								}
 							}
 						}
@@ -17665,7 +17665,10 @@ hunt.4012 = {
 			exists = scope:activity.var:hunt_outcome_random
 		}
 		trigger_else = {
-			NOT = { exists = scope:activity.var:hunt_outcome_random }
+			OR = { #Unop the first pulse's effect sets hunt_outcome_random before this fires
+				NOT = { exists = scope:activity.var:hunt_outcome_random }
+				exists = scope:activity.var:unop_hunt_first_pulse
+			}
 		}
 	}
 
@@ -17762,6 +17765,12 @@ hunt.4012 = {
 						scope:activity = { set_variable = hunt_4013 } # First Legendary hunt
 					}
 					else = {
+						scope:activity = { #Unop let hunt.4013 fire during a regular hunt only after this event
+							set_variable = {
+								name = unop_hunt_4013_regular
+								days = 5
+							}
+						}
 						hunt_activity_success_change_effect = { CHANGE = decrease_medium }
 						trigger_event = {
 							id = hunt.4013
@@ -17866,6 +17875,9 @@ hunt.4013 = {
 					has_activity_option = { category = special_type option = hunt_type_legendary }
 				}
 				exists = scope:activity.var:hunt_4013 # First Legendary hunt
+			}
+			trigger_else = { #Unop during a regular hunt, only after hunt.4012
+				exists = scope:activity.var:unop_hunt_4013_regular
 			}
 		}
 		NOT = {
@@ -19207,9 +19219,9 @@ hunt.4015 = {
 						this != scope:lover_participant
 						save_temporary_scope_as = lover_check_2
 						scope:lover_participant = {
-						any_secret = {
-							type = secret_lover
-							NOT = { is_known_by = root }
+							any_secret = {
+								type = secret_lover
+								NOT = { is_known_by = root }
 								secret_target = scope:lover_check_2
 							}
 						}
@@ -19221,7 +19233,7 @@ hunt.4015 = {
 					random_secret = {
 						type = secret_lover
 						limit = {
-						secret_target = scope:second_lover_participant
+							secret_target = scope:second_lover_participant
 							NOT = { is_known_by = root }
 						}
 						save_scope_as = secret
@@ -20557,7 +20569,7 @@ hunt.4500 = {
 			modifier = hunt_urge_for_pilgrim_badges_modifier
 			years = 5
 		}
-		stress_impact = {
+		stress_and_fulfillment_impact = { #Unop Missed in vanilla's 1.20 conversion from stress_impact
 			base = minor_stress_impact_gain
 		}
 		ai_chance = {
@@ -20567,7 +20579,7 @@ hunt.4500 = {
 	#That's nice, dear
 	option = {
 		name = hunt.4500.d
-		stress_impact = {
+		stress_and_fulfillment_impact = { #Unop Missed in vanilla's 1.20 conversion from stress_impact
 			base = medium_stress_impact_loss
 			ambitious = minor_stress_impact_gain
 		}

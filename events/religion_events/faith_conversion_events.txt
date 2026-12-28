@@ -26,7 +26,7 @@ faith_conversion.0001 = {
 				limit = {
 					capital_county.clerical_region_title ?= {
 						holder ?= {
-							capital_county = scope:converted_ruler_capital
+							capital_county ?= scope:converted_ruler_capital
 							faith = root.faith
 							rite != root.rite
 							NOR = {
@@ -81,6 +81,15 @@ faith_conversion.0006 = {
 
 	immediate = {
 		capital_county = { set_county_rite = root.rite }
+		if = { #Unop A reform moves the reformer's whole domain into the new faith, not just the capital
+			limit = {
+				scope:old_faith = { has_doctrine_parameter = unreformed }
+			}
+			unop_convert_old_faith_domain_counties_effect = {
+				OLD_FAITH = scope:old_faith
+				RITE = root.rite
+			}
+		}
 	}
 }
 
@@ -94,6 +103,41 @@ faith_conversion.0002 = {
 				faith.religion != scope:old_faith.religion
 			}
 			remove_trait = pilgrim
+		}
+		if = { #Unop Holy sites visited as another faith count for the new one only if they are its holy sites too
+			limit = { has_variable_list = visited_unique_holy_sites_list }
+			set_variable = {
+				name = visited_unique_holy_sites_count
+				value = 0
+			}
+			every_in_list = {
+				variable = visited_unique_holy_sites_list
+				if = {
+					limit = {
+						barony ?= { is_holy_site_of = root.faith }
+					}
+					root = {
+						change_variable = {
+							name = visited_unique_holy_sites_count
+							add = 1
+						}
+					}
+				}
+				else = {
+					save_temporary_scope_as = unop_visited_holy_site
+					root = {
+						remove_list_variable = {
+							name = visited_unique_holy_sites_list
+							target = scope:unop_visited_holy_site
+						}
+					}
+				}
+			}
+			if = {
+				limit = { var:visited_unique_holy_sites_count = 0 }
+				clear_variable_list = visited_unique_holy_sites_list
+				remove_variable = visited_unique_holy_sites_count
+			}
 		}
 		if = {
 			limit = {
@@ -148,7 +192,7 @@ faith_conversion.0002 = {
 			limit = {
 				rite = {
 					OR = {
-						rite_has_tenet = tenet_bhakti
+						rite_has_parameter = select_personal_god_active
 						religion != scope:old_faith.religion
 					}
 				}
@@ -165,15 +209,39 @@ faith_conversion.0002 = {
 			remove_character_modifier = bhakti_sturgian_generic_yarylja
 
 		}
+		if = {
+			limit = {
+				has_variable = pam_chose_patron_saint_var
+				rite = {
+					OR = {
+						NOT = {
+							has_at_least_tenet_status = {
+								tenet = tenet_dulia
+								status = permitted
+							}
+						}
+						religion != scope:old_faith.religion
+					}
+				}
+			}
+			remove_character_modifier = ck_patron_saint_rhovanis
+			remove_character_modifier = ck_patron_saint_surmarys
+			remove_character_modifier = ck_patron_saint_aerilia
+			remove_character_modifier = ck_patron_saint_zeona
+			remove_character_modifier = ck_patron_saint_phaera
+			remove_character_modifier = ck_patron_saint_pator
+			remove_character_modifier = ck_patron_saint_echerion
+			remove_character_modifier = ck_patron_saint_zumerias
+		}
 		# No Friday prayer shenanigans unless you're involved in the Sunni caliphal drama.
 		## Friday prayers would absolutely happen for others but these modifiers are currently tied heavily to the struggle.
 		## Remove insubordination if you leave Islam.
-		if = {
-			limit = {
-				NOT = { faith.religion = religion:aserai_religion }
-			}
-			remove_character_modifier = fp3_name_read_in_friday_prayer_modifier
-		}
+		# if = {
+		# 	limit = {
+		# 		NOT = { faith.religion = religion:aserai_religion }
+		# 	}
+		# 	remove_character_modifier = fp3_name_read_in_friday_prayer_modifier
+		# }
 		## Remove subordination.
 		### Special use-case because you might convert faith within the various ones that consider the caliph to be their HoF, in which case it'd stay.
 		# No Sunni Caliphate
@@ -255,6 +323,7 @@ faith_conversion.0004 = {
 		rite = {
 			rite_has_doctrine = doctrine_theocracy_lay_clergy
 		}
+		theocratic_lay_clergy_trigger = no
 	}
 
 	immediate = {
@@ -434,6 +503,30 @@ faith_conversion.1001 = {
 				scope:template_priest = {
 					add_character_flag = need_priest_outfit
 				}
+			}
+		}
+		if = {
+			limit = {
+				scope:old_faith.religion ?= {
+					NOT = { this = religion:christianity_religion }
+				}
+				scope:new_faith.religion = religion:christianity_religion
+				any_character_situation = { this = situation:the_christian_church }
+			}
+			show_as_tooltip = {
+				situation:the_christian_church ?= { add_manual_participant = prev }
+			}
+		}
+		else_if = {
+			limit = {
+				scope:old_faith.religion ?= religion:christianity_religion
+				scope:new_faith.religion != religion:christianity_religion
+				NOT = {
+					any_character_situation = { this = situation:the_christian_church }
+				}
+			}
+			show_as_tooltip = {
+				situation:the_christian_church ?= { remove_manual_participant = prev }
 			}
 		}
 	}

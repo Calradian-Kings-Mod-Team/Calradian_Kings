@@ -268,6 +268,7 @@ scripted_effect select_special_tier_move_effect = {
 							NOR = {
 								has_trait = peasant_leader
 								government_has_flag = government_is_republic
+								government_has_flag = government_is_merchant
 							}
 						}
 					}
@@ -278,6 +279,7 @@ scripted_effect select_special_tier_move_effect = {
 							NOR = {
 								has_trait = peasant_leader
 								government_has_flag = government_is_republic
+								government_has_flag = government_is_merchant
 							}
 						}
 					}
@@ -711,8 +713,8 @@ scripted_effect select_special_tier_move_effect = {
 			trigger = {
 				NOT = { exists = local_var:combat_move_wrath_of_highgod_flag }
 				has_trait = zealous
-				faith = {
-					NOT = { has_doctrine_parameter = holy_wars_forbidden }
+				rite = { #Unop: Check rite, not faith (main rite only)
+					NOT = { rite_has_parameter = holy_wars_forbidden } #Unop: Rite check
 				}
 				# Block special moves twice in a row.
 				NOR = {
@@ -2252,10 +2254,10 @@ scripted_effect finalise_combat_results_effect = {
 					OR = {
 						faith = {
 							OR = {
-								has_doctrine_parameter = conquest_cb_enabled
-								has_doctrine_parameter = invasion_cb_enabled
+								#has_doctrine_parameter = conquest_cb_enabled #Unop: Moved to the rite check below
+								#has_doctrine_parameter = invasion_cb_enabled
 								has_doctrine_parameter = great_holy_wars_active_if_reformed
-								has_doctrine_parameter = cheaper_holy_wars_active
+								#has_doctrine_parameter = cheaper_holy_wars_active
 								has_doctrine_parameter = great_holy_wars_active
 							}
 						}
@@ -2263,6 +2265,9 @@ scripted_effect finalise_combat_results_effect = {
 							OR = {
 								rite_has_parameter = warmonger
 								rite_has_parameter = clergy_can_fight
+								rite_has_parameter = conquest_cb_enabled #Unop: Moved from the faith check above, the faith only sees its main rite
+								rite_has_parameter = invasion_cb_enabled #Unop: Moved from the faith check above
+								rite_has_parameter = cheaper_holy_wars_active #Unop: Moved from the faith check above
 							}
 						}
 					}
@@ -2426,10 +2431,7 @@ scripted_effect finalise_combat_results_effect = {
 			#Beating your rival means additional glory gain
 			if = {
 				limit = {
-					OR = {
-						has_relation_rival = scope:sc_loser
-						has_relation_nemesis = scope:sc_loser
-					}
+					has_relation_rival = scope:sc_loser
 				}
 				accolade = { add_glory = minor_glory_gain }
 			}
@@ -8165,7 +8167,7 @@ single_combat.0021 = {
 		calculate_injury_risks_effect = yes
 		if = {
 			limit = {
-				NOT = { exists = scope:sc_finished }
+				NOT = { scope:sc_finished ?= yes }
 				scope:sc_defender.var:current_round > 1
 			}
 			# Check scope:sc_attacker to see if they can injure themselves due to having more risk than success.
@@ -8221,7 +8223,7 @@ single_combat.0021 = {
 		}
 		# If we now have a victor, work out the cleanup.
 		if = {
-			limit = { exists = scope:sc_finished }
+			limit = { scope:sc_finished ?= yes }
 			finalise_combat_results_effect = yes
 		}
 		# If we don't, and this round is at or over the round_cap_limit, enter into sudden death.
@@ -9725,7 +9727,12 @@ single_combat.0031 = {
 				}
 			}
 			scope:sc_loser = {
-				set_designated_heir = scope:sc_victor
+				if = {
+					limit = {
+						scope:sc_victor = { is_child_of = scope:sc_loser } # the effect only accepts children, the rowdy relative can be a sibling
+					}
+					set_designated_heir = scope:sc_victor
+				}
 				remove_character_flag = duelling_defecting_family_flag
 			}
 		}

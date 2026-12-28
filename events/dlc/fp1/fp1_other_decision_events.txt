@@ -48,11 +48,11 @@ scripted_trigger gruesome_festivals_available_impressable_clergy = {
 	government_has_flag = government_is_theocracy
 }
 
-scripted_trigger dislikes_humsac_trigger = {
+scripted_trigger dislikes_humsac_trigger = { #Unop: Check rite, not faith (main rite only)
 	NOR = {
-		has_doctrine_parameter = flower_war_cb_active
-		has_doctrine_parameter = human_sacrifice_active
-		has_doctrine_parameter = gruesome_festivals_active
+		rite_has_parameter = flower_war_cb_active #Unop: Rite check
+		rite_has_parameter = human_sacrifice_active #Unop: Rite check
+		rite_has_parameter = gruesome_festivals_active #Unop: Rite check
 	}
 }
 
@@ -252,11 +252,6 @@ fp1_other_decisions.0003 = {
 		involved_activity = { save_scope_as = activity }
 		# Get the party (audibly) started.
 		play_music_cue = "mx_cue_banquet"
-		
-		if = { #Unop: Since the HoF can change between this event (as the death of a spiritual HoF will re-roll it instantly) and all the sub-events, we need to keep track of the sacrificed HoF 
-			limit = { exists = scope:blotter.faith.religious_head }
-			scope:blotter.faith.religious_head = { save_scope_as = blotter_hof }
-		}
 
 		scope:blotter.faith.religious_head ?= { save_scope_as = blotter_hof }
 
@@ -405,7 +400,7 @@ fp1_other_decisions.0003 = {
 						}
 						## And are you actually humsac'ing your *OWN* HoF?
 						if = {
-							limit = { scope:blotter.faith.religious_head ?= scope:unlucky_guest }
+							limit = { scope:blotter_hof ?= scope:unlucky_guest } #Unop: Use the saved HoF, as a spiritual HoF is re-rolled instantly on death
 							# Inform players that they're an abysmal, abysmal faith adherent.
 							every_player = {
 								limit = {
@@ -432,65 +427,41 @@ fp1_other_decisions.0003 = {
 						# Cannibalist Germanic pagans will hang them, then eat them.
 						trigger_event = fp1_other_decisions.1000
 						if = {
-								limit = { #Unop: Use the new scopes to ensure the sacrificed HoF was your HoF
-									exists = scope:blotter_hof
-									scope:blotter_hof = scope:unlucky_guest 
-								}	
-							# Inform players that they're an abysmal, abysmal faith adherent.
-							every_player = {
-								limit = {
-									this != scope:blotter
-									faith = scope:unlucky_guest.faith
-								}
-								trigger_event = fp1_other_decisions.0023
-							}
-							# Update scope:blotter's HumSac'd HoFs kill tally manually, since we're not going through the usual effect.
-								scope:blotter = { #Unop: This wasn't scoped to the activity host (since we are in the activity scope)
-							add_to_variable_list = {
-								name = humsacd_hofs
-								target = scope:unlucky_guest.faith
-							}
-							# And tell scope:blotter they dun goofed.
-							trigger_event = {
-								id = fp1_other_decisions.0024
-								# We give it a day's delay, since they _might_ have taken a conversion option in the event itself, in which case the follow-up event is invalid.
-								days = 1
-								}
+							limit = { sacrifice_method_hang_n_fang_trigger = yes }
+							# ep5_12_would_you_like_fries_with_that_check_effect = {
+							# 	VICTIM = scope:unlucky_guest
+							# 	EATER = scope:blotter
+							# }
+							death = {
+								killer = scope:blotter
+								death_reason = death_ritually_hung_then_eaten
 							}
 						}
-						# How exactly do they die?
-						scope:unlucky_guest = {
-							# Cannibalist Germanic pagans will hang them, then eat them.
-							trigger_event = fp1_other_decisions.1000
-							if = {
-								limit = { sacrifice_method_hang_n_fang_trigger = yes }
-								death = {
-									killer = scope:blotter
-									death_reason = death_ritually_hung_then_eaten
-								}
+						# All other Germanic pagans will hang them.
+						else_if = {
+							limit = { sacrifice_method_eat_em_trigger = yes }
+							# ep5_12_would_you_like_fries_with_that_check_effect = {
+							# 	VICTIM = scope:unlucky_guest
+							# 	EATER = scope:blotter
+							# }
+							death = {
+								killer = scope:blotter
+								death_reason = death_ritually_eaten
 							}
-							# All other Germanic pagans will hang them.
-							else_if = {
-								limit = { sacrifice_method_eat_em_trigger = yes }
-								death = {
-									killer = scope:blotter
-									death_reason = death_ritually_eaten
-								}
+						}
+						# All other cannibals will just eat them.
+						else_if = {
+							limit = { sacrifice_method_hang_em_trigger = yes }
+							death = {
+								killer = scope:blotter
+								death_reason = death_ritually_hung
 							}
-							# All other cannibals will just eat them.
-							else_if = {
-								limit = { sacrifice_method_hang_em_trigger = yes }
-								death = {
-									killer = scope:blotter
-									death_reason = death_ritually_hung
-								}
-							}
-							# Fallback deaths go here; variants should be added above this point.
-							else = {
-								death = {
-									killer = scope:blotter
-									death_reason = death_sacrificed_to_gods
-								}
+						}
+						# Fallback deaths go here; variants should be added above this point.
+						else = {
+							death = {
+								killer = scope:blotter
+								death_reason = death_sacrificed_to_gods
 							}
 						}
 					}
@@ -560,20 +531,20 @@ fp1_other_decisions.0003 = {
 						## Grabbing all sub-realm characters who dislike HumSac.
 						every_courtier_or_guest = {
 							limit = {
-								faith = { dislikes_humsac_trigger = yes }
+								rite = { dislikes_humsac_trigger = yes } #Unop: Check rite, not faith (main rite only)
 							}
 							add_to_list = unhappified_character_subjects_list
 						}
 						every_vassal_or_below = {
 							limit = {
-								faith = { dislikes_humsac_trigger = yes }
+								rite = { dislikes_humsac_trigger = yes } #Unop: Check rite, not faith (main rite only)
 							}
 							add_to_list = unhappified_character_subjects_list
 						}
 						## Then all sub-realm counties.
 						every_sub_realm_county = {
 							limit = {
-								faith = { dislikes_humsac_trigger = yes }
+								rite = { dislikes_humsac_trigger = yes } #Unop: Check rite, not faith (main rite only)
 							}
 							add_to_list = unhappified_title_subjects_list
 						}
@@ -792,10 +763,7 @@ fp1_other_decisions.0003 = {
 					list = happified_title_subjects_list
 					custom = fp1_other_decisions.0003.happy_titles_list
 					remove_county_modifier = held_grand_sacrifice_fp1_modifier
-					add_county_modifier = {
-						modifier = commoners_grand_sacrifice_fp1_modifier
-						years = 7
-					}
+					add_popular_opinion = 15
 				}
 			}
 		}
@@ -883,10 +851,7 @@ fp1_other_decisions.0003 = {
 					list = happified_title_subjects_list
 					custom = fp1_other_decisions.0003.happy_titles_list
 					remove_county_modifier = held_grand_sacrifice_fp1_modifier
-					add_county_modifier = {
-						modifier = commoners_grand_sacrifice_fp1_modifier
-						years = 10
-					}
+					add_popular_opinion = 15
 				}
 			}
 		}
@@ -1550,10 +1515,10 @@ fp1_other_decisions.0012 = {
 			}
 			custom = fp1_other_decisions.0012.b.all_decliners_list
 			hidden_effect = { #Unop: Made this an hidden_effect to have a better tooltip in the event option
-			progress_towards_rival_effect = {
-				REASON = rival_blotter_declined
-				CHARACTER = scope:blotter
-				OPINION = -30
+				progress_towards_rival_effect = {
+					REASON = rival_blotter_declined
+					CHARACTER = scope:blotter
+					OPINION = -30
 				}
 			}
 			#Unop: Both this is made to show opinion loss & rivalry on each characters 
@@ -1664,7 +1629,7 @@ fp1_other_decisions.0021 = {
 		first_valid = {
 			triggered_desc = {
 				trigger = {
-					faith = { has_doctrine_parameter = holy_wars_forbidden }
+					rite = { rite_has_parameter = holy_wars_forbidden } #Unop: Check rite, not faith (main rite only)
 				}
 				desc = fp1_other_decisions.0021.desc.disallows_holy_wars
 			}
@@ -1711,7 +1676,7 @@ fp1_other_decisions.0021 = {
 		if = {
 			limit = {
 				NOT = {
-					scope:sacrificed_hof.faith = { has_doctrine_parameter = holy_wars_forbidden }
+					scope:sacrificed_hof.rite = { rite_has_parameter = holy_wars_forbidden } #Unop: Check rite, not faith (main rite only)
 				}
 			}
 			custom_tooltip = fp1_other_decisions.0021.cheaper_holy_wars.tt
@@ -1735,7 +1700,7 @@ fp1_other_decisions.0022 = {
 		first_valid = {
 			triggered_desc = {
 				trigger = {
-					scope:sacrificed_hof.faith = { has_doctrine_parameter = holy_wars_forbidden }
+					scope:sacrificed_hof.rite = { rite_has_parameter = holy_wars_forbidden } #Unop: Check rite, not faith (main rite only)
 				}
 				desc = fp1_other_decisions.0022.desc.disallows_holy_wars
 			}
@@ -1781,14 +1746,14 @@ fp1_other_decisions.0022 = {
 	option = {
 		name = {
 			trigger = {
-				scope:sacrificed_hof.faith = { has_doctrine_parameter = holy_wars_forbidden }
+				scope:sacrificed_hof.rite = { rite_has_parameter = holy_wars_forbidden } #Unop: Check rite, not faith (main rite only)
 			}
 			text = fp1_other_decisions.0022.a.pacifists
 		}
 		name = {
 			trigger = {
 				NOT = {
-					scope:sacrificed_hof.faith = { has_doctrine_parameter = holy_wars_forbidden }
+					scope:sacrificed_hof.rite = { rite_has_parameter = holy_wars_forbidden } #Unop: Check rite, not faith (main rite only)
 				}
 				has_trait = craven
 			}
@@ -1797,7 +1762,7 @@ fp1_other_decisions.0022 = {
 		name = {
 			trigger = {
 				NOR = {
-					scope:sacrificed_hof.faith = { has_doctrine_parameter = holy_wars_forbidden }
+					scope:sacrificed_hof.rite = { rite_has_parameter = holy_wars_forbidden } #Unop: Check rite, not faith (main rite only)
 					has_trait = craven
 				}
 			}
@@ -1808,7 +1773,7 @@ fp1_other_decisions.0022 = {
 		if = {
 			limit = {
 				NOT = {
-					scope:sacrificed_hof.faith = { has_doctrine_parameter = holy_wars_forbidden }
+					scope:sacrificed_hof.rite = { rite_has_parameter = holy_wars_forbidden } #Unop: Check rite, not faith (main rite only)
 				}
 			}
 			custom_tooltip = fp1_other_decisions.0021.cheaper_holy_wars.tt
@@ -2261,7 +2226,7 @@ fp1_other_decisions.0101 = {
 			add_treasury = var:raise_stele_refund
 		}
 		else = {
-		add_gold = var:raise_stele_refund
+			add_gold = var:raise_stele_refund
 		}
 		# Clear the cooldown.
 		remove_decision_cooldown = raise_stele_decision
@@ -2585,7 +2550,7 @@ fp1_other_decisions.0111 = {
 				}
 			}
 		}
-		## Promotion stelae want stele-valid areas with high change_prosperity_progress.
+		## Promotion stelae want stele-valid areas with high prosperity.
 		else_if = {
 			limit = { scope:stele_type = flag:promotion }
 			ordered_in_list = {

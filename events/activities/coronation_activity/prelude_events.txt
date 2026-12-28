@@ -263,10 +263,18 @@ scripted_effect prelude_events_0010_screw_over_guest_effect = {
 		}
 	}
 	else = {
-		scope:leader = {
-			create_faction = {
-				type = peasant_faction
-				target = scope:guest
+		scope:guest.capital_county ?= {
+			if = {
+				limit = {
+					can_title_create_faction = {
+						type = peasant_faction
+						target = scope:guest
+					}
+				}
+				title_create_faction = {
+					type = peasant_faction
+					target = scope:guest
+				}
 			}
 		}
 	}
@@ -999,11 +1007,8 @@ scripted_trigger prelude_events_0030_appropriate_guest = {
 	this != root
 	this != scope:host
 	OR = {
-		has_relation_soulmate = root
 		has_relation_lover = root
-		has_relation_best_friend = root
 		has_relation_friend = root
-		has_relation_blood_brother = root
 		has_relation_crush = root
 	}
 }
@@ -1040,8 +1045,8 @@ prelude_events.0030 = {
 	cooldown = { years = 5 }
 
 	trigger = {
-		this != involved_activity.activity_host
-		involved_activity = {
+		involved_activity ?= {
+			activity_host != root
 			any_attending_character = {
 				prelude_events_0030_appropriate_guest = yes
 			}
@@ -1317,7 +1322,6 @@ scripted_trigger prelude_events_0040_appropriate_guest = {
 	this != scope:host
 	mother ?= { this != root.mother }
 	OR = {
-		has_relation_nemesis = root
 		has_relation_rival = root
 		has_relation_potential_rival = root
 		has_relation_bully = root
@@ -1351,8 +1355,8 @@ prelude_events.0040 = {
 	cooldown = { years = 5 }
 
 	trigger = {
-		this != involved_activity.activity_host
-		involved_activity = {
+		involved_activity ?= {
+			activity_host != root
 			any_attending_character = {
 				prelude_events_0040_appropriate_guest = yes
 			}
@@ -1393,14 +1397,14 @@ prelude_events.0040 = {
 		trigger = {
 			any_scheme = {
 				is_hostile = yes
-				scheme_target_character = scope:guest
+				scheme_target_character ?= scope:guest
 			}
 		}
 		reason = hostile_scheme
 		random_scheme = {
 			limit = {
 				is_hostile = yes
-				scheme_target_character = scope:guest
+				scheme_target_character ?= scope:guest
 			}
 			add_scheme_modifier = {
 				type = massive_extra_success_chance_modifier
@@ -1515,7 +1519,7 @@ prelude_events.0040 = {
 			NOT = {
 				any_scheme = {
 					is_hostile = yes
-					scheme_target_character = scope:guest
+					scheme_target_character ?= scope:guest
 				}
 			}
 		}
@@ -1535,7 +1539,7 @@ prelude_events.0040 = {
 				random_scheme = {
 					limit = {
 						scheme_type = murder
-						scheme_target_character = scope:guest
+						scheme_target_character ?= scope:guest
 					}
 					add_scheme_modifier = {
 						type = extra_success_chance_modifier
@@ -1655,8 +1659,8 @@ prelude_events.0050 = {
 	cooldown = { years = 5 }
 
 	trigger = {
-		this != involved_activity.activity_host
-		involved_activity = {
+		involved_activity ?= {
+			activity_host != root
 			any_attending_character = {
 				prelude_events_0050_family_member = yes
 			}
@@ -2343,6 +2347,12 @@ scripted_trigger prelude_events_0080_appropriate_guest = {
 			value >= 25
 		}
 	}
+	trigger_if = {
+		limit = {
+			root = scope:host
+		}
+		NOT = { is_in_guest_subset = { name = detractor } }
+	}
 	any_courtier = {
 		prelude_events_0080_appropriate_courtier = yes
 	}
@@ -2966,6 +2976,7 @@ prelude_events.0100 = {
 				}
 			}
 			every_vassal = {
+				vassal_stance = parochial #Unop: Filter only parochial
 				custom = every_parochial_vassal
 				add_opinion = {
 					modifier = pleased_opinion
@@ -3207,7 +3218,7 @@ prelude_events.0110 = {
 			random_scheme = {
 				limit = {
 					scheme_type = learn_language
-					scheme_target_character = scope:guest
+					scheme_target_character ?= scope:guest
 				}
 				add_scheme_modifier = {
 					type = extra_success_chance_modifier
@@ -3861,7 +3872,7 @@ prelude_events.0140 = {
 	cooldown = { years = 1 }
 
 	trigger = {
-		involved_activity = {
+		involved_activity ?= {
 			any_attending_character = {
 				prelude_events_0140_appropriate_guest = yes
 			}
@@ -4455,7 +4466,7 @@ prelude_events.0160 = {
 	cooldown = { years = 1 }
 
 	trigger = {
-		involved_activity = {
+		involved_activity ?= {
 			any_attending_character = {
 				prelude_events_0160_appropriate_guest = yes
 			}
@@ -4579,10 +4590,11 @@ prelude_events.0160 = {
 						is_ai = no
 					}
 				}
+				can_set_relation_rival_trigger = { CHARACTER = scope:guest }
 			}
-			set_relation_rival = {
-				target = scope:guest
-				reason = rival_coronation_dynasty_insult
+			set_relation_rival_effect = {
+				TARGET = scope:guest
+				REASON = rival_coronation_dynasty_insult
 			}
 		}
 		dynasty = {
@@ -4756,7 +4768,7 @@ prelude_events.0170 = {
 	cooldown = { years = 1 }
 
 	trigger = {
-		involved_activity = {
+		involved_activity ?= {
 			any_attending_character = {
 				prelude_events_0170_appropriate_guest = yes
 				save_temporary_scope_as = guest_temp
@@ -4866,7 +4878,10 @@ prelude_events.0170 = {
 				send_interface_toast = {
 					title = prelude_events.0170.aa.success
 					left_icon = scope:guest
-					scope:guest = { set_character_faith = root.faith }
+					scope:guest = {
+						set_character_faith = root.faith
+						set_character_rite = root.rite
+					}
 				}
 			}
 			60 = {

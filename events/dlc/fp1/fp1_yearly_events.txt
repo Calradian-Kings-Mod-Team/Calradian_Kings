@@ -762,10 +762,7 @@ fp1_yearly.0011 = {
 
 		# Your capital county isn't super happy about this, though.
 		capital_county = {
-			add_county_modifier = {
-				modifier = nithing_harboured_fp1_modifier
-				years = 10
-			}
+			add_popular_opinion = -10
 		}
 
 		stress_and_fulfillment_impact = {
@@ -802,10 +799,7 @@ fp1_yearly.0011 = {
 			target = scope:offensive_courtier
 		}
 		capital_county = {
-			add_county_modifier = {
-				modifier = nithing_in_limbo_fp1_modifier
-				years = 10
-			}
+			add_popular_opinion = -20
 		}
 
 		ai_chance = {
@@ -3267,10 +3261,7 @@ fp1_yearly.0065 = {
 			title = fp1_yearly.0065.a.locals_grumble
 			left_icon = root
 			capital_county = {
-				add_county_modifier = {
-					modifier = draugr_nothing_found_fp1_modifier
-					years = 10
-				}
+				add_popular_opinion = -10
 			}
 		}
 
@@ -8914,6 +8905,7 @@ fp1_yearly.0571 = {
 		# Filter to flavour-appropriate characters.
 		fp1_is_norse = yes
 		# Must have an appropriate runestone in your territory.
+		exists = capital_county
 		any_held_title = { fp1_0571_suitable_vandal_site_trigger = yes }
 		# A valid child.
 		any_child = { fp1_0571_suitable_vandal_child_available_trigger = yes }
@@ -9810,10 +9802,7 @@ fp1_yearly.0591 = {
 		}
 		# And spurn the other county.
 		scope:county_b = {
-			add_county_modifier = {
-				modifier = fp1_yearly_0591_spurned_modifier
-				years = 10
-			}
+			add_popular_opinion = -20
 		}
 
 		stress_and_fulfillment_impact = {
@@ -9850,10 +9839,7 @@ fp1_yearly.0591 = {
 		}
 		# And spurn the other county.
 		scope:county_a = {
-			add_county_modifier = {
-				modifier = fp1_yearly_0591_spurned_modifier
-				years = 10
-			}
+			add_popular_opinion = -20
 		}
 
 		stress_and_fulfillment_impact = {
@@ -12563,7 +12549,7 @@ scripted_trigger fp1_0692_valid_convertable_knight_trigger = {
 	# & share scope:raider's faith, which isn't reformed.
 	faith = {
 		this = scope:raider.faith
-		has_doctrine_parameter = unreformed
+		prev.rite = { rite_has_parameter = unreformed } #Unop: Check rite, not faith (main rite only)
 	}
 	# Shouldn't have anything that might block them from converting.
 	NOR = {
@@ -14557,9 +14543,9 @@ fp1_yearly.1013 = {
 				add_gold = scope:nithing_stolen_loot
 			}
 			#But they've made a powerful enemy!
-			set_relation_rival = {
-				target = root
-				reason = rival_nithing
+			set_relation_rival_effect = {
+			    TARGET = root
+			    REASON = rival_nithing
 			}
 		}
 
@@ -14951,6 +14937,7 @@ scripted_trigger fp1_funeral_longship_likes_parties = {
 	# Faith must not consider this a bad thing.
 	rite = {
 		NOT = { trait_is_virtue_rite = shy }
+		NOT = { trait_is_sin_rite = trait:lifestyle_reveler } #Unop: Improve the logic here
 	}
 }
 
@@ -14962,7 +14949,8 @@ scripted_trigger fp1_funeral_longship_likes_duels = {
 	}
 	# Faith must not consider this a bad thing.
 	faith = {
-		NOT = { has_doctrine_parameter = holy_wars_forbidden }
+		NOT = { prev.rite = { rite_has_parameter = holy_wars_forbidden } } #Unop: Note: Is a reference to tenet_pacifism & tenet_dharmic_pacifism. Check rite, not faith (main rite only)
+		NOT = { trait_is_sin = trait:lifestyle_blademaster } #Unop: Future proof this
 	}
 }
 
@@ -14970,7 +14958,12 @@ scripted_trigger fp1_funeral_longship_likes_hunting = {
 	hunt_lifestyle_track_greater_equal_trigger = { TRACK = hunter GREATER_EQUAL = 100 }
 	# Faith must not consider this a bad thing.
 	faith = {
-		NOT = { has_doctrine_parameter = holy_wars_forbidden }
+		NOT = { main_rite = { rite_has_tenet = tenet_dharmic_pacifism } } #Unop: Was checking has_doctrine_parameter = holy_wars_forbidden but only tenet_dharmic_pacifism is considering animals as sacred
+		NOT = { trait_is_sin = trait:lifestyle_hunter }
+	}
+	#Unop: Culture must not consider this a bad thing.
+	culture = {
+		NOT = { has_cultural_parameter = cannot_hunt }
 	}
 }
 
@@ -15004,8 +14997,8 @@ fp1_yearly.1061 = {
 		# Must be significant in some way.
 		OR = {
 			highest_held_title_tier >= tier_duchy
-			piety_level >= high_prestige_level
-			prestige_level >= high_piety_level
+			piety_level >= high_piety_level #Unop: Was high_prestige_level
+			prestige_level >= high_prestige_level #Unop: Was high_piety_level
 			# Monarch of Parties.
 			fp1_funeral_longship_likes_parties = yes
 			# Monarch of Duels.
@@ -15078,21 +15071,21 @@ fp1_yearly.1061 = {
 			}
 		}
 		if = {
-			limit = { prestige_level = high_prestige_level }
+			limit = { piety_level = high_piety_level } #Unop: Was high_prestige_level
 			save_scope_value_as = {
 				name = reason_piety
 				value = flag:high
 			}
 		}
 		else_if = {
-			limit = { prestige_level = very_high_prestige_level }
+			limit = { piety_level = very_high_piety_level } #Unop: Was very_high_prestige_level
 			save_scope_value_as = {
 				name = reason_piety
 				value = flag:very_high
 			}
 		}
 		else_if = {
-			limit = { prestige_level >= max_prestige_level }
+			limit = { piety_level >= max_piety_level } #Unop: Was max_prestige_level
 			save_scope_value_as = {
 				name = reason_piety
 				value = flag:max

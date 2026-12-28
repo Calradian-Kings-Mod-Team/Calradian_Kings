@@ -2789,7 +2789,7 @@ hold_court.3060 = {
 				target = root
 				opinion = 20
 			} 
-			fire_councillor = scope:cp_steward 
+			fire_councillor = scope:cp_steward
 			scope:cp_steward_replacement = { set_employer = prev }
 			assign_councillor_type = {
 				type = councillor_steward
@@ -5351,6 +5351,7 @@ hold_court.5030 = {
 		trigger = {
 			exists = scope:court_tutor
 		}
+		# reason = unop_employ_tutor #Unop: To show that this option is available because we have a court tutor (like in adventurers events)
 		#If you're part of the gender minority you get a boost as well
 		if = {
 			limit = {
@@ -5807,9 +5808,19 @@ hold_court.6000 = {
 				years = 10
 			}
 		}
-		remove_courtier_or_guest = {
-			character = scope:inspector
-			new_location = scope:6000_province
+		if = { #Unop The inspector may no longer be in the court
+			limit = {
+				scope:inspector = {
+					OR = {
+						is_courtier_of = root
+						is_foreign_court_or_pool_guest_of = root
+					}
+				}
+			}
+			remove_courtier_or_guest = {
+				character = scope:inspector
+				new_location = scope:6000_province
+			}
 		}
 		ai_chance = {
 			base = 10
@@ -7140,7 +7151,7 @@ hold_court.6070 = {
 					this = scope:temp_ward
 				}
 				any_courtier_or_guest = {
-					has_relation_guardian = scope:temp_ward
+					has_relation_ward = scope:temp_ward #Unop Is the child's guardian, not the child's ward
 					is_available_ai_adult = yes
 					has_court_event_flag = no
 				}
@@ -9389,14 +9400,6 @@ hold_court.6120 = {
 			}
 		}
 		remove_treasury_or_gold = major_treasury_or_gold_value
-		#Unop Add option B
-		scope:steward = {
-			add_opinion = {
-				target = root
-				modifier = pleased_opinion
-				opinion = 20
-			}
-		}
 		add_character_flag = {
 			flag = 6120_has_domesday_book_flag
 			years = 50
@@ -9444,6 +9447,7 @@ hold_court.6120 = {
 		}
 	}
 
+	#Option B: yes but with seneschal
 	option = {
 		name = hold_court.6120.b
 		trigger = {
@@ -9455,6 +9459,7 @@ hold_court.6120 = {
 				short_term_treasury_or_gold >= major_treasury_or_gold_value
 			}
 		}
+		# reason = unop_employ_seneschal #Unop: To make the CP icon shown in the options, just like adventurers event options
 		remove_treasury_or_gold = major_treasury_or_gold_value
 		add_character_flag = {
 			flag = 6120_has_domesday_book_flag
@@ -9491,75 +9496,6 @@ hold_court.6120 = {
 				ai_energy = 0.25
 				ai_rationality = 0.5
 				ai_greed = -0.25
-			}
-			modifier = {
-				has_trait = lazy
-				add = -75
-			}
-			modifier = {
-				has_trait = content
-				add = -75
-			}
-		}
-	}
-
-	#Unop Option B: yes but with seneschal
-	option = {
-		name = hold_court.6120.b
-		trigger = {
-			exists = scope:seneschal
-			trigger_if = {
-				limit = {
-					is_ai = yes
-				}
-				short_term_gold >= major_gold_value
-			}
-		}
-		scope:steward = {
-			add_opinion = {
-				target = root
-				modifier = pleased_opinion
-				opinion = 20
-			}
-		}
-		scope:seneschal = {
-			add_opinion = {
-				target = root
-				modifier = pleased_opinion
-				opinion = 20
-			}
-		}
-		remove_short_term_gold = major_gold_value
-
-
-		custom_tooltip = hold_court.6120.a.tt
-		show_as_tooltip = {
-			hold_court_6120_rewards = yes
-		}
-			trigger_event = {
-				id = hold_court.6121
-				days = 185
-			}
-		add_character_flag = {
-			flag = 6120_has_domesday_book_flag
-			years = 50
-		}
-
-		stress_impact = {
-			lazy = major_stress_impact_gain
-			content = major_stress_impact_gain
-		}
-
-		ai_chance = {
-			base = 150
-			ai_value_modifier = {
-				ai_energy = 0.25
-				ai_rationality = 0.5
-				ai_greed = -0.25
-			}
-			modifier = {
-				gold < major_gold_value
-				add = -150
 			}
 			modifier = {
 				has_trait = lazy
@@ -9643,6 +9579,7 @@ hold_court.6120 = {
 		trigger = {
 			exists = scope:jester
 		}
+		# reason = unop_employ_jester #Unop: To make the CP icon shown in the options, just like adventurers event options
 		scope:jester = {
 			add_opinion = {
 				target = root
@@ -9803,18 +9740,15 @@ scripted_effect hold_court_6130_a_rewards = {
 		every_held_county = {
 			custom = custom.every_held_county
 			change_prosperity_progress_with_overflow = 35
-		}
-	}
-	scope:6130_proposer = {
-		add_prestige = minor_prestige_gain
-	}
-	every_held_county = {
-		custom = custom.every_held_county
 			add_county_modifier = {
 				modifier = 6131_mapped_wilderness_county_modifier
 				years = 10
 			}
 		}
+	}
+	scope:6131_proposer = { #Unop Use correct scope
+		add_prestige = minor_prestige_gain
+	}
 	add_prestige = medium_prestige_gain
 }
 
@@ -9910,15 +9844,13 @@ hold_court.6130 = {
 		show_as_tooltip = {
 			hold_court_6130_a_rewards = yes
 		}
-		hidden_effect = {
-			trigger_event = {
-				id = hold_court.6131
-				days = { 93 171 }
-			}
-			add_character_flag = {
-				flag = 6130_has_done_cadastre
-				years = 20
-			}
+		trigger_event = {
+			id = hold_court.6131
+			days = { 93 171 }
+		}
+		add_character_flag = {
+			flag = 6130_has_done_cadastre
+			years = 20
 		}
 		stress_and_fulfillment_impact = {
 			lazy = minor_stress_gain
@@ -13281,7 +13213,7 @@ hold_court.8020 = {
 			has_court_event_flag = no
 			is_available_ai_adult = yes
 		}
-		faith = { NOT = { has_doctrine_parameter = unreformed } }
+		rite = { NOT = { rite_has_parameter = unreformed } } #Unop: Check rite, not faith (main rite only)
 		rite = { rite_has_doctrine = doctrine_theocracy_temporal }
 		any_realm_county = { # Less than 10% theocratic counties in realm
 			percent <= 0.1
@@ -13753,8 +13685,8 @@ hold_court.8020 = {
 scripted_trigger hold_court_8040_vassal_trigger = {
 	has_court_event_flag = no
 	faith != root.faith
-	faith = {
-		NOT = { has_doctrine_parameter = unreformed }
+	rite = { #Unop: Check rite, not faith (main rite only)
+		NOT = { rite_has_parameter = unreformed } #Unop: Rite check
 	}
 	government_has_flag = government_is_feudal
 	vassal_contract_obligation_level_can_be_increased = religious_rights
@@ -13811,8 +13743,8 @@ hold_court.8040 = {
 	cooldown = { years = 10 }
 
 	trigger = {
-		faith = {
-			NOT = { has_doctrine_parameter = unreformed }
+		rite = { #Unop: Check rite, not faith (main rite only)
+			NOT = { rite_has_parameter = unreformed } #Unop: Rite check
 		}
 		any_vassal = { hold_court_8040_vassal_trigger = yes }
 		exists = cp:councillor_court_chaplain
@@ -15154,7 +15086,7 @@ hold_court.8060 = {
 		NOT = { has_character_flag = has_had_holding_request_event }
 		NOT = { has_variable = hold_court_8060_church_var }
 		gold > hold_court_holding_cost_double_value
-		faith = { NOT = { has_doctrine_parameter = unreformed } }
+		rite = { NOT = { rite_has_parameter = unreformed } } #Unop: Check rite, not faith (main rite only)
 		rite = { rite_has_doctrine = doctrine_theocracy_temporal }
 		OR = {
 			any_held_title = {
@@ -15703,26 +15635,7 @@ hold_court.8061 = {
 		}
 	}
 	theme = realm
-	override_background = {
-		trigger = {
-			NOR = {
-				faith = { religion = religion:ghavati_religion }
-				faith = { religion = religion:shantaya_religion }
-				#faith = { religion = religion:jumne_religion }
-			}
-		}
-		reference = temple
-	}
-	override_background = {
-		trigger = {
-			OR = {
-				faith = { religion = religion:ghavati_religion }
-				faith = { religion = religion:shantaya_religion }
-				#faith = { religion = religion:jumne_religion }
-			}
-		}
-		reference = ep2_holy_site_indian
-	}
+	override_background = temple
 	left_portrait = {
 		character = scope:bishop
 		animation = happiness
@@ -15752,6 +15665,7 @@ hold_court.8061 = {
 			county = {
 				save_scope_as = target_county
 				holder = {
+					save_scope_as = bg_override_char
 					if = {
 						limit = {
 							this != root
@@ -16956,8 +16870,8 @@ hold_court.8090 = {
 		first_valid = {
 			triggered_desc = {
 				trigger = {
-					exists = scope:unop_ck_hold_court_8090_target #Unop
-					scope:vassal = { has_relation_rival = scope:unop_ck_hold_court_8090_target }
+					exists = scope:unop_hold_court_8090_target #Unop
+					scope:vassal = { has_relation_rival = scope:unop_hold_court_8090_target }
 				}
 				desc = hold_court.8090.desc.rival # RIVAL HOLDS POS
 			}
@@ -16969,7 +16883,7 @@ hold_court.8090 = {
 				desc = hold_court.8090.desc.other_advocate
 			}
 			triggered_desc = {
-				trigger = { exists = scope:unop_ck_hold_court_8090_target } #Unop
+				trigger = { exists = scope:unop_hold_court_8090_target } #Unop
 				desc = hold_court.8090.desc.other
 			}
 			triggered_desc = {
@@ -16988,7 +16902,7 @@ hold_court.8090 = {
 			}
 			triggered_desc = {
 				trigger = {
-					exists = scope:old_holder
+					exists = scope:unop_hold_court_8090_target #Unop
 					scope:vassal = {
 						OR = {
 							AND = { # Stewardship roles
@@ -16998,7 +16912,7 @@ hold_court.8090 = {
 									var:target_court_position = flag:court_gardener
 									var:target_court_position = flag:keeper_of_swans
 								}
-								stewardship > scope:old_holder.stewardship
+								stewardship > scope:unop_hold_court_8090_target.stewardship #Unop
 							}
 							AND = { # Learning roles
 								OR = {
@@ -17010,7 +16924,7 @@ hold_court.8090 = {
 									var:target_court_position = flag:chief_qadi
 									var:target_court_position = flag:court_astrologer
 								}
-								learning > scope:old_holder.learning
+								learning > scope:unop_hold_court_8090_target.learning #Unop
 							}
 							AND = { # Martial roles
 								OR = {
@@ -17021,7 +16935,7 @@ hold_court.8090 = {
 									var:target_court_position = flag:garuda
 									var:target_court_position = flag:akolouthos
 								}
-								martial > scope:old_holder.martial
+								martial > scope:unop_hold_court_8090_target.martial #Unop
 							}
 							AND = { # Diplomacy roles
 								OR = {
@@ -17031,11 +16945,11 @@ hold_court.8090 = {
 									var:target_court_position = flag:lady_in_waiting
 									var:target_court_position = flag:cultural_emissary
 								}
-								diplomacy > scope:old_holder.diplomacy
+								diplomacy > scope:unop_hold_court_8090_target.diplomacy #Unop
 							}
 							AND = { # Intrigue roles
 								var:target_court_position = flag:chief_eunuch
-								intrigue > scope:old_holder.intrigue
+								intrigue > scope:unop_hold_court_8090_target.intrigue #Unop
 							}
 						}
 					}
@@ -17305,19 +17219,19 @@ hold_court.8090 = {
 				desc = hold_court_8090_interest_friend
 			}
 			triggered_desc = {
-				trigger = { exists = scope:unop_ck_hold_court_8090_target } #Unop
+				trigger = { exists = scope:unop_hold_court_8090_target } #Unop
 				desc = hold_court_8090_interest_other
 			}
 			triggered_desc = {
 				trigger = {
-					NOT = { exists = scope:unop_ck_hold_court_8090_target } #Unop
+					NOT = { exists = scope:unop_hold_court_8090_target } #Unop
 				}
 				desc = hold_court_8090_interest_fallback
 			}
 		}
 	}
 	theme = realm
-	lower_right_portrait = scope:unop_ck_hold_court_8090_target #Unop
+	lower_right_portrait = scope:unop_hold_court_8090_target #Unop
 	court_scene = {
 		button_position_character = scope:vassal
 		court_event_force_open = yes
@@ -17443,13 +17357,13 @@ hold_court.8090 = {
 			court_position_generator_effect = { VAR = target EMPLOYER = root ONLY_EMPTY = yes }
 			if = { #Unop: There is a "scope pollution" where old_holder is use in the court_position_generator_assignment_effect and so will conflict if it is already defined here
 				limit = { exists = scope:old_holder }
-				scope:old_holder = { save_scope_as = unop_ck_hold_court_8090_target }
+				scope:old_holder = { save_scope_as = unop_hold_court_8090_target }
 				clear_saved_scope = old_holder
 			}
 			court_position_generator_effect = { VAR = backup EMPLOYER = root ONLY_EMPTY = yes }
 			if = { #Unop: There is a "scope pollution" where old_holder will also be defined in the court_position_generator_assignment_effect and so will conflict if it is already defined here
 				limit = { exists = scope:old_holder }
-				scope:old_holder = { save_scope_as = unop_ck_hold_court_8090_backup }
+				scope:old_holder = { save_scope_as = unop_hold_court_8090_backup }
 				clear_saved_scope = old_holder
 			}
 			remove_variable = unop_prevent_bad_court_position
@@ -17460,7 +17374,7 @@ hold_court.8090 = {
 
 	option = { # Grant desired position
 		name = {
-			trigger = { exists = scope:unop_ck_hold_court_8090_target } #Unop Replace
+			trigger = { exists = scope:unop_hold_court_8090_target } #Unop Replace
 			text = hold_court.8090.b
 		}
 		name = { # Lady-in-Waiting Soulmate
@@ -17620,7 +17534,7 @@ hold_court.8090 = {
 		trigger = {
 			OR = {
 				AND = {
-					has_imprisonment_reason = scope:vassal
+					#has_imprisonment_reason = scope:vassal #Unop: Not mandatory, but will make you get stress if just
 					can_appoint_char_to_court_position = {
 						CHAR = scope:vassal
 						COURT_POS = executioner_court_position
@@ -17640,6 +17554,41 @@ hold_court.8090 = {
 				}
 			}
 		}
+
+		random_list = { #Unop: Randomize the bad CP to not always be executioner > jester > taster
+			1 = {
+				trigger = {
+					can_appoint_char_to_court_position = {
+						CHAR = scope:vassal
+						COURT_POS = executioner_court_position
+					}
+				}
+				modifier = { # But weight a little more if you have an imprisonment reason
+					add = 2
+					has_imprisonment_reason = scope:vassal
+				}
+				save_scope_as = unop_8090_executioner
+			}
+			1 = {
+				trigger = {
+					can_appoint_char_to_court_position = {
+						CHAR = scope:vassal
+						COURT_POS = court_jester_court_position
+					}
+				}
+				save_scope_as = unop_8090_jester
+			}
+			1 = {
+				trigger = {
+					can_appoint_char_to_court_position = {
+						CHAR = scope:vassal
+						COURT_POS = food_taster_court_position
+					}
+				}
+				save_scope_as = unop_8090_taster
+			}
+		}
+
 		scope:vassal = {
 			if = {
 				limit = {
@@ -17654,24 +17603,33 @@ hold_court.8090 = {
 		}
 		if = {
 			limit = { # Executioner
-				has_imprisonment_reason = scope:vassal
-				can_appoint_char_to_court_position = {
-					CHAR = scope:vassal
-					COURT_POS = executioner_court_position
-				}
+				exists = scope:unop_8090_executioner
+				#can_appoint_char_to_court_position = {
+				#	CHAR = scope:vassal
+				#	COURT_POS = executioner_court_position
+				#}
 			}
 			court_position_grant_effect = {
 				EMPLOYER = root
 				POS = executioner
 				CANDIDATE = scope:vassal
 			}
+			if = {
+				limit = {
+					NOT = { has_imprisonment_reason = scope:vassal }
+				}
+				stress_and_fulfillment_impact = {
+					just = medium_stress_impact_gain
+				}
+			}
 		}
 		else_if = { # Jester
 			limit = {
-				can_appoint_char_to_court_position = {
-					CHAR = scope:vassal
-					COURT_POS = court_jester_court_position
-				}
+				exists = scope:unop_8090_jester
+				#can_appoint_char_to_court_position = {
+				#	CHAR = scope:vassal
+				#	COURT_POS = court_jester_court_position
+				#}
 			}
 			court_position_grant_effect = {
 				EMPLOYER = root
@@ -17685,10 +17643,11 @@ hold_court.8090 = {
 		}
 		else_if = { # Taster
 			limit = {
-				can_appoint_char_to_court_position = {
-					CHAR = scope:vassal
-					COURT_POS = food_taster_court_position
-				}
+				exists = scope:unop_8090_taster
+				#can_appoint_char_to_court_position = {
+				#	CHAR = scope:vassal
+				#	COURT_POS = food_taster_court_position
+				#}
 			}
 			court_position_grant_effect = {
 				EMPLOYER = root
@@ -17804,7 +17763,8 @@ scripted_trigger hold_court_8100_child_trigger = {
 	is_available_ai_child = yes # Children only
 	age < 14 # Not already almost done with education, sets time which must be invested to get rewards
 	NOT = { is_child_of = root } # Is not your child
-	NOT = { has_relation_ward = root } # Is not already a ward of the player
+	#NOT = { has_relation_ward = root } # Is not already a ward of the player #Unop Inverted, never true; covered by the check below
+	num_of_relation_guardian = 0 #Unop Has no guardian, so that the event doesn't give the child a second one
 	NOT = {
 		root = { has_strong_hook = prev } # prev = scope:ward
 	}
@@ -18260,6 +18220,8 @@ hold_court.8100 = {
 		scope:ward = { save_scope_as = recipient }
 		# Trigger next event in chain.
 		hold_court_queue_next_event_effect = yes
+
+		save_scope_as = actor #Unop: To make the yml of the adopt_effect happy (they rely on an actor scope)
 	}
 
 	option = { # Become the child's guardian
@@ -18395,6 +18357,9 @@ hold_court.8100 = {
 		trigger = {
 			NOT = { has_game_rule = no_adoption }
 			scope:ward = { is_lowborn = yes }
+			#Unop: Taken from adopt_interaction is_shown conditions
+			#unop_can_adopt_trigger = yes #Unop: After some thoughts, I think it's best to leave the option being selectable
+			NOT = { has_game_rule = no_adoption } #Unop: Unless you actually turned it off !
 		}
 		adopt_effect = {
 			CHILD = scope:ward
@@ -18919,6 +18884,7 @@ hold_court.8110 = {
 	option = { # Execute them
 		name = hold_court.8110.c
 		trigger = { exists = scope:executioner }
+		# reason = unop_employ_executioner #Unop: To show that this option is available because we have an executioner (like in adventurers events)
 		highlight_portrait = scope:executioner
 		add_tyranny = minor_tyranny_gain
 		add_dread = miniscule_dread_gain
@@ -19046,6 +19012,7 @@ hold_court.8110 = {
 				limit = {
 					is_alive = yes
 					NOT = { has_court_position = court_jester_court_position }
+					is_ruler = no #Unop: Prevent some edge cases where this char got apointed as mayor in another court event
 				}
 				silent_disappearance_effect = yes
 			}
@@ -19271,7 +19238,7 @@ hold_court.8120 = {
 		else_if = {
 			limit = {
 				AND = { 
-					scope:peasant.faith = { has_doctrine_parameter = unreformed }
+					scope:peasant.rite = { rite_has_parameter = unreformed } #Unop: Check rite, not faith (main rite only)
 					rite = { rite_has_parameter = unreformed_syncretic_actor }
 				}
 			}
@@ -21420,6 +21387,11 @@ hold_court.8160 = {
 				}
 				save_scope_as = accused
 			}
+			#Unop Fall back to the actual plotter when no other suspect was found, otherwise scope:accused stays unset and the event renders with a blank accused
+			if = {
+				limit = { NOT = { exists = scope:accused } }
+				scope:debug_scheme_owner ?= { save_scope_as = accused }
+			}
 		}
 		# Save an advocate if necessary/relevant
 		scope:victim = { 
@@ -23015,10 +22987,14 @@ scripted_trigger hold_court_8180_lord_trigger = {
 			NOT = { vassal_contract_has_flag = has_scutage_contract }
 		}
 		AND = { # March
-			liege.culture = {
-				has_innovation = innovation_bannus
+			#liege.culture = {
+			#	has_innovation = innovation_bannus
+			#}
+			#NOT = { vassal_contract_has_flag = has_march_contract }
+			unop_can_have_vassal_march_contract = { #Unop: Custom trigger that take the condition above (but fixed & also check the rest that is not checked here that will throw errors later)
+				LIEGE = liege
+				VASSAL = root
 			}
-			NOT = { vassal_contract_has_flag = has_march_contract }
 		}
 		AND = { # Palatinate
 			liege.culture = {

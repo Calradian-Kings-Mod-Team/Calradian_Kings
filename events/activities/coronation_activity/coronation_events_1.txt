@@ -637,7 +637,10 @@ coronation_events.1004 = {
 			save_scope_as = spy
 		}
 		scope:spy = {
-			add_to_activity_without_travel = scope:activity
+			if = {
+				limit = { can_join_activity = scope:activity }
+				add_to_activity_without_travel = scope:activity
+			}
 		}
 	}
 
@@ -684,6 +687,9 @@ coronation_events.1004 = {
 		if = {
 			limit = {
 				this = scope:host
+				scope:activity = {
+					has_activity_type = activity_coronation
+				}
 			}
 			coronation_move_towards_supporter_effect = { CHARACTER = scope:confidant }
 		}
@@ -775,6 +781,9 @@ coronation_events.1004 = {
 					if = {
 						limit = {
 							this = scope:host
+							scope:activity = {
+								has_activity_type = activity_coronation
+							}
 						}
 						coronation_move_towards_supporter_effect = { CHARACTER = scope:confidant }
 					}
@@ -921,7 +930,7 @@ coronation_events.1007 = {
 	override_background = {
 		trigger = {
 			#Don't want Constantinople background for depth perspective chars
-			location.county = title:c_vostrum
+			location.county = title:c_lycaron
 		}
 		reference = bp2_courtyard
 	}
@@ -1695,13 +1704,20 @@ coronation_events.1012 = {
 			modifier = grateful_opinion
 			opinion = 25
 		}
-		coronation_move_towards_supporter_effect = { CHARACTER = scope:guest }
+		if = {
+			limit = {
+				scope:activity = {
+					has_activity_type = activity_coronation
+				}
+			}
+			coronation_move_towards_supporter_effect = { CHARACTER = scope:guest }
 
-		custom_tooltip = coronation_tt_negative
- 		scope:activity = { activity_special_type_progression_negative = yes }
-		coronation_add_magnificence_log_effect = {
-			VALUE = flag:negative
-			CHAR = root
+			custom_tooltip = coronation_tt_negative
+			scope:activity = { activity_special_type_progression_negative = yes }
+			coronation_add_magnificence_log_effect = {
+				VALUE = flag:negative
+				CHAR = root
+			}
 		}
 
 		stress_and_fulfillment_impact = {
@@ -1874,7 +1890,7 @@ coronation_events.1013 = {
 	trigger = {
 		trigger_if = {
 			limit = {
-				involved_activity = {
+				involved_activity ?= {
 					has_activity_type = activity_coronation
 				}
 			}
@@ -1887,7 +1903,7 @@ coronation_events.1013 = {
 		}
 		trigger_if = {
 			limit = {
-				involved_activity = {
+				involved_activity ?= {
 					has_activity_type = activity_feast
 				}
 			}
@@ -1902,7 +1918,7 @@ coronation_events.1013 = {
 		NOT = {
 			has_character_flag = poor_activity_option_accident
 		}
-		involved_activity = {
+		involved_activity ?= {
 			any_attending_character = {
 				is_ai = yes
 				is_adult = yes
@@ -3266,7 +3282,7 @@ coronation_events.1017 = {
 				OPINION = 20
 			}
 		}
-		if = { #Unop: Ensure selected target can be appointed + use correct effect to handle tooltip & holder replacement 
+		if = {
 			limit = {
 				is_valid_to_hire_court_position_type = court_brewmaster_court_position
 				can_appoint_char_to_court_position = { CHAR = scope:supporter COURT_POS = court_brewmaster_court_position }
@@ -7105,6 +7121,7 @@ coronation_events.1028 = {
 				any_attending_character = {
 					is_adult = yes
 					is_ai = yes
+					this != root
 					is_in_guest_subset = { name = detractor }
 					faith = root.faith
 				}
@@ -7116,6 +7133,7 @@ coronation_events.1028 = {
 				any_attending_character = {
 					is_adult = yes
 					is_ai = yes
+					this != root
 					is_in_guest_subset = { name = supporter }
 					faith = root.faith
 				}
@@ -7124,6 +7142,7 @@ coronation_events.1028 = {
 				any_attending_character = {
 					is_adult = yes
 					is_ai = yes
+					this != root
 					faith = root.faith
 				}
 			}
@@ -7143,6 +7162,7 @@ coronation_events.1028 = {
 					limit = {
 						is_adult = yes
 						is_ai = yes
+						this != root
 						is_in_guest_subset = { name = detractor }
 						faith = root.faith
 					}
@@ -7159,6 +7179,7 @@ coronation_events.1028 = {
 					limit = {
 						is_adult = yes
 						is_ai = yes
+						this != root
 						is_in_guest_subset = { name = supporter }
 						faith = root.faith
 					}
@@ -7172,6 +7193,7 @@ coronation_events.1028 = {
 					limit = {
 						is_adult = yes
 						is_ai = yes
+						this != root
 						faith = root.faith
 					}
 					save_scope_as = guest
@@ -8561,29 +8583,29 @@ coronation_events.1032 = {
 						NOT = { fp1_valid_norse_faith_for_jomsvikings_trigger = yes }
 					}
 				}
-				# trigger_if = {
-				# 	limit = {
-				# 		any_character_struggle = {
-				# 			involvement = involved
-				# 			has_struggle_phase_parameter = holy_order_can_be_created_by_dukes
-				# 		}
-				# 		highest_held_title_tier >= tier_duchy
-				# 	}
-				# 	NOT = {
-				# 		any_sub_realm_barony = {
-				# 			is_under_holy_order_lease = yes
-				# 		}
-				# 	}
-				# }
+				trigger_if = {
+					limit = {
+						any_character_struggle = {
+							involvement = involved
+							has_struggle_phase_parameter = holy_order_can_be_created_by_dukes
+						}
+						highest_held_title_tier >= tier_duchy
+					}
+					NOT = {
+						any_sub_realm_barony = {
+							is_under_holy_order_lease = yes
+						}
+					}
+				}
 
 				OR = {
-					# AND = {
-					# 	any_character_struggle = {
-					# 		involvement = involved
-					# 		has_struggle_phase_parameter = holy_order_can_be_created_by_dukes
-					# 	}
-					# 	highest_held_title_tier >= tier_duchy
-					# }
+					AND = {
+						any_character_struggle = {
+							involvement = involved
+							has_struggle_phase_parameter = holy_order_can_be_created_by_dukes
+						}
+						highest_held_title_tier >= tier_duchy
+					}
 					highest_held_title_tier >= tier_kingdom
 					any_held_county = {
 						any_in_de_jure_hierarchy = {
@@ -8628,38 +8650,38 @@ coronation_events.1032 = {
 					NOT = { fp1_valid_norse_faith_for_jomsvikings_trigger = yes }
 				}
 			}
-			# trigger_if = {
-			# 	limit = {
-			# 		any_character_struggle = {
-			# 			involvement = involved
-			# 			has_struggle_phase_parameter = holy_order_can_be_created_by_dukes
-			# 		}
-			# 		highest_held_title_tier >= tier_duchy
-			# 	}
-			# 	NOT = {
-			# 		any_sub_realm_barony = {
-			# 			is_under_holy_order_lease = yes
-			# 		}
-			# 	}
-			# }
+			trigger_if = {
+				limit = {
+					any_character_struggle = {
+						involvement = involved
+						has_struggle_phase_parameter = holy_order_can_be_created_by_dukes
+					}
+					highest_held_title_tier >= tier_duchy
+				}
+				NOT = {
+					any_sub_realm_barony = {
+						is_under_holy_order_lease = yes
+					}
+				}
+			}
 
-			# OR = {
-			# 	AND = {
-			# 		any_character_struggle = {
-			# 			involvement = involved
-			# 			has_struggle_phase_parameter = holy_order_can_be_created_by_dukes
-			# 		}
-			# 		highest_held_title_tier >= tier_duchy
-			# 	}
-			# 	highest_held_title_tier >= tier_kingdom
-			# 	any_held_county = {
-			# 		any_in_de_jure_hierarchy = {
-			# 			tier = tier_barony
-			# 			is_capital_barony = no
-			# 			barony_is_valid_for_holy_order_lease_trigger = { CHARACTER = root }
-			# 		}
-			# 	}
-			# }
+			OR = {
+				AND = {
+					any_character_struggle = {
+						involvement = involved
+						has_struggle_phase_parameter = holy_order_can_be_created_by_dukes
+					}
+					highest_held_title_tier >= tier_duchy
+				}
+				highest_held_title_tier >= tier_kingdom
+				any_held_county = {
+					any_in_de_jure_hierarchy = {
+						tier = tier_barony
+						is_capital_barony = no
+						barony_is_valid_for_holy_order_lease_trigger = { CHARACTER = root }
+					}
+				}
+			}
 		}
 
 		custom_tooltip = create_holy_order_decision_effect_message_coronation
@@ -8879,9 +8901,12 @@ coronation_events.1032 = {
 					}
 				}
 			}
-			set_relation_friend = {
-				reason = friend_coronation_honor
-				target = scope:supporter
+			if = {
+				limit = { can_set_relation_friend_trigger = { CHARACTER = scope:supporter } }
+				set_relation_friend = {
+					reason = friend_coronation_honor
+					target = scope:supporter
+				}
 			}
 			hidden_effect = {
 				add_opinion = {
@@ -9057,9 +9082,9 @@ coronation_events.1033 = {
 					}
 				}
 			}
-			set_relation_nemesis = {
-				target = scope:rival
-				reason = rival_publicly_denounced_at_coronation
+			set_relation_nemesis_effect = {
+				TARGET = scope:rival
+				REASON = rival_publicly_denounced_at_coronation
 			}
 		}
 		else = {
@@ -10062,7 +10087,7 @@ coronation_events.1037 = {
 							}
 						}
 						learning >= high_skill_rating
-						has_relation_elder = root
+						has_relation_disciple = root #Unop Is root's elder, not root's disciple
 					}
 				}
 				save_scope_as = respected_elder
@@ -10372,7 +10397,7 @@ coronation_events.1038 = {
 			value = lifestyle_confucian_education_xp_gain_medium_value
 		}
 
-		stress_impact = {
+		stress_and_fulfillment_impact = { #Unop Missed in vanilla's 1.20 conversion from stress_impact
 			zealous = minor_stress_impact_loss
 			cynical = minor_stress_impact_gain
 		}
@@ -10420,7 +10445,7 @@ coronation_events.1038 = {
 		
 		add_intrigue_lifestyle_xp = minor_lifestyle_xp
 
-		stress_impact = {
+		stress_and_fulfillment_impact = { #Unop Missed in vanilla's 1.20 conversion from stress_impact
 			compassionate = minor_stress_impact_gain
 			callous = minor_stress_impact_loss
 			arrogant = minor_stress_impact_loss
@@ -10466,7 +10491,7 @@ coronation_events.1038 = {
 			coronation_embrace_supporters_opinion_effect = yes
 		}
 
-		stress_impact = {
+		stress_and_fulfillment_impact = { #Unop Missed in vanilla's 1.20 conversion from stress_impact
 			gregarious = minor_stress_impact_loss
 			callous = minor_stress_impact_gain
 		}
@@ -10501,7 +10526,7 @@ coronation_events.1038 = {
 			coronation_impress_attendees_opinion_effect = yes
 		}
 		
-		stress_impact = {
+		stress_and_fulfillment_impact = { #Unop Missed in vanilla's 1.20 conversion from stress_impact
 			diligent = minor_stress_impact_loss
 			lazy = minor_stress_impact_gain
 		}
@@ -10532,7 +10557,7 @@ coronation_events.1038 = {
 			coronation_exalt_crown_opinion_effect = yes
 		}
 
-		stress_impact = {
+		stress_and_fulfillment_impact = { #Unop Missed in vanilla's 1.20 conversion from stress_impact
 			diligent = minor_stress_impact_loss
 			arrogant = minor_stress_impact_loss
 			humble = minor_stress_impact_gain
@@ -10906,7 +10931,7 @@ coronation_events.1040 = {
 			}
 		}
 
-		stress_impact = {
+		stress_and_fulfillment_impact = { #Unop Missed in vanilla's 1.20 conversion from stress_impact
 			arrogant = medium_stress_impact_gain
 			greedy = minor_stress_impact_loss
 			humble = medium_stress_impact_loss
@@ -10978,7 +11003,7 @@ coronation_events.1040 = {
 			}
 		}
 
-		stress_impact = {
+		stress_and_fulfillment_impact = { #Unop Missed in vanilla's 1.20 conversion from stress_impact
 			diligent = medium_stress_impact_loss
 			arrogant = medium_stress_impact_loss
 			greedy = medium_stress_impact_gain
@@ -11027,7 +11052,7 @@ coronation_events.1040 = {
 			}
 		}
 
-		stress_impact = {
+		stress_and_fulfillment_impact = { #Unop Missed in vanilla's 1.20 conversion from stress_impact
 			diligent = minor_stress_impact_loss
 			arrogant = minor_stress_impact_loss
 			greedy = minor_stress_impact_gain
@@ -11055,7 +11080,7 @@ coronation_events.1040 = {
 
 		add_piety = minor_piety_gain
 
-		stress_impact = {
+		stress_and_fulfillment_impact = { #Unop Missed in vanilla's 1.20 conversion from stress_impact
 			diligent = minor_stress_impact_gain
 			arrogant = minor_stress_impact_gain
 			greedy = medium_stress_impact_loss
