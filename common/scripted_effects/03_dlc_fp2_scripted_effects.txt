@@ -1364,6 +1364,62 @@ get_highest_player_skill_effect = {
 	}
 }
 
+fp2_border_raid_effect = {
+	every_in_list = {
+		list = target_titles
+		save_scope_as = raid_county
+		# Set raided province modifier
+		title_province = {
+			add_province_modifier = {
+				modifier = recently_looted_modifier
+				years = 5
+			}
+		}
+		show_as_tooltip = {
+			every_in_list = {
+				list = target_titles
+				fp2_border_raid_damage_effect = yes
+			}
+		}
+		# Find province for building destruction
+		ordered_county_province = {
+			order_by = num_buildings
+			random = {
+				chance = 25
+				modifier = { factor = destroy_building_soldier_multiplier_value } # chance increases with more soldiers
+				modifier = { add = destroy_building_prosperity_multiplier_value } # chance increases with development
+				destroy_random_building_variable_effect = yes
+				if = {
+					limit = { exists = scope:destroyed_building_district }
+					custom_tooltip = destroy_random_building_tt
+					save_scope_as = raid_province
+				}
+			}
+		}
+	}
 
-
-######
+	hidden_effect = {
+		scope:attacker = {
+			send_interface_message = {
+				type = event_raid_good
+				title = border_raid_message_title
+				show_as_tooltip = {
+					every_in_list = {
+						list = target_titles
+						fp2_border_raid_damage_effect = yes
+					}
+				}
+			}
+		}
+		scope:defender = {
+			send_interface_message = {
+				type = event_raid_bad
+				title = border_raid_message_title
+				every_in_list = {
+					list = target_titles
+					fp2_border_raid_damage_effect = yes
+				}
+			}
+		}
+	}
+}

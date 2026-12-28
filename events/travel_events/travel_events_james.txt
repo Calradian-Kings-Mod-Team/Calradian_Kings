@@ -806,9 +806,13 @@ travel_events.4003 = {
 			any_neighboring_province = {
 				exists = county #Is this on land and in the landed title structure.
 				county = {
-					holder = { in_diplomatic_range = root }
+					holder = {
+						in_diplomatic_range = root
+						can_raid_across_water_trigger = yes
+					}
 					has_coastal_province = yes
-					can_raid_across_water_trigger = yes
+
+
 				}
 			}
 		}
@@ -851,7 +855,10 @@ travel_events.4003 = {
 					limit = {
 						exists = county #Not at sea, not an impassable
 						county = {
-							holder = { in_diplomatic_range = root }
+							holder = {
+								in_diplomatic_range = root
+								can_raid_across_water_trigger = yes
+							}
 							has_coastal_province = yes
 						}
 					}
@@ -1733,6 +1740,7 @@ travel_events.4006 = {
 		}
 		current_travel_plan = {
 			any_entourage_character = {
+				is_adult = yes
 				opinion = {
 					value <= low_negative_opinion
 					target = root
@@ -3744,6 +3752,7 @@ travel_events.4020 = {
 	}
 	cooldown = { years = 10 }
 	trigger = {
+		NOT = { government_has_flag = government_is_merchant }
 		is_available_travelling = yes
         is_playable_character = yes
 		is_location_valid_for_travel_event_on_land = yes
@@ -3781,6 +3790,7 @@ travel_events.4020 = {
 					value = scope:duel_value
 					multiplier = 3.5
 				}
+				min = 10
 				send_interface_toast = {
 					title = travel.debate_won
 					left_icon = root
@@ -3792,6 +3802,7 @@ travel_events.4020 = {
 					value = scope:duel_value
 					multiplier = -3.5
 				}
+				min = 10
 				send_interface_toast = {
 					title = travel.debate_lost
 					left_icon = root
@@ -4376,7 +4387,7 @@ travel_events.4022 = {
 		stress_and_fulfillment_impact = {
 			curious = minor_stress_impact_loss
 			gregarious = minor_stress_impact_loss
-			shy = medium_stress_impact_loss
+			shy = medium_stress_impact_gain
 		}
 		ai_chance = {
 			base = 100
@@ -6730,6 +6741,10 @@ travel_events.4036 = {
 							quality = scope:quality
 							save_scope_as = merchant_artifact_scope
 						}
+						if = {
+							limit = { has_dlc_feature = royal_court }
+							scope:merchant_artifact_scope = { add_artifact_modifier = artifact_court_grandeur_baseline_add_5_modifier }
+						}
 					}
 					10 = {
 						set_artifact_rarity_masterwork = yes
@@ -7371,8 +7386,16 @@ travel_events.4039 = {
 		is_available_travelling = yes
         is_playable_character = yes
 		is_location_valid_for_travel_event_on_land = yes
-		rite = { NOT = { rite_has_parameter = host_honored_guests_active } }
-		location.rite = { rite_has_parameter = host_honored_guests_active }
+		OR = {
+			AND = {
+				rite = { NOT = { rite_has_parameter = host_honored_guests_active } }
+				location.rite = { rite_has_parameter = host_honored_guests_active }
+			}
+			AND = {
+				NOT = { culture = { has_cultural_parameter = caravanserai_hospitality } }
+				location.culture ?= { has_cultural_parameter = caravanserai_hospitality }
+			}
+		}
 	}
 
 	immediate = {
