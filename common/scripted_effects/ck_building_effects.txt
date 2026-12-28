@@ -523,7 +523,7 @@ add_canon_buildings_effect = {
 			}
 			if = {
 				limit = {
-					province_has_district = urban_housing_district
+					NOT = { province_has_district = urban_housing_district }
 				}
 				if = {
 					limit = { port_district_trigger = yes }
@@ -533,9 +533,9 @@ add_canon_buildings_effect = {
 					build_random_district_building = { district = urban_housing_district }
 				}
 			}
-			else = {
-				add_regular_district = urban_housing_district
-			}
+			# else = {
+			# 	add_regular_district = urban_housing_district
+			# }
 			generate_building = yes
 		}
 	}
@@ -570,10 +570,20 @@ add_canon_buildings_effect = {
 				free_district_slots > 0
 			}
 			if = {
-				limit = { has_holding_type = tribal_holding }
+				limit = {
+					has_holding_type = tribal_holding
+					NOT = {
+						province_has_district = tribal_economy_prestige_district
+					}
+				}
 				add_regular_district = tribal_economy_prestige_district
 			}
-			else = {
+			else_if = {
+				limit = {
+					NOT = {
+						province_has_district = villages_district
+					}
+				}
 				add_regular_district = villages_district
 			}
 		}
@@ -588,6 +598,9 @@ add_canon_buildings_effect = {
 					culture ?= {
 						has_cultural_parameter = port_district_enabled_for_tribals
 					}
+				}
+				NOT = {
+					province_has_district = port_district
 				}
 			}
 			add_regular_district = port_district
@@ -629,10 +642,18 @@ add_canon_buildings_effect = {
 			if = {
 				limit = {
 					is_county_capital = yes
+					NOT = {
+						province_has_district = walls_district
+					}
 				}
 				add_regular_district = walls_district
 			}
-			else = {
+			else_if = {
+				limit = {
+					NOT = {
+						province_has_district = border_forts_district
+					}
+				}
 				add_regular_district = border_forts_district
 			}
 			generate_building = yes
@@ -668,10 +689,18 @@ add_canon_buildings_effect = {
 			if = {
 				limit = {
 					holding_is_tribal = yes
+					NOT = {
+						province_has_district = tribal_military_district
+					}
 				}
 				add_regular_district = tribal_military_district
 			}
-			else = {
+			else_if = {
+				limit = {
+					NOT = {
+						province_has_district = military_district
+					}
+				}
 				add_regular_district = military_district
 			}
 			generate_building = yes
@@ -704,7 +733,12 @@ add_canon_buildings_effect = {
 			name = grand_cathedral_poi_list
 			target = this
 		}
-		add_travel_point_of_interest = poi_grand_cathedral
+		if = {
+			limit = {
+				NOT = { has_travel_point_of_interest = poi_grand_cathedral }
+			}
+			add_travel_point_of_interest = poi_grand_cathedral
+		}
 		every_province_domicile = {
 			limit = {
 				is_domicile_type = ecclesiastical_domicile
@@ -751,20 +785,20 @@ province_buff_effect = {
 		limit = {
 			has_holding_type = $TYPE$
 		}
-		province_owner ?= { save_temporary_scope_as = owner }
+		province_owner ?= { save_temporary_scope_as = ck_owner }
 		$TITLE$ ?= { # the duchy might not be created, then we iterate through de-facto hierarchy upward?
 			holder ?= { save_temporary_scope_as = liege }
 			if = {
 				limit = {
 					NOT = { exists = scope:liege }
-					scope:owner.top_liege ?= {
+					scope:ck_owner.top_liege ?= {
 						save_temporary_scope_as = liege
 					}
 				}
 			}
 			if = {
 				limit = {
-					scope:liege.top_liege ?= scope:owner.top_liege
+					scope:liege.top_liege ?= scope:ck_owner.top_liege
 				}
 				$EFFECT$ = scope:liege.$BUFF$
 			}

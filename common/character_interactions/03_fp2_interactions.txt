@@ -2410,6 +2410,7 @@ purchase_truce_interaction = {
 			}
 			desc = AI_STRUGGLE_INTENT
 		}
+
 		# Factor up or down based on the sum offered.
 		## Small.
 		modifier = {
@@ -3351,7 +3352,7 @@ contract_assistance_interaction = {
 
 	is_shown = {
 		# Recipient is Involved in Struggle, at war, and not at war with Actor
-		scope:recipient ?= {
+		scope:recipient = {
 			trigger_if = {
 				limit = {
 					scope:actor = {
@@ -4272,7 +4273,10 @@ request_contract_assistance_interaction = {
 			add = -500
 			exists = scope:target
 			scope:target = {
-				using_cb = peasant_war
+				OR = {
+					using_cb = peasant_war
+					using_cb = fp2_border_raid
+				}
 			}
 			desc = OA_AI_UNINTERESTED_WAR_REASON
 		}
@@ -4488,15 +4492,15 @@ enforce_truce_interaction = {
 			# Chaos Ending
 			AND = {
 				scope:actor = {
-					primary_title.tier >= tier_duchy
 					exists = house
-					house = {
+					primary_title.tier >= tier_duchy
+					house ?= {
 						has_house_modifier = hm_struggle_chaos_involved_house_reward_modifier
 					}
 				}
 				scope:recipient = { # Primary title in Iberia
 					exists = house
-					house = {
+					house ?= {
 						has_house_modifier = hm_struggle_chaos_involved_house_reward_modifier
 					}
 					tier_difference = {
@@ -4715,31 +4719,36 @@ enforce_truce_interaction = {
 				}
 			}
 			scope:target = { end_war = white_peace }
-			if = {
-				limit = {
-					scope:actor = {
-						any_character_struggle = {
-							involvement = involved
-							activate_struggle_catalyst_secondary_character_involvement_involved_trigger = {
-								CATALYST = catalyst_truce_was_enforced
-								CHAR = scope:target
+			scope:actor = {
+				if = {
+					limit = {
+							any_character_struggle = {
+								involvement = involved
+								activate_struggle_catalyst_secondary_character_involvement_involved_trigger = {
+									CATALYST = catalyst_truce_was_enforced
+									CHAR = scope:recipient
 							}
 						}
 					}
-				}
-				every_character_struggle = {
-					involvement = involved
-					activate_struggle_catalyst = {
-						catalyst = catalyst_truce_was_enforced
-						character = scope:actor
+					every_character_struggle = {
+						involvement = involved
+						limit = {
+							activate_struggle_catalyst_secondary_character_involvement_involved_trigger = {
+								CATALYST = catalyst_truce_was_enforced
+								CHAR = scope:recipient
+							}
+						}
+						activate_struggle_catalyst = {
+							catalyst = catalyst_truce_was_enforced
+							character = scope:actor
+						}
 					}
 				}
-
 			}
 		}
 
 		# If we're a clan this interaction affects unity
-		add_clan_unity_interaction_effect = {
+		add_house_unity_interaction_effect = {
 			CHARACTER = scope:actor
 			TARGET = scope:recipient
 			VALUE = medium_unity_gain
@@ -4753,7 +4762,7 @@ enforce_truce_interaction = {
 		scope:actor = { trigger_event = char_interaction.0236 }
 
 		# If we're a clan this interaction affects unity
-		add_clan_unity_interaction_effect = {
+		add_house_unity_interaction_effect = {
 			CHARACTER = scope:recipient
 			TARGET = scope:actor
 			VALUE = medium_unity_loss
@@ -4911,9 +4920,6 @@ enforce_truce_interaction = {
 		}
 	}
 
-	ai_potential = {
-		is_imprisoned = no
-	}
 	ai_target_quick_trigger = { adult = yes }
 	ai_targets = {
 		ai_recipients = neighboring_rulers
@@ -4929,7 +4935,6 @@ enforce_truce_interaction = {
 		hegemony = 24
 	}
 }
-
 
 ##################################################
 # Bargain Fealty
@@ -5110,7 +5115,7 @@ bargain_fealty_interaction = {
 		scope:actor = { trigger_event = char_interaction.0236 }
 
 		# If we're a clan this interaction affects unity
-		add_clan_unity_interaction_effect = {
+		add_house_unity_interaction_effect = {
 			CHARACTER = scope:recipient
 			TARGET = scope:actor
 			VALUE = minor_unity_loss
@@ -5143,6 +5148,9 @@ bargain_fealty_interaction = {
 		# Actor is de jure vassal of recipient
 		modifier = {
 			add = 25
+			scope:recipient = {
+				exists = primary_title
+			}
 			scope:actor = {
 				any_held_title = { target_is_de_jure_liege_or_above = scope:recipient.primary_title }
 			}
@@ -5225,7 +5233,6 @@ bargain_fealty_interaction = {
 			}
 		}
 	}
-	ai_potential = { is_imprisoned = no }
 	ai_target_quick_trigger = { adult = yes }
 	ai_targets = { ai_recipients = neighboring_rulers }
 	ai_frequency_by_tier = {
@@ -5242,6 +5249,7 @@ bargain_fealty_interaction = {
 # Invite Foreign Ruler to Feast / Hunt
 # by Maxence Voleau
 ##################################################
+
 invite_foreign_ruler_to = {
 	interface_priority = 30
 	category = interaction_category_diplomacy
@@ -5261,3 +5269,4 @@ invite_foreign_ruler_to = {
 		always = no
 	}
 }
+

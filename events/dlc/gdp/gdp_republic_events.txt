@@ -67,6 +67,7 @@ republic_event.0100 = {
 	theme = republic
 	override_background = { reference = ep3_triumph }
 	queue_icon = "gfx/interface/icons/laws/republic_type_roman_small.dds"
+	orphan = yes
 
 	immediate = {
 		# gdp_restore_the_roman_republic_effect = yes
@@ -476,6 +477,161 @@ republic_event.0030 = {
 	}
 }
 
+### Notification/letter event from a non-negotiable break_trade_monopoly_interaction outcome
+republic_event.0031 = {
+	type = letter_event
+	opening = {
+		desc = republic_event.0031.opening
+	}
+	desc = republic_event.0031.desc
+
+	sender = scope:recipient
+
+	immediate = {
+		scope:target ?= { gdp_break_trade_monopoly_destroy_tooltip_effect = yes }
+		if = {
+			limit = { scope:break_monopoly_house_relation_damaged ?= yes }
+			custom_tooltip = break_trade_monopoly_notification_house_relation_tt
+		}
+	}
+
+	option = {
+		name = republic_event.0031.a
+	}
+}
+
+### Notification/letter event from the break_trade_monopoly_interaction, where the interaction can be blocked.
+republic_event.0032 = {
+	type = letter_event
+	opening = {
+		desc = republic_event.0031.opening # Re-used loc
+	}
+	desc = republic_event.0032.desc
+
+	sender = scope:recipient
+
+	immediate = {
+		if = {
+			limit = { scope:break_monopoly_house_relation_damaged ?= yes }
+			custom_tooltip = break_trade_monopoly_notification_house_relation_tt
+		}
+	}
+
+	# Pay Prestige to keep the monopoly
+	option = {
+		name = republic_event.0032.a
+		trigger = {
+			exists = scope:target
+			prestige >= scope:break_monopoly_prestige_cost
+		}
+		show_as_unavailable = { always = yes }
+		add_prestige = {
+			subtract = scope:break_monopoly_prestige_cost
+		}
+		scope:actor = {
+			if = {
+				limit = { is_ai = no }
+				send_interface_toast = {
+					type = event_toast_effect_bad
+					title = break_trade_monopoly_prevented_toast
+					desc = break_trade_monopoly_prevented_prestige_toast_desc
+					left_icon = root
+				}
+			}
+		}
+		scope:recipient = {
+			if = {
+				limit = { is_ai = no }
+				send_interface_toast = {
+					type = event_toast_effect_bad
+					title = break_trade_monopoly_prevented_toast
+					desc = break_trade_monopoly_prevented_prestige_toast_desc
+					left_icon = root
+				}
+			}
+		}
+		ai_chance = {
+			base = 50
+			modifier = {
+				factor = 2
+				NOT = { has_usable_hook = scope:recipient }
+			}
+		}
+	}
+
+	# Use a hook on the market owner to keep the monopoly
+	option = {
+		name = republic_event.0032.b
+		trigger = {
+			exists = scope:target
+			has_usable_hook = scope:recipient
+		}
+		show_as_unavailable = { always = yes }
+		use_hook = scope:recipient
+		scope:actor = {
+			if = {
+				limit = { is_ai = no }
+				send_interface_toast = {
+					type = event_toast_effect_bad
+					title = break_trade_monopoly_prevented_toast
+					desc = break_trade_monopoly_prevented_hook_toast_desc
+					left_icon = root
+				}
+			}
+		}
+		scope:recipient = {
+			if = {
+				limit = { is_ai = no }
+				send_interface_toast = {
+					type = event_toast_effect_bad
+					title = break_trade_monopoly_prevented_toast
+					desc = break_trade_monopoly_prevented_hook_toast_desc
+					left_icon = root
+				}
+			}
+		}
+		ai_chance = {
+			base = 50
+			modifier = {
+				factor = 2
+				prestige < scope:break_monopoly_prestige_cost
+			}
+		}
+	}
+
+	# Let the monopoly be broken
+	option = {
+		name = republic_event.0032.c
+		scope:target ?= { gdp_break_trade_monopoly_destroy_tooltip_effect = yes }
+		if = {
+			limit = { exists = scope:target }
+			scope:actor = { gdp_break_trade_monopoly_accepted_effect = yes }
+		}
+		hidden_effect = {
+			scope:target ?= { destroy_trade_monopoly = yes }
+		}
+		scope:actor = {
+			if = {
+				limit = { is_ai = no }
+				send_interface_toast = {
+					type = event_toast_effect_good
+					title = break_trade_monopoly_interaction_accepted_toast
+					left_icon = scope:recipient
+					scope:target ?= { gdp_break_trade_monopoly_destroy_tooltip_effect = yes }
+				}
+			}
+		}
+		ai_chance = {
+			base = 100
+			modifier = {
+				add = 200
+				exists = scope:break_monopoly_send_option_count
+				scope:break_monopoly_send_option_count >= 1
+			}
+		}
+	}
+}
+
 ### Notification/letter event from remove_from_trade_league_interaction
 republic_event.0040 = {
 	type = letter_event
@@ -491,7 +647,7 @@ republic_event.0040 = {
 		scope:actor.confederation = {
 			set_variable = league_expelling_member
 
-			remove_confederation_member_title = scope:recipient.primary_title
+			leave_confederation_membership_effect = { LEAVER = scope:recipient }
 		}
 	}
 

@@ -222,7 +222,6 @@ set_up_historical_military_orders_effect = {
 	if = {
 		limit = {
 			current_year > 1067
-			character:d_knights_of_calradia_1084 ?= { is_alive = yes }
 		}
 		title:b_lycaron_1 = {
 			save_scope_as = order_barony
@@ -267,27 +266,39 @@ set_up_historical_military_orders_effect = {
 		limit = {
 			game_start_date >= 1071.1.1
 		}
-		character:d_order_of_the_rose_1084 = {
-			save_scope_as = leader_1
+		title:b_materak = {
+			save_scope_as = order_barony
+			create_title_and_vassal_change = {
+				type = revoked
+				save_scope_as = change
+				add_claim_on_loss = no
+			}
+			change_title_holder = {
+				holder = title:c_saverip.holder
+				change = scope:change
+			}
+			resolve_title_and_vassal_change = scope:change
 		}
 		title:c_saverip.holder = {
-			save_scope_as = founder_1
+			save_scope_as = game_start_founder
 			set_variable = {
 				name = military_order_game_start_founder
 				days = 10
 			}
 		}
-		title:b_materak = {
-			save_scope_as = barony_1
+		character:d_order_of_the_rose_1084 = {
+			save_scope_as = order_leader
 		}
-		create_holy_order_neutral_effect = {
-			LEADER = scope:leader_1
-			CAPITAL = scope:barony_1
-			NEW_HO_SCOPE = new_holy_order
-			FOUNDER = scope:founder_1
-			ORDER_TYPE = military
+		scope:game_start_founder = {
+			create_holy_order_neutral_effect = {
+				LEADER = scope:order_leader
+				CAPITAL = scope:order_barony
+				NEW_HO_SCOPE = new_holy_order
+				FOUNDER = scope:game_start_founder
+				ORDER_TYPE = military
+			}
 		}
-		scope:leader_1 = {
+		scope:order_leader = {
 			every_courtier = {
 				add_trait = order_member
 			}
