@@ -279,9 +279,9 @@ yearly.4001 = {
 				random_list = {
 					10 = { #Rivalry
 						scope:vassal = {
-							set_relation_rival = {
-								target = scope:neighboring_ruler
-								reason = rival_grave_insult
+							set_relation_rival_effect = {
+							    TARGET = scope:neighboring_ruler
+							    REASON = rival_grave_insult
 							}
 							reverse_add_opinion = {
 								target = scope:neighboring_ruler
@@ -1331,11 +1331,12 @@ yearly.4021 = {
 					}
 				}
 				hidden_effect = {
-					set_relation_rival = {
-						target = scope:child
-						reason = rival_roughed_up_child
-						involved_character = scope:vassal_kid
+					scope:vassal_kid = { save_scope_as = relationship_reason_involved_character }
+					set_relation_rival_effect = {
+					    TARGET = scope:child
+					    REASON = rival_roughed_up_child
 					}
+					clear_saved_scope = relationship_reason_involved_character
 				}
 			}
 		}
@@ -1706,9 +1707,9 @@ yearly.4022 = {
 	option = {
 		name = yearly.4022.a
 		scope:child = {
-			set_relation_rival = {
-				target= root
-				reason = rival_was_imprisoned_by_parent
+			set_relation_rival_effect = {
+			    TARGET = root
+			    REASON = rival_was_imprisoned_by_parent
 			}
 			#To start story about finding dead people around your house
 			if = {
@@ -2054,7 +2055,9 @@ yearly.4051 = {
 			triggered_desc = {
 				trigger = {
 					has_fp3_dlc_trigger = yes
-					culture = { has_cultural_pillar = heritage_darshi }
+					culture = { # do not lock by heritage
+						has_innovation = innovation_carpet_weaving
+					}
 				}
 				desc = intrigue_scheme_ongoing.5014.t_persian
 			}
@@ -2166,24 +2169,29 @@ yearly.4061 = {
 	override_background = {
 		reference = throne_room
 	}
-	left_portrait = scope:hodja
+	left_portrait = {
+		character = scope:hodja
+		animation = donkey_standing_baggage
+		camera = camera_event_left
+	}
 	right_portrait = {
 		character = scope:guard
 		animation = dismissal
 	}
 	
+	cooldown = { years = 10 }
 	trigger = {
-		is_landed = yes # Thematically landed
-		faith.religion = religion:aserai_religion
-		NOT = { has_character_flag = had_event_yearly_4061 }
+		has_council = yes # Thematically landed
+		# faith.religion = religion:aserai_religion
+		# NOT = { has_character_flag = had_event_yearly_4061 }
 		NOT = { has_character_modifier = useful_insights_modifier }
 	}
 
 	immediate = {
-		add_character_flag = {
-			flag = had_event_yearly_4061
-			years = 10
-		}
+		# add_character_flag = {
+		# 	flag = had_event_yearly_4061
+		# 	years = 10
+		# }
 		create_character = {
 			location = root.capital_province
 			template = scholar_character
@@ -2305,6 +2313,9 @@ yearly.4061 = {
 				ai_vengefulness = 0.5
 			}
 		}
+	}
+	after = {
+		scope:hodja = { silent_disappear_ai_if_not_hired = yes }
 	}
 }
 
@@ -2455,17 +2466,31 @@ yearly.4081 = {
 	left_portrait = scope:councillor
 	
 	trigger = {
-		faith.religion = religion:aserai_religion
+		# faith.religion = religion:aserai_religion
 		culture = { has_cultural_pillar = language_nahasi }
-		knows_language = language_nahasi
-		exists = cp:councillor_court_chaplain
-		cp:councillor_court_chaplain = { knows_language = language_nahasi }
-		NOT = { has_character_flag = had_event_yearly_4081 }
+		# exists = cp:councillor_court_chaplain
+		any_councillor = { 
+			is_capable_adult_ai = yes
+			knows_language = language_nahasi
+		}
+		# NOT = { has_character_flag = had_event_yearly_4081 }
 		learning >= medium_skill_rating
 		short_term_gold >= medium_gold_value
 		trigger_if = {
 			limit = { has_ep1_dlc_trigger = yes }
 			has_royal_court = yes
+			trigger_if = {
+				limit = {
+					NOT = { knows_language = language_nahasi }
+				}
+				OR = {
+					# has_court_type = court_scholarly # this would need a custom loc
+					has_court_language = language_nahasi
+				}
+			}
+		}
+		trigger_else = {
+			knows_language = language_nahasi
 		}
 	}
 
@@ -2477,13 +2502,22 @@ yearly.4081 = {
 		}
 	}
 
+	cooldown = { years = 10 }
+
 	immediate = {
-		add_character_flag = {
-			flag = had_event_yearly_4081
-			years = 10
-		}
-		cp:councillor_court_chaplain = {
+		# add_character_flag = {
+		# 	flag = had_event_yearly_4081
+		# 	years = 10
+		# }
+		save_scope_as = owner
+		random_councillor = {
+			limit = {
+				knows_language = language_nahasi
+				is_capable_adult_ai = yes
+			}
+			order_by = learning
 			save_scope_as = councillor
+			save_scope_as = smith
 		}
 		if = {
 			limit = {
@@ -2491,16 +2525,27 @@ yearly.4081 = {
 			}
 			save_court_physician_as_effect = { SCOPE_NAME = court_physician }
 		}
+		# sounds like a job for variable_map
 		while = {
 			limit = {
 				calc_true_if = {
-					amount < 3
+					amount < 4
 					has_variable = arabic_book_1
 					has_variable = arabic_book_2
 					has_variable = arabic_book_3
 					has_variable = arabic_book_4
 					has_variable = arabic_book_5
 					has_variable = arabic_book_6
+					has_variable = book_leadership
+					has_variable = book_persuasion
+					has_variable = book_weapon_mastery
+					has_variable = book_tactics
+					has_variable = book_intelligence
+					has_variable = book_trade
+					has_variable = book_engineering
+					has_variable = book_training
+					has_variable = book_wound_treatment
+					has_variable = book_surgery
 				}
 			}
 			random_list = {
@@ -2527,6 +2572,46 @@ yearly.4081 = {
 				2 = {
 					trigger = { NOT = { has_variable = arabic_book_6 } }
 					set_variable = arabic_book_6
+				}
+				1 = {
+					trigger = { NOT = { has_variable = book_leadership } }
+					set_variable = book_leadership
+				}
+				1 = {
+					trigger = { NOT = { has_variable = book_persuasion } }
+					set_variable = book_persuasion
+				}
+				1 = {
+					trigger = { NOT = { has_variable = book_weapon_mastery } }
+					set_variable = book_weapon_mastery
+				}
+				1 = {
+					trigger = { NOT = { has_variable = book_tactics } }
+					set_variable = book_tactics
+				}
+				1 = {
+					trigger = { NOT = { has_variable = book_intelligence } }
+					set_variable = book_intelligence
+				}
+				1 = {
+					trigger = { NOT = { has_variable = book_trade } }
+					set_variable = book_trade
+				}
+				1 = {
+					trigger = { NOT = { has_variable = book_engineering } }
+					set_variable = book_engineering
+				}
+				1 = {
+					trigger = { NOT = { has_variable = book_training } }
+					set_variable = book_training
+				}
+				1 = {
+					trigger = { NOT = { has_variable = book_wound_treatment } }
+					set_variable = book_wound_treatment
+				}
+				1 = {
+					trigger = { NOT = { has_variable = book_surgery } }
+					set_variable = book_surgery
 				}
 			}
 		}
@@ -2611,7 +2696,7 @@ yearly.4081 = {
 	}
 
 	option = { #Thucydides - military
-		name = yearly.4081.f
+		name = yearly.4081.calradia.f
 		trigger = { has_variable = arabic_book_5 }
 		custom_tooltip = yearly.4081.f.tt
 		remove_short_term_gold = medium_gold_value
@@ -2625,7 +2710,7 @@ yearly.4081 = {
 	}
 
 	option = { #Plutarch - diplomacy
-		name = yearly.4081.g
+		name = yearly.4081.calradia.g
 		trigger = { has_variable = arabic_book_6 }
 		custom_tooltip = yearly.4081.g.tt
 		remove_short_term_gold = medium_gold_value
@@ -2635,6 +2720,235 @@ yearly.4081 = {
 			ai_value_modifier = {
 				ai_compassion = 0.75
 			}
+		}
+	}
+	option = {
+		name = book_surgery
+		trigger = { has_variable = book_surgery }
+		remove_short_term_gold = medium_gold_value
+		scope:court_physician = {
+			physician_lifestyle_rank_up_effect = yes
+		}
+		create_translated_arabic_book_effect = { NAME = surgery MODIFIER = artifact_negate_health_penalty_add_2_modifier }
+		ai_chance = {
+			base = learning
+		}
+	}
+	option = {
+		name = book_wound_treatment
+		trigger = { has_variable = book_wound_treatment }
+		remove_short_term_gold = medium_gold_value
+		scope:court_physician = {
+			add_learning_skill = 1
+		}
+		create_translated_arabic_book_effect = { NAME = wound_treatment MODIFIER = artifact_life_expectancy_1_modifier }
+		ai_chance = {
+			base = age
+		}
+	}
+	option = {
+		name = book_training
+		trigger = { has_variable = book_training }
+		remove_short_term_gold = medium_gold_value
+		scope:councillor = {
+			if = {
+				limit = {
+					OR = {
+						has_council_position = councillor_marshal
+						has_trait = education_martial
+					}
+				}
+				add_martial_skill = 1
+			}
+			else = {
+				add_stewardship_lifestyle_xp = medium_lifestyle_experience
+			}
+		}
+		create_translated_arabic_book_effect = { NAME = training MODIFIER = artifact_levy_reinforcement_rate_2_modifier }
+		ai_chance = {
+			base = martial
+		}
+	}
+	option = {
+		name = book_engineering
+		trigger = { has_variable = book_engineering }
+		remove_short_term_gold = medium_gold_value
+		scope:councillor = {
+			if = {
+				limit = {
+					OR = {
+						has_trait = military_engineer
+						is_kurultai_trigger = yes
+					}
+				}
+				add_martial_skill = 1
+			}
+			else = {
+				add_trait = military_engineer
+			}
+		}
+		create_translated_arabic_book_effect = { NAME = engineering MODIFIER = ep3_lust_for_land_modifier }
+		ai_chance = {
+			base = martial
+		}
+	}
+	option = {
+		name = book_trade
+		trigger = { has_variable = book_engineering }
+		remove_short_term_gold = { value = medium_gold_value subtract = 1 } # now only $9.99
+		scope:councillor = {
+			if = {
+				limit = {
+					OR = {
+						has_trait = education_stewardship
+						has_council_position = councillor_steward
+					}
+				}
+				add_stewardship_skill = 1
+			}
+			else = {
+				add_stewardship_lifestyle_xp = medium_lifestyle_experience
+			}
+		}
+		create_translated_arabic_book_effect = { NAME = trade MODIFIER = bhakti_vaishnavism_lakishmi }
+		ai_chance = {
+			base = stewardship
+		}
+	}
+	option = {
+		name = book_intelligence
+		trigger = { has_variable = book_intelligence }
+		remove_short_term_gold = medium_gold_value
+		scope:councillor = {
+			if = {
+				limit = {
+					OR = {
+						has_trait = education_learning
+						has_council_position = councillor_court_chaplain
+					}
+				}
+				add_learning_skill = 1
+			}
+			else = {
+				add_focus_progress = standard_lifestyle_focus_progress
+			}
+		}
+		create_translated_arabic_book_effect = { NAME = intelligence MODIFIER = dream_ambitious }
+		ai_chance = {
+			base = learning
+		}
+	}
+	option = {
+		name = book_tactics
+		trigger = { has_variable = book_tactics }
+		remove_short_term_gold = medium_gold_value
+		scope:councillor = {
+			if = {
+				limit = {
+					OR = {
+						has_trait = education_martial
+						has_council_position = councillor_marshal
+					}
+				}
+				if = {
+					limit = { number_of_commander_traits < commander_trait_limit } 
+					give_random_commander_trait_effect = yes
+				}
+				else = {
+					add_martial_lifestyle_perk_points = 1
+				}
+			}
+		}
+		create_translated_arabic_book_effect = { NAME = tactics MODIFIER = warfare_flexible_strategy_modifier }
+		# hidden_effect_new_object = {
+		# 	scope:book = { add_scaled_artifact_modifier_combat_effect = yes }
+		# }
+		ai_chance = {
+			base = martial
+		}
+	}
+	option = {
+		name = book_weapon_mastery
+		trigger = { has_variable = book_weapon_mastery }
+		remove_short_term_gold = medium_gold_value
+		scope:councillor = {
+			if = {
+				limit = {
+					OR = {
+						has_trait = education_martial
+						has_council_position = councillor_marshal
+					}
+				}
+				if = {
+					limit = { number_of_commander_traits < commander_trait_limit } 
+					give_random_commander_trait_effect = yes
+				}
+				else = {
+					add_martial_lifestyle_perk_points = 1
+				}
+			}
+		}
+		create_translated_arabic_book_effect = { NAME = weapon_mastery MODIFIER = tournament_duel_participant_modifier }
+		# hidden_effect_new_object = {
+		# 	scope:book = { add_scaled_artifact_modifier_negate_prowess_penalty_effect = yes }
+		# }
+		ai_chance = {
+			base = prowess
+		}
+	}
+	option = {
+		name = book_persuasion
+		trigger = { has_variable = book_persuasion }
+		remove_short_term_gold = medium_gold_value
+		scope:councillor = {
+			if = {
+				limit = {
+					OR = {
+						has_trait = education_intrigue
+						has_council_position = councillor_spymaster
+					}
+				}
+				add_intrigue_lifestyle_perk_points = 1
+			}
+		}
+		create_translated_arabic_book_effect = { NAME = persuasion MODIFIER = artifact_intrigue_mult_10_modifier }
+		ai_chance = {
+			base = intrigue
+		}
+	}
+	option = {
+		name = book_leadership
+		trigger = { has_variable = book_leadership }
+		remove_short_term_gold = medium_gold_value # medium_gold_value_twice
+		scope:councillor = {
+			# remove_short_term_gold = medium_gold_value
+			if = {
+				limit = {
+					OR = {
+						has_trait = education_diplomacy
+						has_council_position = councillor_chancellor
+						is_kurultai_trigger = yes
+					}
+				}
+				add_diplomacy_lifestyle_perk_points = 1
+			}
+			if = {
+				limit = {
+					OR = {
+						has_trait = education_martial
+						has_council_position = councillor_marshal
+						is_kurultai_trigger = yes
+					}
+				}
+				add_martial_lifestyle_perk_points = 1
+			}
+		}
+		create_translated_arabic_book_effect = { NAME = leadership MODIFIER = pentapyrgion_modifier }
+		hidden_effect_new_object = {
+			scope:book = { add_scaled_artifact_modifier_combat_effect = yes }
+		}
+		ai_chance = {
+			base = diplomacy
 		}
 	}
 
@@ -2686,85 +3000,244 @@ yearly.4081 = {
 			limit = { has_variable = arabic_book_6 }
 			remove_variable = arabic_book_6
 		}
+		if = {
+			limit = { has_variable = book_leadership }
+			remove_variable = book_leadership
+		}
+		if = {
+			limit = { has_variable = book_persuasion }
+			remove_variable = book_persuasion
+		}
+		if = {
+			limit = { has_variable = book_tactics }
+			remove_variable = book_tactics
+		}
+		if = {
+			limit = { has_variable = book_intelligence }
+			remove_variable = book_intelligence
+		}
+		if = {
+			limit = { has_variable = book_weapon_mastery }
+			remove_variable = book_weapon_mastery
+		}
+		if = {
+			limit = { has_variable = book_engineering }
+			remove_variable = book_engineering
+		}
+		if = {
+			limit = { has_variable = book_engineering }
+			remove_variable = book_engineering
+		}
+		if = {
+			limit = { has_variable = book_wound_treatment }
+			remove_variable = book_wound_treatment
+		}
+		if = {
+			limit = { has_variable = book_training }
+			remove_variable = book_training
+		}
+		if = {
+			limit = { has_variable = book_surgery }
+			remove_variable = book_surgery
+		}
 	}
 }
 
 
-########################
+#######################
 # Your ward and you visit scholars
 # by Linnéa Thimrén
-########################
+#######################
 
-### YEARLY_ON_ACTIONS.TXT - ENABLE THIS EVENT WHEN A DARSHI "BAGHDAD" IS ADDED INTO THE MOD. CK_UPDATE
-#yearly.4091 = {
-#	type = character_event
-# 	title = yearly.4091.t
-# 	desc = {
-# 		desc = yearly.4091.desc_opening
-# 		first_valid = {
-# 			triggered_desc = {
-# 				trigger = {
-# 					any_realm_province = {
-# 						has_building = house_of_wisdom_01
-# 					}
-# 				}
-# 				desc = yearly.4091.desc_house
-# 			}
-# 			desc = yearly.4091.desc_no_house
-# 		}
-# 		desc = yearly.4091.desc
-# 	}
-# 	theme = learning
-# 	left_portrait = scope:ward
+## YEARLY_ON_ACTIONS.TXT - ENABLE THIS EVENT WHEN A DARSHI "BAGHDAD" IS ADDED INTO THE MOD. CK_UPDATE
+yearly.4091 = {
+	type = character_event
+	title = yearly.4091.calradia.t
+	override_background = { reference = market }
+	desc = {
+		desc = yearly.4091.desc_opening
+		first_valid = { # GetSpecialBuildingNameFromProvince may grab the wrong one we just hardcode them
+			triggered_desc = {
+				trigger = {
+					location = { has_building = charas_library }
+				}
+				desc = yearly.4091.charas
+			}
+			triggered_desc = {
+				trigger = {
+					location = { has_building = sanala_university }
+				}
+				desc = yearly.4091.sanala
+			}
+			triggered_desc = {
+				trigger = {
+					location = { has_building = imperial_academy}
+				}
+				desc = yearly.4091.lycaron
+			}
+			# triggered_desc = {
+			# 	trigger = {
+			# 		location = {
+			# 			has_building = house_of_wisdom_01
+			# 		}
+			# 	}
+			# 	desc = yearly.4091.desc_house
+			# }
+			desc = yearly.4091.desc_no_house
+		}
+		desc = yearly.4091.desc
+	}
+	theme = learning
+	left_portrait = {
+		character = scope:ward 
+		animation = reading
+	}
+	right_portrait = {
+		character = scope:baghdad_scholar 
+		animation = happy_teacher
+	}
 	
-# 	trigger = {
-# 		faith.religion = religion:aserai_religion
-# 		NOT = { has_character_flag = had_event_yearly_4091 }
-# 		any_relation = {
-# 			type = ward
-# 			is_available_ai_child = yes
-# 			has_education_focus_trigger = yes
-# 		}
-# 	}
+	cooldown = { years = 20 }
+	
+	trigger = { # unblock having to own the province
+		is_available_travelling = yes
+		location ?= {
+			has_holding = yes
+			is_occupied = no
+			is_raided = no
+			has_university_building_trigger = yes
+			OR = { # as long as randoms from the street are not hostile
+				province_owner ?= {
+					top_liege ?= root.top_liege
+				}
+				culture ?= {
+					cultural_acceptance = { target = root.culture value > 10 }
+				}
+				rite ?= {
+					rite_hostility_level = {
+						target = root.rite
+						value <= faith_astray_level
+					}
+				}
+			}
+		}
+		any_relation = {
+			type = ward
+			is_available_child_allow_travel = yes
+			has_education_focus_trigger = yes
+			is_at_same_location = root
+		}
+		# TODO also pick up learned courtier from holy/monastic orders
+		any_pool_character = {
+			province = root.location
+			is_available_healthy_ai_adult = yes
+			learning >= mediocre_skill_rating
+			has_no_particular_noble_roots_trigger = yes
+			can_be_clergy_due_to_gender_trigger = yes
+		}
+	}
 
-# 	immediate = {
-# 		add_character_flag = {
-# 			flag = had_event_yearly_4091
-# 			years = 10
-# 		}
-# 		random_relation = {
-# 			type = ward
-# 			limit = {
-# 				is_available_ai_child = yes
-# 			}
-# 			save_scope_as = ward
-# 		}
-# 		capital_province = {
-# 			save_scope_as = capital
-# 		}
-# 	}
+	immediate = {
+		random_pool_character = {
+			province = root.location
+			limit = {
+				is_available_healthy_ai_adult = yes
+				learning >= mediocre_skill_rating
+				has_no_particular_noble_roots_trigger = yes
+				can_be_clergy_due_to_gender_trigger = yes
+			}
+			save_scope_as = baghdad_scholar
+			if = {
+				limit = {
+					NOT = { knows_language_of_culture = root.location.culture }
+					learn_language_of_culture = root.location.culture
+				}
+			}
+		}
+		random_relation = {
+			type = ward
+			limit = {
+				is_available_child_allow_travel = yes
+				is_at_same_location = root
+			}
+			save_scope_as = ward
+		}
+		capital_province = {
+			save_scope_as = capital
+		}
+	}
 
-# 	option = { #Ward learns
-# 		name = yearly.4091.a
-# 		custom_tooltip = yearly.4091.a.tt
-# 		scope:ward = {
-# 			hidden_effect = {
-# 				education_point_acquisition_effect = yes
-# 			}
-# 		}
-# 		ai_chance = {
-# 			base = 50
-# 		}
-# 	}
+	option = { #Ward learns
+		name = yearly.4091.a
+		custom_tooltip = yearly.4091.a.tt
+		scope:ward = {
+			hidden_effect = {
+				education_point_acquisition_effect = yes
+			}
+			add_character_modifier = {
+				modifier = diligent_student
+				years = 16
+			}
+			stress_and_fulfillment_impact = {
+				intellect_good_1 = minor_stress_impact_loss
+				intellect_good_2 = minor_stress_impact_loss
+				intellect_good_3 = minor_stress_impact_loss
+				rowdy = minor_stress_impact_gain
+				curious = minor_stress_impact_loss
+				intellect_bad_1 = minor_stress_impact_gain
+				intellect_bad_2 = medium_stress_impact_gain
+				intellect_bad_3 = major_stress_impact_gain
+			}
+			if = {
+				limit = {
+					NOT = { knows_language_of_culture = location.culture }
+				}
+				random = {
+					chance = {
+						value = learning
+						add = scope:baghdad_scholar.learning
+					}
+					learn_language_of_culture = location.culture
+				}
+			}
+		}
+		ai_chance = {
+			base = 50
+		}
+	}
 
-# 	option = { #I'll learn
-# 		name = yearly.4091.b
-# 		add_character_modifier = {
-# 			modifier = diligent_student
-# 			years = 3
-# 		}
-# 		ai_chance = {
-# 			base = 50
-# 		}
-# 	}
-# }
+	option = { #I'll learn
+		name = yearly.4091.b
+		add_character_modifier = {
+			modifier = diligent_student
+			years = 5
+		}
+		if = {
+			limit = {
+				has_any_focus = yes
+			}
+			stress_and_fulfillment_impact = {
+				impatient = minor_stress_impact_gain
+				content = minor_stress_impact_gain
+				erudite = minor_stress_impact_loss
+				diligent = minor_stress_impact_loss
+				lifestyle_scholar = minor_stress_impact_loss
+				intellect_bad_1 = minor_stress_impact_gain
+				intellect_bad_2 = medium_stress_impact_gain
+				intellect_bad_3 = major_stress_impact_gain
+			}
+			if = {
+				limit = { # this is not checked in has_any_lifestyle_focus_trigger 
+					has_lifestyle = wanderer_lifestyle
+				}
+				add_wanderer_lifestyle_xp = age
+			}
+			else = {
+				gain_appropriate_lifestyle_medium_xp_effect = yes
+			}
+		}
+		ai_chance = {
+			base = 50
+		}
+	}
+}

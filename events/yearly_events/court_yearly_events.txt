@@ -18,7 +18,11 @@ scripted_trigger court_1000_valid_child = {
 		has_trait = drunkard
 		has_trait = hashishiyah
 		has_trait = rakish
+		has_trait = possessed
+		has_trait = ck_populist
+		has_trait = peasant_leader
 	}
+	location ?= default_location
 }
 
 scripted_effect court_1000_gain_debauchery_trait = {
@@ -33,6 +37,25 @@ scripted_effect court_1000_gain_debauchery_trait = {
 	else_if = {
 		limit = { scope:debauchery_type = flag:rakish }
 		add_trait = rakish
+	}
+	else_if = {
+		limit = { scope:debauchery_type = flag:possessed }
+		show_as_tooltip = { add_trait = possessed_1 }
+		trigger_event = trait_specific.2002
+	}
+	else_if = {
+		limit = { scope:debauchery_type = flag:peasant }
+		if = {
+			limit = {
+				liege ?= {
+					culture = { has_cultural_parameter = ck_senate_enabled }
+				}
+			}
+			add_trait = ck_populist
+		}
+		else = {
+			add_trait = peasant_leader
+		}
 	}
 }
 
@@ -52,6 +75,17 @@ scripted_trigger court_1001_valid_debaucher = {
 		AND = {
 			scope:debauchery_type = flag:rakish
 			can_be_rakish = yes
+		}
+		AND = {
+			scope:debauchery_type = flag:possessed
+			NOT = { has_trait = possessed }
+		}
+		AND = {
+			scope:debauchery_type = flag:peasant
+			NOR = {
+				has_trait = peasant_leader
+				has_trait = ck_populist
+			}
 		}
 	}
 }
@@ -73,6 +107,14 @@ court_yearly.1000 = {
 			triggered_desc = {
 				trigger = { scope:debauchery_type = flag:rakish } 
 				desc = court.1000.desc.rakish
+			}
+			triggered_desc = {
+				trigger = { scope:debauchery_type = flag:possessed } 
+				desc = court.1000.desc.djinns
+			}
+			triggered_desc = {
+				trigger = { scope:debauchery_type = flag:peasant } 
+				desc = court.1000.desc.peasants
 			}
 		}
  		desc = court.1000.desc.ending
@@ -102,6 +144,18 @@ court_yearly.1000 = {
 			}
   			animation = flirtation
   		}
+		triggered_animation = {
+			trigger = {
+				scope:debauchery_type = flag:possessed
+			}
+  			animation = lantern
+  		}
+		triggered_animation = {
+			trigger = {
+				scope:debauchery_type = flag:peasant
+			}
+  			animation = donkey_petting
+  		}
 	}
 	override_background = {
 		trigger = {
@@ -117,6 +171,12 @@ court_yearly.1000 = {
 			scope:debauchery_type = flag:hashishiyah
 		}
 		reference = bp1_wine_cellar
+	}
+	override_background = {
+		trigger = {
+			scope:debauchery_type = flag:peasant
+		}
+		reference = "gfx/interface/illustrations/terrain_types/farmlands.dds"
 	}
 	
 	trigger = {
@@ -151,6 +211,12 @@ court_yearly.1000 = {
 							religion = religion:aserai_religion
 						}
 					}
+					modifier = {
+						factor = 1.25
+						# the child didn't build all these taverns
+						root.culture ?= { has_cultural_parameter = drunkard_trait_more_common }
+						# root.capital_province ?= { province_has_wine = yes }
+					}
 					save_scope_value_as = {
 						name = debauchery_type
 						value = flag:drunkard
@@ -176,6 +242,71 @@ court_yearly.1000 = {
 					save_scope_value_as = {
 						name = debauchery_type
 						value = flag:rakish
+					}
+				}
+				5 = {
+					trigger = { NOT = { has_trait = possessed } }
+					modifier = {
+						add = ai_rationality
+						divide = -15
+					}
+					modifier = { # tenet_djinns_positive
+						add = ai_zeal
+						divide = 20
+						rite ?= { rite_has_parameter = spirit_possession_active }
+					}
+					modifier = {
+						factor = 2
+						liege.capital_county ?= { 
+							any_county_situation = {
+								situation_type = ck_volcano_situation
+								NOT = {
+									situation_current_phase = phase_inactive
+								}
+							}
+						}
+					}
+					save_scope_value_as = {
+						name = debauchery_type
+						value = flag:possessed
+					}
+				}
+				5 = {
+					trigger = { 
+						NOR = {
+							has_trait = ck_populist
+							has_trait = peasant_leader
+						}
+					}
+					modifier = {
+						add = liege.highest_held_title_tier
+						liege = { has_trait = ck_populist }
+					}
+					modifier = {
+						add = prestige_level
+						has_any_bastard_trait_trigger = yes
+					}
+					modifier = {
+						factor = 0.1
+						OR = {
+							culture ?= {
+								has_cultural_parameter = expensive_convert_to_local_culture # tradition_high_calradic etc
+							}
+							dynasty ?= { dynasty_prestige_level > low_dynasty_prestige_level }
+						}
+					}
+					modifier = {
+						factor = 1.25
+						culture ?= {
+							OR = {
+								has_cultural_parameter = grants_to_lowborns_bonuses # tradition_collective_lands
+								has_cultural_parameter = content_trait_more_common # tradition_vulgar_calradic etc
+							}
+						}
+					}
+					save_scope_value_as = {
+						name = debauchery_type
+						value = flag:peasant
 					}
 				}
 			}
@@ -216,9 +347,36 @@ court_yearly.1000 = {
 		random_held_title = {
 			title_tier = county
 			limit = {
+				holder.capital_county != this
 				is_landless_type_title = no
 			}
 			save_scope_as = granted_title
+			switch = {
+				trigger = scope:debauchery_type
+				flag:peasant = {
+					add_popular_opinion = scope:child.stewardship
+				}
+				# flag:hashishiyah = {
+				# 	change_prosperity_progress_with_overflow = scope:child.intrigue
+				# }
+				# flag:rakish = {
+				# 	change_province_size_progress = scope:child.diplomacy
+				# }
+				# flag:possessed = {
+				# 	add_popular_opinion = scope:child.learning
+				# }
+				flag:drunkard = {
+					change_county_control = -5
+					if = {
+						limit = {
+							any_county_province = {
+								province_has_wine = yes
+							}
+							change_prosperity_progress_with_overflow = scope:child.diplomacy
+						}
+					}
+				}
+			}
 		}
 
 		create_title_and_vassal_change = {
@@ -232,7 +390,7 @@ court_yearly.1000 = {
 			}
 		}
 		resolve_title_and_vassal_change = scope:change
-		scope:child = {		
+		scope:child = {
 			random_list = {
 				50 = {
 					desc = court.1000.b.success
@@ -242,6 +400,9 @@ court_yearly.1000 = {
 						ai_honor = 0.2
 					}
 					add_stewardship_skill = 2
+					stress_and_fulfillment_impact = {
+						base = minor_stress_impact_gain
+					}
 				}
 				50 = {
 					desc = court.1000.b.failure
@@ -249,6 +410,10 @@ court_yearly.1000 = {
 						ai_energy = -0.5
 						ai_greed = -0.2
 						ai_honor = -0.2
+					}
+					add_stewardship_lifestyle_xp = medium_lifestyle_xp
+					stress_and_fulfillment_impact = {
+						base = minor_stress_impact_loss
 					}
 					court_1000_gain_debauchery_trait = yes
 				}
@@ -262,6 +427,7 @@ court_yearly.1000 = {
 		scope:child = {
 			court_1000_gain_debauchery_trait = yes
 			add_stress = medium_stress_loss
+			change_spiritual_fulfillment = medium_spiritual_fulfillment_value
 		}
 		add_stress = medium_stress_loss
 		custom_tooltip = court.1000.c.tt
@@ -313,6 +479,21 @@ court_yearly.1000 = {
 								has_trait = temperate
 								has_trait = zealous
 								has_trait = chaste
+								has_any_bad_relationship_with_character_trigger = { CHARACTER = scope:child }
+							}
+						}
+						 # doesn't get blocked by those traits
+						modifier = {
+							add = scope:child.learning
+							scope:debauchery_type = flag:possessed
+							rite ?= { rite_has_parameter = spirit_possession_active }
+						}
+						modifier = {
+							add = scope:child.diplomacy
+							scope:debauchery_type = flag:peasant
+							OR = {
+								is_lowborn = yes
+								culture ?= { has_cultural_parameter = content_trait_more_common }
 							}
 						}
 
@@ -6112,20 +6293,6 @@ court_yearly.8120 = {
 				else = { save_scope_as = refuter }
 	    	}
 	    }
-
-		#Unop Add debug logging
-		if = { 
-			limit = {
-				NOR = {
-					exists = scope:refuter
-					exists = scope:accuser
-				}
-				#debug_only = yes 
-			}
-			debug_log = "Unop: For court_yearly.8120 diagnostic"
-			debug_log_scopes = yes
-		}
-
 	    # Scopes for conversion effects
 	    save_scope_as = character
         if = {
