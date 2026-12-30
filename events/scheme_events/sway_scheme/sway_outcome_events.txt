@@ -642,7 +642,12 @@ sway_outcome.1004 = {
 			triggered_desc = {
 				trigger = {
 					scope:target = {
-						ai_vengefulness >= medium_positive_ai_value
+						OR = { # dislikes_character_trigger will always be true with disloyal trait
+							has_any_bad_relationship_with_character_trigger = { CHARACTER = scope:owner }
+							ai_vengefulness >= medium_positive_ai_value
+							has_relation_grudge = scope:owner
+							has_raid_immunity_against = scope:owner
+						}
 					}
 				}
 				desc = sway_outcome_grudgingly.1004.desc
@@ -668,20 +673,21 @@ sway_outcome.1004 = {
 						AND = {
 							scope:target = {
 								AND = {
-									OR = {
-										has_religion = religion:shantaya_religion
-										has_religion = religion:jainism_religion
-										has_religion = religion:hinduism_religion
+									faith ?= {
+										OR = {
+											is_dharmic_faith_trigger = yes
+											has_graphical_faith = dharmic_gfx
+										}
 									}
 									ai_zeal >= low_positive_ai_value
 								}
 							}
-							scope:owner = {
+							scope:owner.faith ?= {
 								OR = {
-									has_religion = religion:shantaya_religion
-									has_religion = religion:jainism_religion
-									has_religion = religion:hinduism_religion
-								} 
+									is_dharmic_faith_trigger = yes
+									has_graphical_faith = dharmic_gfx
+									has_doctrine_parameter = eastern_syncretic_actor # syncretic with
+								}
 							}
 						}
 					}
