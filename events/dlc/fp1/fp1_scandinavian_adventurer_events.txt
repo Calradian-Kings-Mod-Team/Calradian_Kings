@@ -11,6 +11,12 @@ scripted_trigger valid_scandinavian_adventurer = {
 	is_alive = yes
 	is_ruler = no
 	any_heir_title = { count = 0 }
+	NOR = {
+		has_any_court_position = yes
+		is_councillor = yes
+		is_concubine = yes
+		primary_spouse ?= { is_ruler = yes }
+	}
 }
 
 scripted_trigger significant_north_germanic_presence_trigger = {
@@ -51,6 +57,12 @@ scripted_trigger scattered_north_germanic_presence_trigger = {
 }
 
 scripted_trigger valid_adventurer_target_trigger = {
+	title_province = {
+		NOR = {
+			has_holding_type = nomad_holding
+			has_holding_type = herder_holding
+		}
+	}
 	holder = {
 		NOR = {
 			#Filter out North Germanics & Normans.
@@ -98,6 +110,47 @@ scripted_trigger valid_scandinavian_county_for_embark_trigger = {
 }
 
 scripted_effect scandinavian_adventurer_start_war_effect = {
+	scope:scandi_adventurer = {
+		# Set a random spawn location.
+		## Try to pick a good spot in Scandinavia.
+		if = {
+			limit = {
+				any_county_in_region = {
+					region = region_longships
+					valid_scandinavian_county_for_embark_trigger = yes
+				}
+			}
+			random_county_in_region = {
+				region = region_longships
+				limit = { valid_scandinavian_county_for_embark_trigger = yes }
+				# Weight up according to prosperity, so armies tend to spawn in places where more randos would congregate.
+				weight = {
+					modifier = {
+						add = {
+							value = prosperity_level
+							multiply = 10
+						}
+					}
+				}
+				save_temporary_scope_as = selected_county
+				scope:scandi_adventurer = {
+					set_variable = {
+						name = random_location
+						value = scope:selected_county.title_province
+						days = 365
+					}
+				}
+			}
+		}
+		## Otherwise, we used our backup of Lister, the last Scandinavian province left alive, three million miles into deep space.
+		else = {
+			set_variable = {
+				name = random_location
+				value = title:b_siltnam.title_province
+				days = 365
+			}
+		}
+	}
 	#Give the adventurer a dynamic title to tide them over.
 	create_dynamic_title = {
 		tier = duchy
@@ -133,7 +186,7 @@ scripted_effect scandinavian_adventurer_start_war_effect = {
 		add_claim_on_loss = no
 	}
 	scope:new_title = {
-		set_capital_county = scope:adventurer_target
+		set_capital_county = scope:scandi_adventurer.var:random_location.county
 		set_landless_title = yes
 		set_destroy_on_gain_same_tier = yes
 		set_no_automatic_claims = yes
@@ -162,61 +215,39 @@ scripted_effect scandinavian_adventurer_start_war_effect = {
 	}
 	# Setup event troops.
 	scope:scandi_adventurer = {
-		# Set a random spawn location.
-		## Try to pick a good spot in Scandinavia.
-		if = {
-			limit = {
-				any_county_in_region = {
-					region = region_longships
-					valid_scandinavian_county_for_embark_trigger = yes
-				}
-			}
-			random_county_in_region = {
-				region = region_longships
-				limit = { valid_scandinavian_county_for_embark_trigger = yes }
-				# Weight up according to change_prosperity_progress, so armies tend to spawn in places where more randos would congregate.
-				weight = {
-					modifier = {
-						add = {
-							value = prosperity_level
-							multiply = 10
-						}
-					}
-				}
-				save_temporary_scope_as = selected_county
-				scope:scandi_adventurer = {
-					set_variable = {
-						name = random_location
-						value = scope:selected_county.title_province
-						days = 365
-					}
-				}
-			}
-		}
-		## Otherwise, we used our backup of Lister, the last Scandinavian province left alive, three million miles into deep space.
-		else = {
-			set_variable = {
-				name = random_location
-				value = title:b_siltnam.title_province
-				days = 365
-			}
-		}
-		# Work out how many event troops we should give the adventurer for a 60:40 fight.
+		# Work out how many event troops we should give the adventurer.
 		spawn_army = {
 			levies = {
 				add = {
 					#Base of 400.
 					add = scope:adventurer_target.holder.top_liege.max_military_strength
 					#Multiply that by the realm size of the target's top_liege.
-					multiply = 1.25
+					multiply = { # fervor = more enthusiasts
+						value = 125
+						add = scope:scandi_adventurer.faith.fervor
+						divide = 100
+					}
 					#Account for allies, adding more without just nullifying them.
 					scope:adventurer_target.holder.top_liege = {
-						every_ally = { add = this.max_military_strength }
+						every_ally = {
+							limit = {
+								save_temporary_scope_as = adventurer_target_ally
+								can_potentially_call_ally_trigger = {
+									WARRIOR = scope:adventurer_target.holder.top_liege
+									JOINER = scope:adventurer_target_ally
+								}
+							}
+							add = {
+								value = current_military_strength
+								multiply = 0.75
+							}
+						}
 					}
 					#Cut it off so things don't get too ridiculous.
 					max = 8000
 					#Make sure all adventurers have a moderately respectable force.
-					min = 1000
+					min = current_year
+					multiply = 0.5
 				}
 			}
 			inheritable = no
@@ -229,6 +260,8 @@ scripted_effect scandinavian_adventurer_start_war_effect = {
 				stacks = {
 					value = 1
 					multiply = scope:adventurer_target.holder.top_liege.primary_title.tier
+					divide = 2
+					ceiling = yes
 				}
 			}
 			inheritable = yes
@@ -241,12 +274,110 @@ scripted_effect scandinavian_adventurer_start_war_effect = {
 				stacks = {
 					value = 1
 					multiply = scope:adventurer_target.holder.top_liege.primary_title.tier
+					divide = 3
+					floor = yes
 				}
 			}
 			inheritable = yes
 			location = scope:scandi_adventurer.var:random_location
 			name = scandi_adventurer_event_troops
 		}
+		# add another stack of shock troops depending on culture - keep them as maa instead of event troops?
+		if = {
+			limit = {
+				culture = { var:troops_culture ?= culture:nord }
+				rite ?= { NOT = { rite_has_parameter = unreformed } } # not old gods
+			}
+			spawn_army = {
+				men_at_arms = {
+					type = nordic_shock_infantry
+					stacks = {
+						value = 1
+						multiply = scope:adventurer_target.holder.top_liege.primary_title.tier
+						divide = 3
+						floor = yes
+					}
+				}
+				inheritable = yes
+				location = scope:scandi_adventurer.var:random_location
+				name = nordic_shock_infantry
+			}
+		}
+		else_if = {
+			limit = {
+				culture = { var:troops_culture ?= culture:sturgic }
+			}
+			spawn_army = {
+				men_at_arms = {
+					type = sturgian_shock_infantry
+					stacks = {
+						value = 1
+						multiply = scope:adventurer_target.holder.top_liege.primary_title.tier
+						divide = 3
+						floor = yes
+					}
+				}
+				inheritable = yes
+				location = scope:scandi_adventurer.var:random_location
+				name = sturgian_shock_infantry
+			}
+		}
+		# the following normally won't spawn in the first bookmark
+		else_if = {
+			limit = {
+				culture = { var:troops_culture ?= culture:vaegir }
+			}
+			spawn_army = {
+				men_at_arms = {
+					type = vaegir_shock_infantry
+					stacks = {
+						value = 1
+						multiply = scope:adventurer_target.holder.top_liege.primary_title.tier
+						divide = 3
+						floor = yes
+					}
+				}
+				inheritable = yes
+				location = scope:scandi_adventurer.var:random_location
+				name = vaegir_shock_infantry
+			}
+		}
+		else_if = {
+			limit = {
+				culture = { var:troops_culture ?= culture:vakken }
+			}
+			spawn_army = {
+				men_at_arms = {
+					type = vakken_shock_infantry
+					stacks = {
+						value = 1
+						multiply = scope:adventurer_target.holder.top_liege.primary_title.tier
+						divide = 3
+						floor = yes
+					}
+				}
+				inheritable = yes
+				location = scope:scandi_adventurer.var:random_location
+				name = vakken_shock_infantry
+			}
+		}
+		else = {
+			spawn_army = { #unreformed, bigger pack of sea raiders
+				men_at_arms = {
+					type = ck_sea_raiders
+					stacks = {
+						value = 1
+						multiply = scope:adventurer_target.holder.top_liege.primary_title.tier
+						divide = 2
+						floor = yes
+					}
+				}
+				inheritable = yes
+				location = scope:scandi_adventurer.var:random_location
+				name = ck_sea_raiders
+			}
+		}
+
 		# Suppress startup error false-positive
 		if = {
 			limit = { has_variable = random_location }

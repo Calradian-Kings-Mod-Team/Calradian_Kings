@@ -322,10 +322,13 @@ bp3_journey.0015 = {
 	override_background = {
 		trigger = {
 			scope:location = {
-				has_building_with_flag = travel_point_of_interest_economic
-				NOT = {
-					has_building = doges_palace_01
+				OR = {
+					has_any_special_mine_trigger = yes
+					has_building_with_flag = is_mountain
 				}
+				# NOT = {
+				# 	has_building = doges_palace_01
+				# }
 			}
 		}
 		reference = fp3_cave
@@ -521,7 +524,7 @@ bp3_journey.0015 = {
 				name = special_building
 				value = scope:activity.activity_location
 			}
-			if = { #Unop: "Variable 'special_building' is set but is never used"
+			if = {
 				limit = { has_variable = special_building }
 			}
 		}
@@ -1029,13 +1032,24 @@ bp3_journey.1100 = {
 	override_background = {
 		trigger = {
 			scope:location = {
-				has_building_with_flag = travel_point_of_interest_economic
-				NOT = {
-					has_building = doges_palace_01
+				OR = {
+					has_any_special_mine_trigger = yes
+					has_building_with_flag = is_mountain
 				}
 			}
 		}
 		reference = fp3_cave
+	}
+	override_background = {
+		trigger = {
+			scope:location = {
+				NOR = { # a "wall" per GetSpecialBuildingSurface
+					has_building_with_flag = travel_point_of_interest_natural_feature
+					has_building_with_flag = travel_point_of_interest_economic
+				}
+			}
+		}
+		reference = pam_cathedral_construction
 	}
 	desc = {
 		desc = bp3_journey.1100.desc_intro
@@ -3389,7 +3403,7 @@ bp3_journey.1700 = {
 	cooldown = { years = 9 }
 
 	trigger = {
-
+		is_ruler = yes
 	}
 
 	immediate = {
@@ -5110,6 +5124,10 @@ bp3_journey.1900 = {
 	}
 	
 	after = {
+		scope:local_character = {
+			remove_character_flag = peasant_outfit
+			remove_character_flag = no_hat
+		}
 		if = { # Cleanup
 			limit = {
 				root = {
@@ -5123,10 +5141,6 @@ bp3_journey.1900 = {
 			scope:local_character = {
 				silent_disappearance_effect = yes
 			}
-		}
-		scope:local_character = {
-			remove_character_flag = peasant_outfit
-			remove_character_flag = no_hat
 		}
 		remove_character_flag = court_tutor_court_position
 		remove_character_flag = royal_architect_court_position
@@ -6769,6 +6783,7 @@ bp3_journey.2300 = {
 		name = bp3_journey.2300.a
 		
 		trigger = {
+			maa_regiments_max_count > 0
 			maa_regiments_count <= max_regiment_count_plus_one
 		}
 		

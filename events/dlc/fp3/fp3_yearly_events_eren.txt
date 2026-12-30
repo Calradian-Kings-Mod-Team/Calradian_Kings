@@ -14,6 +14,10 @@ fp3_yearly.2000 = {
 			trigger = { exists = scope:out_late_hash }
 			desc = fp3_yearly.2000.desc_hashish
 		}
+		triggered_desc = {
+			trigger = { exists = scope:out_late_djinns }
+			desc = fp3_yearly.2000.desc_djinns
+		}
 		desc = fp3_yearly.2000.desc_warning
 	}
 	theme = crown
@@ -22,6 +26,18 @@ fp3_yearly.2000 = {
 	}
 	left_portrait = {
 		character = root
+		triggered_animation = {
+			trigger = {
+				exists = scope:out_late_drinking
+			}
+			animation = wedding_drunk
+		}
+		triggered_animation = {
+			trigger = {
+				exists = scope:out_late_djinns
+			}
+			animation = spiritual_fulfillment
+		}
 		animation = laugh
 	}
 	right_portrait = {
@@ -33,35 +49,54 @@ fp3_yearly.2000 = {
 	trigger = {
 		has_fp3_dlc_trigger = yes
 		is_landed_or_landless_administrative_or_theocratic = yes
-		OR = {
-			has_trait = drunkard
-			has_trait = hashishiyah
-		}
-		liege ?= {
-			# You have at least one fellow vassal who would partake in alcohol/hashish with you (at least in moderation)
-			any_vassal = {
-				is_ai = yes
-				NOR = {
-					this = root
-					has_trait = zealous
-				}
-			}
-			# Faith must condemn drunkard/hashishiyah
-			AND = {
-				faith = {
-					religion = religion:aserai_religion
-				}
-				rite = {
-					NOR = {
-						trait_is_virtue_rite = drunkard
-						trait_is_virtue_rite = hashishiyah
+		OR = { # Liege should not be a hypocrite
+			trigger_if = {
+				limit = { has_trait = drunkard }
+				suzerain ?= {
+					NOT = { has_trait = drunkard }
+					rite ?= {
+						NOT = { trait_is_virtue_rite = drunkard }
 					}
 				}
 			}
-			# Liege should not be a hypocrite
-			NOR = {
-				has_trait = drunkard
-				has_trait = hashishiyah
+			trigger_if = {
+				limit = { has_trait = hashishiyah }
+				suzerain ?= {
+					NOT = { has_trait = hashishiyah }
+					rite ?= {
+						NOT = { trait_is_virtue_rite = hashishiyah }
+					}
+				}
+			}
+			trigger_if = {
+				limit = { has_trait = possessed }
+				suzerain ?= {
+					NOT = { has_trait = possessed }
+					rite ?= {
+						NOR = {
+							trait_is_virtue_rite = possessed_1
+							trait_is_virtue_rite = possessed_genetic
+						}
+					}
+				}
+			}
+		}
+		suzerain ?= {
+			this != root
+			# You have at least one fellow vassal who would partake in alcohol/hashish with you (at least in moderation)
+			any_subject = {
+				is_capable_adult_ai = yes
+				NOR = {
+					this = root
+					has_trait = zealous
+					has_trait = temperate
+				}
+			}
+			# Faith must condemn drunkard/hashishiyah/djinn possession
+			AND = {
+				faith = {
+					is_in_family = rf_nahasan
+				}
 			}
 			# Liege hasn't had the follow-up event in the last 5 years
 			NOT = { has_character_flag = had_event_fp3_yearly_2001 }
@@ -74,21 +109,37 @@ fp3_yearly.2000 = {
 			1 = {
 				trigger = {
 					has_trait = drunkard
-					NOT = { rite = { trait_is_virtue_rite = drunkard } }
+					suzerain.rite ?= {
+						NOT = { trait_is_virtue_rite = drunkard }
+					}
 				}
 				save_scope_value_as = { name = out_late_drinking value = yes }
 			}
 			1 = {
 				trigger = {
 					has_trait = hashishiyah
-					NOT = { rite = { trait_is_virtue_rite = hashishiyah } }
+					suzerain.rite ?= {
+						NOT = { trait_is_virtue_rite = hashishiyah }
+					}
 				}
 				save_scope_value_as = { name = out_late_hash value = yes }
 			}
+			1 = {
+				trigger = {
+					has_trait = possessed
+					suzerain.rite ?= {
+						NOR = {
+							trait_is_virtue_rite = possessed_1
+							trait_is_virtue_rite = possessed_genetic
+						}
+					}
+				}
+				save_scope_value_as = { name = out_late_djinns value = yes }
+			}
 		}
-		liege = {
+		suzerain = {
 			save_scope_as = prudish_liege
-			random_vassal = {
+			random_subject = {
 				limit = {
 					NOR = {
 						this = root
@@ -96,6 +147,14 @@ fp3_yearly.2000 = {
 					}
 				}
 				save_scope_as = cautious_vassal
+				weight = {
+					base = "trait_compatibility(root)"
+					ai_value_modifier = {
+						ai_zeal = -0.1
+						ai_sociability = 0.25
+						ai_boldness = -0.5
+					}
+				}
 			}
 		}
 		add_stress = minor_stress_impact_loss
@@ -105,8 +164,11 @@ fp3_yearly.2000 = {
 		name = fp3_yearly.2000.a
 		add_prestige = minor_prestige_loss
 		stress_and_fulfillment_impact = {
+			loyal = minor_stress_impact_loss
 			arrogant = minor_stress_impact_gain
 			impatient = minor_stress_impact_gain
+			reckless = medium_stress_impact_gain
+			decadent = sub_medium_stress_impact_gain
 		}
 		ai_chance = {
 			base = 100
@@ -167,6 +229,11 @@ fp3_yearly.2000 = {
 		}
 		stress_and_fulfillment_impact = {
 			craven = medium_stress_impact_gain
+			extolled = sub_medium_stress_impact_gain
+			eccentric = miniscule_stress_impact_loss
+			disloyal = minor_stress_impact_loss
+			cynical = sub_medium_stress_impact_loss
+			sadistic = miniscule_stress_impact_loss
 		}
 		ai_chance = {
 			base = 100
@@ -186,6 +253,7 @@ scripted_trigger fp3_yearly_2001_is_valid_druggie = {
 	OR = {
 		has_trait = hashishiyah
 		has_trait = drunkard
+		has_trait = possessed
 	}
 	NOT = { has_trait = craven }
 }
@@ -205,6 +273,10 @@ fp3_yearly.2001 = {
 			trigger = { exists = scope:out_late_hash }
 			desc = fp3_yearly.2001.desc_hashish
 		}
+		triggered_desc = {
+			trigger = { exists = scope:out_late_djinns }
+			desc = fp3_yearly.2001.desc_djinns
+		}
 		desc = fp3_yearly.2001.desc_outro
 	}
 	theme = crown
@@ -213,6 +285,18 @@ fp3_yearly.2001 = {
 	}
 	left_portrait = {
 		character = scope:intoxicated
+		triggered_animation = {
+			trigger = {
+				exists = scope:out_late_drinking
+			}
+			animation = wedding_drunk
+		}
+		triggered_animation = {
+			trigger = {
+				exists = scope:out_late_djinns
+			}
+			animation = spiritual_fulfillment
+		}
 		animation = laugh
 	}
 
@@ -229,9 +313,10 @@ fp3_yearly.2001 = {
 				NOR = {
 					has_trait = drunkard
 					has_trait = hashishiyah
+					has_trait = possessed
 				}
 				OR = {
-					any_vassal = { fp3_yearly_2001_is_valid_druggie = yes }
+					any_subject = { fp3_yearly_2001_is_valid_druggie = yes }
 					any_courtier_or_guest = { fp3_yearly_2001_is_valid_druggie = yes }
 					any_consort = { fp3_yearly_2001_is_valid_druggie = yes }
 				}
@@ -248,7 +333,7 @@ fp3_yearly.2001 = {
 				flag = had_event_fp3_yearly_2001
 				years = 10
 			}
-			every_vassal = {
+			every_subject = {
 				limit = { fp3_yearly_2001_is_valid_druggie = yes }
 				add_to_temporary_list = valid_druggies
 			}
@@ -302,10 +387,7 @@ fp3_yearly.2001 = {
 			target = scope:intoxicated
 			modifier = fp3_flogged_me
 		}
-		if = {
-			limit = { has_relation_friend = scope:intoxicated }
-			remove_relation_friend = scope:intoxicated
-		}
+		remove_friend_or_downgrade_friendship_effect = { SCOPE = scope:intoxicated }
 		stress_and_fulfillment_impact = {
 			sadistic = minor_stress_impact_loss
 			compassionate = minor_stress_impact_gain

@@ -212,8 +212,17 @@ murder_scheme_maintenance.1 = {
 					
 					}
 				}
-				## NO DLC STRUGGLES
-				#Scope:target has caused internal strife in the realm
+				# # If involved in a struggle, you're markedly more likely to try and scheme against anyone inside that struggle.
+				# modifier = {
+				# 	add = 75
+				# 	save_temporary_scope_as = the_murder_target
+				# 	root = {
+				# 		any_character_struggle = {
+				# 			involvement = involved
+				# 			is_secondary_character_involvement_either_trigger = { CHAR = scope:the_murder_target }
+				# 		}
+				# 	}
+				# }
 				#character_hates_scope_due_to_strife_modifier = { TARGET = this } #Unop: The candidate checked its opinion of itself, check root instead
 				modifier = { #Unop: Root hates the candidate due to strife
 					add = strife_opinion # Strife caused by the candidate (this), not root
@@ -365,31 +374,30 @@ murder_scheme_maintenance.1 = {
 				}
 				# Agenda impact
 				modifier = {
+					save_temporary_scope_as = the_murder_target
 					root = {
 						any_character_struggle = {
 							involvement = involved
+							phase_has_catalyst = catalyst_assassinated_ruler_hm
+							is_secondary_character_involvement_either_trigger = { CHAR = scope:the_murder_target }
 						}
 					}
 					is_important_or_vip_struggle_character = yes
 					add = {
-						value = 0
+						value = tyranny # a better ticking value than 0
 						if = {
 							limit = {
 								root = {
-									any_character_struggle = {
-										phase_has_catalyst = catalyst_gain_claim_on_title_hm
-									}
 									has_character_flag = agenda_towards_escalation
 								}
 							}
-							add = 100
+							add = age # the older the spicier
+							add = primary_title.title_held_years # combined this should average out to ~100
 						}
 						else_if = {
 							limit = {
 								root = {
-									any_character_struggle = {
-										phase_has_catalyst = catalyst_gain_claim_on_title_hm
-									}
+									has_character_flag = agenda_towards_deescalation
 								}
 							}
 							add = -1000

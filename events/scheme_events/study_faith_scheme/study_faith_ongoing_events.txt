@@ -423,6 +423,44 @@ scripted_trigger study_faith_potential_pagan_believer = {
 		}
 	}
 }
+scripted_trigger study_faith_potential_perassic_believer = {
+	culture = {
+		OR = {
+			has_cultural_pillar = heritage_lotkian
+			has_cultural_pillar = language_lotkian
+			has_cultural_pillar = heritage_geroian
+			has_cultural_pillar = language_geroian
+		}
+	}
+}
+scripted_trigger study_faith_potential_battanian_believer = {
+	culture = {
+		OR = {
+			has_cultural_pillar = heritage_battanian
+			has_cultural_pillar = language_battanian
+		}
+	}
+}
+scripted_trigger study_faith_potential_balian_believer = {
+	culture = {
+		OR = {
+			has_cultural_pillar = heritage_balian
+			has_cultural_pillar = language_balian
+			has_cultural_pillar = heritage_esbalian
+			has_cultural_pillar = language_esbalian
+		}
+	}
+}
+scripted_trigger study_faith_potential_jumne_believer = {
+	culture = {
+		OR = {
+			has_cultural_pillar = heritage_byalic
+			has_cultural_pillar = heritage_sturgic
+			has_cultural_pillar = language_sturgic
+			has_cultural_pillar = language_nordic
+		}
+	}
+}
 
 # You find out that the target is a non-believer - now what?
 study_faith_ongoing.1011 = {
@@ -532,9 +570,13 @@ study_faith_ongoing.1011 = {
 
 		trigger = {
 			scope:target = {
-				or = {
+				OR = {
 					study_faith_potential_pagan_believer = yes
 					study_faith_potential_hellenic_believer = yes
+					study_faith_potential_perassic_believer = yes
+					study_faith_potential_battanian_believer = yes
+					study_faith_potential_balian_believer = yes
+					study_faith_potential_jumne_believer = yes
 				}
 			}
 		}
@@ -619,13 +661,11 @@ study_faith_ongoing.1012 = {
 		scope:target = {
 			if = {
 				limit = {
-					# study_faith_potential_hellenic_believer = yes
-					culture = {
-						OR = {
-							has_cultural_pillar = heritage_lotkian
-							has_cultural_pillar = language_lotkian
-							has_cultural_pillar = heritage_geroian
-							has_cultural_pillar = language_geroian
+					faith != faith:thexnyian_pagan
+					OR = {
+						study_faith_potential_perassic_believer = yes
+						location ?= {
+							study_faith_potential_perassic_believer = yes
 						}
 					}
 				}
@@ -635,40 +675,82 @@ study_faith_ongoing.1012 = {
 			}
 			else_if = {
 				limit = { 
-					# study_faith_potential_pagan_believer = yes
-					culture = {
-						OR = {
-							has_cultural_pillar = heritage_battanian
-							has_cultural_pillar = language_battanian
-							has_cultural_pillar = heritage_palaic
-							has_cultural_pillar = language_palaic
+					religion != religion:battanian_religion
+					OR = {
+						study_faith_potential_battanian_believer = yes
+						location ?= {
+							OR = {
+								religion = religion:battanian_religion
+								study_faith_potential_battanian_believer = yes
+							}
 						}
 					}
 				}
-				faith:battanian_faith = {
-					save_scope_as = actual_faith
+				religion:battanian_religion = {
+					random_faith = {
+						save_scope_as = actual_faith
+					}
 				}
 			}
 			else_if = {
 				limit = { 
-					# study_faith_potential_pagan_believer = yes
-					culture = {
-						OR = {
-							has_cultural_pillar = heritage_byalic
-							has_cultural_pillar = heritage_sturgic
-							has_cultural_pillar = language_sturgic
-							has_cultural_pillar = language_nordic
+					religion != religion:balian_religion
+					OR = {
+						study_faith_potential_balian_believer = yes
+						location ?= {
+							OR = {
+								religion = religion:balian_religion
+								study_faith_potential_balian_believer = yes
+							}
 						}
 					}
 				}
-				faith:old_jumne = {
-					save_scope_as = actual_faith
+				religion:balian_religion = { # todo weight by actual cultures
+					random_faith = {
+						limit = {
+							main_rite = {
+								rite_has_parameter = unreformed
+							}
+						}
+						save_scope_as = actual_faith
+					}
 				}
 			}
-			else = {
+			else_if = {
+				limit = { 
+					religion != religion:jumne_religion
+					OR = {
+						study_faith_potential_jumne_believer = yes
+						location ?= {
+							OR = {
+								religion = religion:jumne_religion
+								study_faith_potential_jumne_believer = yes
+							}
+						}
+					}
+				}
+				religion:jumne_religion = {
+					random_faith = {
+						limit = {
+							main_rite = { rite_has_parameter = unreformed }
+						}
+						save_scope_as = actual_faith
+					}
+				}
+			}
+			if = {
+				limit = {
+					OR = { # somehow they're studying from you
+						scope:actual_faith = root.faith
+					}
+					NOT = { exists = scope:actual_faith }
+				}
 				faith:pagan = {
 					save_scope_as = actual_faith
 				}
+			}
+			make_character_crypto_religionist_effect = {
+				CRYPTO_RELIGION = scope:actual_faith
 			}
 		}
 	}
@@ -677,10 +759,19 @@ study_faith_ongoing.1012 = {
 	option = {
 		name = study_faith_ongoing.1012.a
 
+		trigger = {
+			rite ?= {
+				rite_hostility_level = {
+					target = scope:actual_faith.main_rite
+					value >= faith_astray_level
+				}
+			}
+		}
+
 		scope:target = {
-			give_witch_secret_or_trait_effect = yes
+			# give_witch_secret_or_trait_effect = yes
 			random_secret = {
-				type = secret_witch
+				type = secret_crypto_religionist
 				save_scope_as = witch_secret
 			}
 		}
@@ -689,7 +780,7 @@ study_faith_ongoing.1012 = {
 			end_scheme = yes
 		}
 		scope:witch_secret ?= {
-			reveal_to = root
+			reveal_to_without_events_effect = { CHARACTER = root }
 		}
 		stress_impact = {
 			honest = minor_stress_impact_gain
@@ -708,7 +799,18 @@ study_faith_ongoing.1012 = {
 
 		hidden_effect = {			
 			scope:target = {
-				give_witch_secret_or_trait_effect = yes
+				if = {
+					limit = {
+						rite ?= { NOT = { rite_has_parameter = witchcraft_accepted } }
+					}
+					give_witch_secret_or_trait_effect = yes
+				}
+				else_if = {
+					limit = {
+						is_ruler = yes
+					}
+					add_trait = heresiarch
+				}
 			}
 		}
 		study_faith_find_new_teacher_effect = yes
@@ -731,7 +833,11 @@ study_faith_ongoing.1012 = {
 		}
 
 		scope:target = {
-			set_character_faith = scope:actual_faith
+			random_secret = {
+				type = secret_crypto_religionist
+				remove_secret = yes
+			}
+			set_character_rite_with_conversion = scope:actual_faith.main_rite
 		}
 
 		scope:scheme = {

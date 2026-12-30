@@ -1307,7 +1307,7 @@ ep3_story_cycle_admin_eunuch.2022 = {
 					factor = 4
 				}
 				modifier = {
-					exists = holder.house					
+					exists = holder.house
 					add = {
 						value = holder.house.house_power_score
 						divide = 2
@@ -1634,15 +1634,7 @@ scripted_trigger ep3_story_cycle_admin_eunuch_valid_patriarch_trigger = {
 		scope:protege_temp ?= this
 		scope:protege ?= this
 	}
-	trigger_if = {
-		limit = { root.rite = { rite_has_doctrine = doctrine_clerical_gender_male_only } }
-		is_male = yes
-	}
-	trigger_else_if = {
-		limit = { root.rite = { rite_has_doctrine = doctrine_clerical_gender_female_only } }
-		is_female = yes
-	}
-	trigger_else = { always = yes }
+	root.rite = { rite_has_allowed_gender_for_clergy = prev }
 	trigger_if = {
 		limit = { root.rite = { rite_has_doctrine = doctrine_clerical_marriage_disallowed } }
 		is_married = no
@@ -1655,7 +1647,13 @@ ep3_story_cycle_admin_eunuch.2031 = {
 	title = ep3_story_cycle_admin_eunuch.2031.t
 	desc = {
 		desc = ep3_story_cycle_admin_eunuch.2031.intro
-		desc = ep3_story_cycle_admin_eunuch.2031.intro_fallback
+		first_valid = {
+			triggered_desc = {
+				trigger = { location = { has_building_or_higher = hagia_sophia_01 } }
+				desc = coronation_events.0205.hagio_oros
+			}
+			desc = ep3_story_cycle_admin_eunuch.2031.intro_fallback
+		}
 		desc = ep3_story_cycle_admin_eunuch.2031.desc
 	}
 	theme = administrative
@@ -3771,17 +3769,7 @@ scripted_trigger ep3_story_cycle_admin_eunuch_family_protege_trigger = {
 	top_liege ?= root.top_liege
 	age < $EUNUCH$.age
 	is_eunuch_trigger = no
-	OR = {
-		AND = {
-			is_male = yes
-			root.rite = { rite_has_doctrine = doctrine_gender_male_dominated }
-		}
-		AND = {
-			is_female = yes
-			root.rite = { rite_has_doctrine = doctrine_gender_female_dominated }
-		}
-		root.rite = { rite_has_doctrine = doctrine_gender_equal }
-	}
+	root.rite = { rite_has_dominant_ruling_gender = prev }
 }
 
 ep3_story_cycle_admin_eunuch.3000 = {
@@ -4133,9 +4121,9 @@ ep3_story_cycle_admin_eunuch.3010 = {
 				limit = { employer != root }
 				root = { add_courtier = scope:rival }
 			}
-			set_relation_rival = {
-				target = scope:eunuch
-				reason = rival_admin_eunuch
+			set_relation_rival_effect = {
+			    TARGET = scope:eunuch
+			    REASON = rival_admin_eunuch
 			}
 		}
 	}
@@ -4144,9 +4132,9 @@ ep3_story_cycle_admin_eunuch.3010 = {
 		name = ep3_story_cycle_admin_eunuch.3010.a
 		show_as_tooltip = {
 			scope:rival ?= {
-				set_relation_rival = {
-					target = scope:eunuch
-					reason = rival_admin_eunuch
+				set_relation_rival_effect = {
+				    TARGET = scope:eunuch
+				    REASON = rival_admin_eunuch
 				}
 			}
 		}
@@ -5036,7 +5024,10 @@ ep3_story_cycle_admin_eunuch.5010 = {
 				}
 			}
 			save_scope_as = rival
-			set_relation_rival = { reason = rival_admin_eunuch_family target = scope:eunuch }
+			set_relation_rival_effect = {
+			    TARGET = scope:eunuch
+			    REASON = rival_admin_eunuch_family
+			}
 			add_character_flag = {
 				flag = admin_rival_whinger_cooldown
 				years = 6
