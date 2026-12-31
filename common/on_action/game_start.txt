@@ -3463,13 +3463,10 @@ on_game_start_after_lobby = {
 			limit = {
 				has_game_rule = ck_landed_backstory_enabled
 			}
-			every_ruler = {
+			every_player = {
 				limit = {
-					AND = {
-						is_landless_adventurer = no 
-						is_from_ruler_designer = yes
-						is_ai = no
-					}
+					is_landless_adventurer = no 
+					is_from_ruler_designer = yes
 				}	
 				trigger_event = ck_backstory.0001
 			}
@@ -3480,17 +3477,44 @@ on_game_start_after_lobby = {
 				game_start_date >= 1257.3.23
 			}
 			title:e_southern_empire = {
-				if = {
-					limit = {
-						has_game_rule = southern_empire_name_of_southern_empire_1257
+				switch = {
+					trigger = has_game_rule
+					southern_empire_name_of_southern_empire_1257 = {
+						set_title_name = e_southern_empire
+						holder ?= { # this does not propagate downward immediately
+							enforce_papal_latin_court_language_effect = yes
+						}
+						title:b_palace_district.title_province = {
+							add_special_district = imperial_academy_district
+						}
 					}
-					set_title_name = e_southern_empire
-				}
-				else_if = {
-					limit = {
-						has_game_rule = calradian_empire_name_of_southern_empire_1247
+					calradian_empire_name_of_southern_empire_1257 = {
+						set_title_name = h_calradian_empire
+						culture:kholradyan = { # apply heritage as well for character_is_calradian?
+							set_language_from = culture:calradian
+							add_name_list = name_list_calradoi
+						}
+						every_ruler = {
+							culture_filter = culture:kholradyan
+							respec_ruler_language = { LANGUAGE = language_calradic }
+							unlearn_language_of_culture = culture:khuzait
+						}
+						title:b_palace_district.title_province = {
+							add_special_district = imperial_academy_district
+						}
 					}
-					set_title_name = h_calradian_empire
+					default_name_of_southern_empire_1257 = {
+						title:c_lycaron = {
+							if = {
+								limit = {
+									NOT = { county_has_district = imperial_academy_district }
+									has_county_modifier = pandidakterion_university_modifier
+								}
+								remove_county_modifier = pandidakterion_university_modifier
+
+							}
+						}
+					}
 				}
 			}
 		}
