@@ -641,27 +641,81 @@ eastwood_flavor.0002 = {
 eastwood_flavor.0003 = {
 	type = character_event
 	title = eastwood_flavor.0003.t
-	desc = eastwood_flavor.0003.desc
+	desc = { # need a different grassy sea for landlocked nomads or block them
+		desc = eastwood_flavor.0003.desc
+		first_valid = {
+			triggered_desc = {
+				trigger = {
+					exists = scope:ck_companion_casualty_scope
+				}
+				desc = eastwood_flavor.0003.companion
+			}
+			desc = eastwood_flavor.0003.killed
+		}
+	}
 	theme = mental_health
 	override_background = {
 		reference = bedchamber
 	}
+	widgets = { # adds an out-of-body experience by stacking widgets
+		widget = { gui = event_window_widget_vfx_right_character_double_vision_severe container = foreground_shader_vfx_container }
+		widget = { gui = event_window_widget_vfx_lightning_storm container = foreground_shader_vfx_container }
+		widget = { gui = event_window_widget_vfx_left_character_flickering_candlelight_dark container = foreground_shader_vfx_container }
+	}
+
 	left_portrait = {
 		character = root
+		triggered_animation = {
+			trigger = {
+				ai_boldness >= very_high_positive_ai_value
+				# has_trait_with_flag = higher_chance_of_dying_in_battle # so brave
+			}
+			animation = random_weapon_coup_degrace
+		}
 		animation = fear
+	}
+
+	right_portrait = {
+		character = scope:killed_character
+		animation = wrestling_yield_start
+		triggered_animation = {
+			trigger = {
+				scope:ck_companion_casualty_scope ?= this
+			}
+			animation = disapproval
+		}
+		camera = camera_event_right_massive_head
+		animate_if_dead = yes
+		hide_info = yes
 	}
 
 	trigger = {
 		is_adult = yes
 		is_ai = no
 		has_character_flag = ck_battle_wipe_nightmare_flag
-		NOT = {
-			has_character_flag = ck_battle_wipe_nightmare_cooldown
-		}
 	}
+	cooldown = { years = 8 }
 
+	# TODO grab a specific victim that died in battle_province, via witnessed_death_battle_ 
 	immediate = {
 		play_music_cue = "mx_cue_stress"
+		if = {
+			limit = {
+				exists = scope:ck_companion_casualty_scope
+			}
+			scope:ck_companion_casualty_scope ?= {
+				save_scope_as = killed_character
+			}
+		}
+		else = {
+			random_dummy_gender_soldier_effect = { SCOPE_NAME = killed_character }
+			random_killed_character = {
+				limit = { # death_battle, death_duel etc
+					death_killer_always_public_trigger = yes
+				}
+				save_scope_as = killed_character
+			}
+		}
 	}
 
 	option = {
@@ -670,10 +724,7 @@ eastwood_flavor.0003 = {
 		if = {
 			limit = {
 				rite = {
-					NOR = {
-						rite_has_tenet = tenet_pacifism
-						rite_has_tenet = tenet_dharmic_pacifism
-					}
+					NOT = { rite_has_parameter = pacifist }
 				}
 			}
 			custom_tooltip = {
@@ -682,6 +733,35 @@ eastwood_flavor.0003 = {
 					flag = eastwood_flavor_3_a_flag
 					years = 5
 				}
+			}
+			add_character_modifier = {
+				modifier = pacifist_tenet_modifier
+				desc = eastwood_flavor.0003.a.tt_discount_tt
+				years = 5
+			}
+			if = {
+				limit = {
+					OR = {
+						culture_has_asian_heritage_pillar_trigger = yes
+						religion_is_broadly_asian_trigger = yes
+					}
+				}
+				add_known_tenet_if_not = { TENET = tenet_dharmic_pacifism }
+			}
+			else_if = {
+				limit = { # conditions for can_pick
+					faith = {
+						is_dharmic_faith_trigger = no
+					}
+				}
+				add_known_tenet_if_not = { TENET = tenet_pacifism }
+			}
+		}
+		else = { # not sure why the original had seduction reduction
+			add_character_modifier = {
+				modifier = pacifist_tenet_modifier
+				desc = pacifist_mindset_modifier_desc
+				years = 5
 			}
 		}
 
@@ -694,21 +774,12 @@ eastwood_flavor.0003 = {
 			add_piety = medium_piety_loss
 		}
 			
-		stress_impact = {
+		stress_and_fulfillment_impact = {   
+			arrogant = miniscule_stress_impact_gain
+			wrathful = miniscule_stress_impact_gain
+			berserker = major_stress_gain
+			craven = sub_medium_stress_impact_loss
 			zealous = medium_stress_impact_gain
-		}
-
-		add_character_modifier = {
-			modifier = pacifist_mindset_modifier
-			years = 5
-		}
-
-		# Add the cooldown
-		hidden_effect = {
-			add_character_flag = {
-				flag = ck_battle_wipe_nightmare_cooldown
-				years = 8
-			}
 		}
 
 		ai_chance = {
@@ -716,16 +787,16 @@ eastwood_flavor.0003 = {
 			modifier = {
 				rite = {
 					OR = {
-						rite_has_tenet = tenet_pacifism
-						rite_has_tenet = tenet_dharmic_pacifism
+						has_pacifist_tenet_trigger = yes # a more generic (but still hardcoded) check
+						rite_has_parameter = pacifist # except it skips tenet_dharmic_pacifism
 					}
 				}
 				add = 15
 			}
 			modifier = {
 				factor = 0.5
-				faith = {
-					trait_is_virtue = brave
+				rite = {
+					trait_is_virtue_rite = brave
 				}
 			}
 		}
@@ -747,19 +818,20 @@ eastwood_flavor.0003 = {
 			}
 			remove_character_modifier = pacifist_mindset_modifier
 		}
+		if = { # To hell with pacifism I guess? If you had it
+			limit = {
+				has_character_modifier = pacifist_tenet_modifier
+			}
+			remove_character_modifier = pacifist_tenet_modifier
+		}
 		
 		# If your faith is Pacifist, gain stress for being zealous
 		if = {
 			limit = {
-				rite = {
-					OR = {
-						rite_has_tenet = tenet_pacifism
-						rite_has_tenet = tenet_dharmic_pacifism
-					}
-				}
+				rite = { rite_has_parameter = pacifist }
 			}
 			add_piety = major_piety_loss
-			stress_impact = {
+			stress_and_fulfillment_impact = {
 				zealous = massive_stress_impact_gain
 			}
 		}
@@ -767,37 +839,30 @@ eastwood_flavor.0003 = {
 		if = {
 			limit = {
 				rite = {
-					NOR = {
-						rite_has_tenet = tenet_pacifism
-						rite_has_tenet = tenet_dharmic_pacifism
+					NOT = {
+						rite_has_parameter = pacifist
 					}
 				}
 			}
 			add_prestige = medium_prestige_gain
 		}
 
-		# Add the cooldown
-		hidden_effect = {
-			add_character_flag = {
-				flag = ck_battle_wipe_nightmare_cooldown
-				years = 8
-			}
-		}
 		ai_chance = {
 			base = 100
 			modifier = {
 				# If your faith is Pacifist, gain stress for being zealous
 				rite = {
-					OR = {
-						rite_has_tenet = tenet_pacifism
-						rite_has_tenet = tenet_dharmic_pacifism
-					}
+					rite_has_parameter = pacifist
 				}
 				factor = 0.25
 			}
 			modifier = {
-				faith = {
-					trait_is_virtue = brave
+				rite = {
+					OR = {
+						has_warlike_tenet_trigger = yes
+						rite_has_parameter = warmonger
+						trait_is_virtue_rite = brave
+					}
 				}
 				add = 10
 			}
@@ -806,14 +871,7 @@ eastwood_flavor.0003 = {
 	option = {
 		name = eastwood_flavor.0003.c
 
-		# Add the cooldown
-		hidden_effect = {
-			add_character_flag = {
-				flag = ck_battle_wipe_nightmare_cooldown
-				years = 8
-			}
-		}
-		stress_impact = {
+		stress_and_fulfillment_impact = {
 			cynical = minor_stress_impact_loss
 		}
 		ai_chance = {
