@@ -550,97 +550,130 @@ restore_backwater_counties_decision = {
 # }
 
 ### Refound the Pandidakterion ###
-# refound_pandidakterion_decision = {
-# 	picture = {
-# 		reference = "gfx/interface/illustrations/decisions/decision_golden_age.dds"
-# 	}
+refound_pandidakterion_decision = {
+	picture = {
+		reference = "gfx/interface/illustrations/decisions/decision_erudition.dds"
+	}
 
-# 	ai_check_interval_by_tier = {
-# 		barony = 0
-# 		county = 0
-# 		duchy = 0
-# 		kingdom = 0
-# 		empire = 120
-# 		hegemony = 120
-# 	}
+	ai_check_interval_by_tier = {
+		barony = 0
+		county = 0
+		duchy = 0
+		kingdom = 0
+		empire = 120
+		hegemony = 120
+	}
 
-# 	sort_order = 110
+	sort_order = 110
 
-# 	desc = refound_pandidakterion_decision_desc
-# 	selection_tooltip = refound_pandidakterion_decision_tooltip
-# 	decision_group_type = calradian
+	desc = refound_pandidakterion_decision_desc
+	selection_tooltip = refound_pandidakterion_decision_tooltip
+	decision_group_type = calradian
 
-	# is_shown = {
-	# 	has_title = title:e_byzantium
-	# 	NOR = {
-	# 		# the pandidakterion already existed at game start
-	# 		title:c_lycaron = { has_county_modifier = pandidakterion_university_modifier }
-	# 		# the pandidakterion was created by the player
-	# 		is_target_in_global_variable_list = {
-	# 			name = unavailable_unique_decisions
-	# 			target = flag:refound_pandidakterion_decision
-	# 		}
-	# 	}
-	# 	has_ep3_dlc_trigger = yes
-	# }
+	is_shown = {
+		has_title = title:c_lycaron
+		NOR = {
+			# the pandidakterion already existed at game start
+			title:c_lycaron = { has_county_modifier = pandidakterion_university_modifier }
+			# the pandidakterion was created by the player
+			is_target_in_global_variable_list = {
+				name = unavailable_unique_decisions
+				target = flag:refound_pandidakterion_decision
+			}
+		}
+		has_ep3_dlc_trigger = yes
+	}
 
-# 	is_valid = {
-# 		government_has_flag = government_is_administrative
-# 		custom_tooltip = {
-# 			text = pandidakterion_tt
-# 			any_sub_realm_county = {
-# 				this = title:c_lycaron #owns Constantinople
-# 			}
-# 		}
-# 	}
+	is_valid = {
+		trigger_if = {
+			limit = {
+				is_independent_ruler = no
+			} # tooltip is funny when you're the top_liege
+			character_ceremonial_calradian_decision_trigger = yes
+		}
+		trigger_else = {
+			is_roman_emperor_trigger = yes
+		}
+		# government_has_flag = government_is_administrative
+		# custom_tooltip = {
+		# 	text = pandidakterion_tt
+		# 	any_sub_realm_county = {
+		# 		this = title:c_lycaron #owns Constantinople
+		# 	}
+		# }
+	}
 
-	# is_valid_showing_failures_only = {
-	# 	is_available_at_peace = yes
-	# }
+	is_valid_showing_failures_only = {
+		is_available_at_peace = yes
+		title:c_lycaron = capital_county
+		capital_barony.title_province ?= {
+			province_has_district = imperial_academy_district
+		}
+	}
 
-	# cost = {
-	# 	gold = {
-	# 		value = 0
-	# 		if = {
-	# 			limit = {
-	# 				has_treasury = no
-	# 			}
-	# 			add = 1000
-	# 		}
-	# 	}
-	# 	treasury = {
-	# 		value = 0
-	# 		if = {
-	# 			limit = {
-	# 				has_treasury = yes
-	# 			}
-	# 			add = 1000
-	# 		}
-	# 	}
-	# }
+	cost = {
+		gold = {
+			value = 0
+			if = {
+				limit = {
+					has_treasury = no
+				}
+				add = 1000
+			}
+		}
+		treasury = {
+			value = 0
+			if = {
+				limit = {
+					has_treasury = yes
+				}
+				add = 1000
+			}
+		}
+	}
 
-# 	effect = {
-# 		title:c_lycaron = { add_county_modifier = pandidakterion_university_modifier }
-# 		found_university_decision_event_effect = yes
-# 		#Can only be done once
-# 		add_to_global_variable_list = {
-# 			name = unavailable_unique_decisions
-# 			target = flag:refound_pandidakterion_decision
-# 		}
-# 		create_character_memory = {
-# 			type = refounded_pandidakterion_memory
-# 		}
-# 	}
+	effect = {
+		title:c_lycaron = {
+			add_county_modifier = {
+				modifier = pandidakterion_university_modifier
+				desc = pandidakterion_desc
+			}
+		}
+		found_university_decision_event_effect = yes # TODO replace the event with ck_imperial_events courtier
+		#Can only be done once
+		add_to_global_variable_list = {
+			name = unavailable_unique_decisions
+			target = flag:refound_pandidakterion_decision
+		}
+		# create_character_memory = { # replacing this with modifier's description
+		# 	type = refounded_pandidakterion_memory
+		# }
+		if = {
+			limit = {
+				has_royal_court = yes
+				has_dlc_feature = royal_court
+			}
+			set_court_type = court_scholarly
+		}
+	}
 
-# 	ai_potential = {
-# 		has_title = title:e_byzantium
-# 		gold > 1000
-# 	}
+	ai_potential = {
+		character_is_calradian = yes
+		long_term_gold > 1000
+	}
 
-# 	ai_will_do = {
-# 		base = 100
-# 	}
-# }
+	ai_will_do = {
+		base = 100
+		modifier = {
+			add = learning
+			has_trait = education_learning
+		}
+		modifier = {
+			add = age
+			ai_has_pious_builder_personality = yes
+		}
+	}
+}
 
 ### Ask for Support ###
 ask_western_help_decision = {
